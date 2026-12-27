@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wood-bg: #f8f4ee;
+  --color-wood-surface: #fffdf9;
+  --color-wood-border: #e5d8c6;
+  --color-wood-text: #2b2118;
+  --color-wood-muted: #6f5e4d;
+  --color-wood-accent: #8b5a2b;
+  --color-wood-accent-dark: #6c431d;
+  --color-wood-soft: #efe5d8;
+}
+
+@layer base {
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
+    background-color: var(--color-wood-bg);
+    color: var(--color-wood-text);
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  main {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-overflow-visible {
+    overflow: visible !important;
+  }
+}

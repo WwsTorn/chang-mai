@@ -1,0 +1,83 @@
+import { Wrench } from "lucide-react";
+import type { WorkshopLevel } from "../types/furniture";
+import { WORKSHOP_OPTIONS } from "../lib/workshop";
+
+interface WorkshopFilterProps {
+  value: WorkshopLevel;
+  onChange: (next: WorkshopLevel) => void;
+  compact?: boolean;
+  label?: string;
+}
+
+export function WorkshopFilter({
+  value,
+  onChange,
+  compact = false,
+  label = "เครื่องมือในโรงงานของคุณ (My Workshop)",
+}: WorkshopFilterProps) {
+  return (
+    <section
+      aria-label={label}
+      className={`no-print rounded-2xl border border-wood-border bg-wood-surface ${
+        compact ? "p-3.5" : "p-4 sm:p-5"
+      }`}
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-sm font-semibold text-wood-text">
+          <Wrench className="h-4 w-4 text-wood-accent" aria-hidden="true" />
+          <span>{label}</span>
+        </div>
+        <span className="text-xs text-wood-muted">
+          เลือกได้อิสระจากระดับทักษะ (Skill Tier)
+        </span>
+      </div>
+
+      <div
+        className={`grid gap-2 ${
+          compact ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+        }`}
+      >
+        {WORKSHOP_OPTIONS.map((option) => {
+          const active = option.value === value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => onChange(option.value)}
+              aria-pressed={active}
+              className={`rounded-xl border px-3 py-2.5 text-left transition ${
+                active
+                  ? "border-wood-accent bg-wood-soft/80 text-wood-text ring-1 ring-wood-accent/40"
+                  : "border-wood-border bg-wood-bg/60 text-wood-text hover:border-wood-accent/50 hover:bg-wood-soft/40"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold leading-tight">
+                  {option.shortLabel}
+                </span>
+                <span
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full border ${
+                    active
+                      ? "border-wood-accent bg-wood-accent"
+                      : "border-wood-muted/50 bg-transparent"
+                  }`}
+                  aria-hidden="true"
+                />
+              </div>
+              {!compact && (
+                <>
+                  <p className="mt-1 text-xs leading-snug text-wood-muted">
+                    {option.description}
+                  </p>
+                  <p className="mt-1.5 text-[11px] text-wood-accent-dark">
+                    ตัวอย่าง: {option.examples}
+                  </p>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

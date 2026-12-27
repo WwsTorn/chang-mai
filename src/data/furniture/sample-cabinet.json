@@ -1,0 +1,466 @@
+{
+  "id": "sample-cabinet-01",
+  "slug": "sample-cabinet",
+  "nameTh": "ตู้เก็บของบานคู่ (ตัวอย่าง SketchUp)",
+  "nameEn": "2-Door Storage Cabinet (SketchUp Demo)",
+  "category": "cabinet",
+  "complexity": "medium",
+  "defaultUnit": "mm",
+  "overallSizeMm": {
+    "widthMm": 800,
+    "depthMm": 400,
+    "heightMm": 900
+  },
+  "summary": "ตัวอย่างผลวิเคราะห์จากการวางไฟล์ SketchUp (.skp) — ตู้เก็บของบานคู่ 2 ชั้นภายใน พร้อมรายการตัดแผ่นไม้อัด 15mm และแผนผังวางแผ่น 1220×2440mm",
+  "tags": ["SketchUp Demo", "ตู้เก็บของ", "บานคู่", "ไม้อัดยาง 15mm"],
+  "source": {
+    "kind": "sketchup_demo",
+    "originalFileName": "sample-cabinet.skp"
+  },
+  "reviewMeta": {
+    "status": "draft",
+    "priceDisclaimer": "ข้อมูลตัวอย่างสำหรับทดลอง flow วางไฟล์ .skp — ราคาเป็นค่าประมาณการในประเทศไทย"
+  },
+  "tiers": {
+    "beginner": {
+      "tier": "beginner",
+      "label": "Beginner (เรียบง่าย)",
+      "joineryMethod": "Butt Joint + สกรู + บานพับถ้วยสำเร็จรูป",
+      "finishMethod": "แลคเกอร์/สีน้ำอะคริลิกทาไม้ 2 รอบ",
+      "minRecommendedWorkshop": "drill_basic",
+      "estimatedHours": 7,
+      "overview": "ประกอบกล่องตู้ด้วยสกรูแล้วติดตั้งแผ่นหลังและบานคู่ด้วยบานพับถ้วยทับขอบ (Full Overlay)",
+      "cutList": [
+        {
+          "id": "sc-b-side",
+          "partName": "แผงข้างซ้าย-ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 394,
+          "lengthMm": 870,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "sc-b-top",
+          "partName": "แผ่นบน-ล่าง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 394,
+          "lengthMm": 800,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "sc-b-shelf",
+          "partName": "แผ่นชั้นภายใน",
+          "material": "ไม้อัดยาง",
+          "widthMm": 370,
+          "lengthMm": 768,
+          "thicknessMm": 15,
+          "qty": 1,
+          "role": "shelf"
+        },
+        {
+          "id": "sc-b-door",
+          "partName": "หน้าบานตู้ซ้าย-ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 396,
+          "lengthMm": 894,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "door"
+        },
+        {
+          "id": "sc-b-back",
+          "partName": "แผ่นหลังตู้",
+          "material": "ไม้อัดยาง",
+          "widthMm": 794,
+          "lengthMm": 894,
+          "thicknessMm": 6,
+          "qty": 1,
+          "role": "panel"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "sc-b-ply15",
+          "name": "ไม้อัดยาง 15mm (1220×2440mm)",
+          "category": "wood",
+          "spec": "แผ่นมาตรฐานไทย",
+          "qty": 1,
+          "unit": "แผ่น",
+          "priceMinThb": 780,
+          "priceMaxThb": 1150
+        },
+        {
+          "id": "sc-b-ply6",
+          "name": "ไม้อัดยาง 6mm (แผ่นหลัง)",
+          "category": "wood",
+          "spec": "ตัดขนาด 794×894mm",
+          "qty": 1,
+          "unit": "แผ่น",
+          "priceMinThb": 180,
+          "priceMaxThb": 280
+        },
+        {
+          "id": "sc-b-hinge",
+          "name": "บานพับถ้วยทับขอบ (Full Overlay)",
+          "category": "hardware",
+          "spec": "ขนาดถ้วย 35mm พร้อมสกรู",
+          "qty": 4,
+          "unit": "ตัว",
+          "priceMinThb": 45,
+          "priceMaxThb": 85
+        },
+        {
+          "id": "sc-b-handle",
+          "name": "มือจับตู้และปุ่มรับชั้น",
+          "category": "hardware",
+          "spec": "มือจับ 2 ชิ้น + ปุ่มรับชั้น 4 ตัว",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 110,
+          "priceMaxThb": 180
+        },
+        {
+          "id": "sc-b-finish",
+          "name": "สี/แลคเกอร์ทาไม้",
+          "category": "finish",
+          "spec": "0.9 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 290,
+          "priceMaxThb": 450
+        }
+      ],
+      "checklist": [
+        {
+          "id": "sc-b-s1",
+          "phase": "prep",
+          "title": "ตรวจสอบชิ้นส่วนจากรายการ Cut List",
+          "detail": "ตรวจจำนวนชิ้นส่วนทั้งหมด 8 ชิ้น และวางเรียงตามตำแหน่งซ้าย-ขวา-บน-ล่าง",
+          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-shelf"]
+        },
+        {
+          "id": "sc-b-s2",
+          "phase": "join",
+          "title": "ประกอบกล่องตู้และตอกแผ่นหลัง",
+          "detail": "ยึดแผงข้างเข้ากับแผ่นบน-ล่าง วัดเส้นทแยงมุมให้เท่ากันแล้วยึดแผ่นหลัง 6mm เพื่อล็อกฉาก",
+          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-back"]
+        },
+        {
+          "id": "sc-b-s3",
+          "phase": "join",
+          "title": "วางแผ่นชั้นและติดตั้งบานพับถ้วย",
+          "detail": "เจาะหลุมบานพับถ้วย 35mm ห่างขอบบน-ล่างบาน 100mm แล้วขันปรับช่องไฟหน้าบาน",
+          "highlightPartIds": ["sc-b-door", "sc-b-shelf"]
+        },
+        {
+          "id": "sc-b-s4",
+          "phase": "sand",
+          "title": "ขัดลบเสี้ยนขอบไม้อัด",
+          "detail": "ไล่กระดาษทราย #120 → #240 ให้เรียบเนียน"
+        },
+        {
+          "id": "sc-b-s5",
+          "phase": "finish",
+          "title": "ทาสีหรือเคลือบแลคเกอร์ 2 รอบ",
+          "detail": "ทาทั้งด้านนอกและด้านในตู้เพื่อกันความชื้น"
+        }
+      ],
+      "workshopAdaptations": {
+        "none": {
+          "note": "ควรให้ร้านไม้เจาะหลุมบานพับถ้วย 35mm มาให้ด้วยหากไม่มีสว่าน"
+        }
+      }
+    },
+    "intermediate": {
+      "tier": "intermediate",
+      "label": "Intermediate (ซ่อนจุดยึด)",
+      "joineryMethod": "Pocket Hole + ปิดขอบ PVC/วีเนียร์",
+      "finishMethod": "สีพ่น/แลคเกอร์ด้านสูตรน้ำ 3 รอบ",
+      "minRecommendedWorkshop": "handheld_power",
+      "estimatedHours": 10,
+      "overview": "ซ่อนสกรูยึดกล่องทั้งหมด ปิดขอบไม้อัดทุกด้านที่มองเห็น และใช้บานพับถ้วย Soft-Close",
+      "cutList": [
+        {
+          "id": "sc-i-side",
+          "partName": "แผงข้างซ้าย-ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 394,
+          "lengthMm": 870,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "sc-i-top",
+          "partName": "แผ่นบน-ล่าง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 394,
+          "lengthMm": 800,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "sc-i-shelf",
+          "partName": "แผ่นชั้นปรับระดับได้",
+          "material": "ไม้อัดยาง",
+          "widthMm": 368,
+          "lengthMm": 766,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "shelf"
+        },
+        {
+          "id": "sc-i-door",
+          "partName": "หน้าบานตู้ซ้าย-ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 396,
+          "lengthMm": 894,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "door"
+        },
+        {
+          "id": "sc-i-back",
+          "partName": "แผ่นหลังตู้",
+          "material": "ไม้อัดยาง",
+          "widthMm": 794,
+          "lengthMm": 894,
+          "thicknessMm": 6,
+          "qty": 1,
+          "role": "panel"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "sc-i-ply15",
+          "name": "ไม้อัดยาง 15mm (1220×2440mm)",
+          "category": "wood",
+          "spec": "เผื่อแผ่นชั้น 2 ชั้น",
+          "qty": 2,
+          "unit": "แผ่น",
+          "priceMinThb": 780,
+          "priceMaxThb": 1150
+        },
+        {
+          "id": "sc-i-hinge",
+          "name": "บานพับถ้วย Soft-Close",
+          "category": "hardware",
+          "spec": "Full Overlay 35mm",
+          "qty": 4,
+          "unit": "ตัว",
+          "priceMinThb": 75,
+          "priceMaxThb": 130
+        },
+        {
+          "id": "sc-i-edge",
+          "name": "เทปปิดขอบ PVC/วีเนียร์",
+          "category": "consumable",
+          "spec": "กว้าง 19mm ยาว 15 เมตร",
+          "qty": 1,
+          "unit": "ม้วน",
+          "priceMinThb": 140,
+          "priceMaxThb": 240
+        },
+        {
+          "id": "sc-i-finish",
+          "name": "แลคเกอร์/สีพ่นสูตรน้ำ",
+          "category": "finish",
+          "spec": "0.9 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 380,
+          "priceMaxThb": 560
+        }
+      ],
+      "checklist": [
+        {
+          "id": "sc-i-s1",
+          "phase": "prep",
+          "title": "ปิดขอบไม้อัดและเจาะรูรับชั้น",
+          "detail": "เจาะรู 5mm ระยะห่างรูละ 32mm ทั้งสองแผงข้างก่อนประกอบ",
+          "highlightPartIds": ["sc-i-side", "sc-i-shelf"]
+        },
+        {
+          "id": "sc-i-s2",
+          "phase": "join",
+          "title": "ประกอบกล่องด้วย Pocket Hole",
+          "detail": "ยึดจากด้านล่างและด้านบนที่มองไม่เห็น พร้อมล็อกแผ่นหลังให้ได้ฉาก",
+          "highlightPartIds": ["sc-i-side", "sc-i-top", "sc-i-back"]
+        },
+        {
+          "id": "sc-i-s3",
+          "phase": "join",
+          "title": "ติดตั้งบานพับ Soft-Close และตั้งช่องไฟ",
+          "detail": "เว้นช่องไฟกลางระหว่างบานซ้าย-ขวา 2–3mm",
+          "highlightPartIds": ["sc-i-door"]
+        },
+        {
+          "id": "sc-i-s4",
+          "phase": "sand",
+          "title": "ขัดผิวหน้าและขอบปิด",
+          "detail": "เก็บขอบมุมเบาๆ ด้วยกระดาษทราย #240"
+        },
+        {
+          "id": "sc-i-s5",
+          "phase": "finish",
+          "title": "เคลือบผิว 3 รอบ",
+          "detail": "ปล่อยให้แห้งสนิทระหว่างรอบเพื่อผิวเรียบสวย"
+        }
+      ],
+      "workshopAdaptations": {
+        "drill_basic": {
+          "note": "สั่งตัดและปิดขอบจากร้านไม้ แล้วใช้สว่านกับจิ๊กบานพับถ้วยเจาะติดตั้งเองได้"
+        }
+      }
+    },
+    "pro": {
+      "tier": "pro",
+      "label": "Pro (งานช่างประณีต)",
+      "joineryMethod": "เซาะร่อง Rabbet/Dado + ปิดขอบไม้จริง",
+      "finishMethod": "โพลียูรีเทนพ่นด้าน 3 รอบ",
+      "minRecommendedWorkshop": "full_shop",
+      "estimatedHours": 14,
+      "overview": "โครงตู้แบบบิลต์อินเต็มระบบ แผ่นหลังเข้าเซาะร่องและขอบตู้เสริมคิ้วไม้จริงทนการกระแทก",
+      "cutList": [
+        {
+          "id": "sc-p-side",
+          "partName": "แผงข้าง (เซาะร่องแผ่นหลัง)",
+          "material": "ไม้อัดยาง",
+          "widthMm": 394,
+          "lengthMm": 900,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "sc-p-top",
+          "partName": "แผ่นบน-ล่าง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 394,
+          "lengthMm": 780,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "sc-p-shelf",
+          "partName": "แผ่นชั้นปรับระดับ",
+          "material": "ไม้อัดยาง",
+          "widthMm": 365,
+          "lengthMm": 762,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "shelf"
+        },
+        {
+          "id": "sc-p-door",
+          "partName": "หน้าบานตู้ซ้าย-ขวา",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 396,
+          "lengthMm": 894,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "door"
+        },
+        {
+          "id": "sc-p-back",
+          "partName": "แผ่นหลังเข้าเซาะร่อง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 776,
+          "lengthMm": 876,
+          "thicknessMm": 6,
+          "qty": 1,
+          "role": "panel"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "sc-p-ply18",
+          "name": "ไม้อัดยาง 18mm (1220×2440mm)",
+          "category": "wood",
+          "spec": "โครงตู้และชั้นภายใน",
+          "qty": 2,
+          "unit": "แผ่น",
+          "priceMinThb": 920,
+          "priceMaxThb": 1350
+        },
+        {
+          "id": "sc-p-doorwood",
+          "name": "ไม้ยางพาราประสาน 18mm (หน้าบาน)",
+          "category": "wood",
+          "spec": "คู่หน้าบาน 396×894mm",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 680,
+          "priceMaxThb": 980
+        },
+        {
+          "id": "sc-p-hinge",
+          "name": "บานพับถ้วย Soft-Close เกรดงานช่าง",
+          "category": "hardware",
+          "spec": "แบบปรับ 3 ทิศทาง",
+          "qty": 4,
+          "unit": "ตัว",
+          "priceMinThb": 110,
+          "priceMaxThb": 180
+        },
+        {
+          "id": "sc-p-finish",
+          "name": "โพลียูรีเทนพ่นด้าน",
+          "category": "finish",
+          "spec": "1 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 480,
+          "priceMaxThb": 720
+        }
+      ],
+      "checklist": [
+        {
+          "id": "sc-p-s1",
+          "phase": "cut",
+          "title": "เซาะร่อง Rabbet/Dado สำหรับแผ่นหลังและฐาน",
+          "detail": "เซาะร่องลึก 8mm ห่างขอบหลัง 12mm เพื่อซ่อนแผ่นหลังให้เรียบร้อย",
+          "requiresCutTool": true,
+          "highlightPartIds": ["sc-p-side", "sc-p-top", "sc-p-back"]
+        },
+        {
+          "id": "sc-p-s2",
+          "phase": "join",
+          "title": "ประกอบกล่องด้วยกาวและแคลมป์ยาว",
+          "detail": "สอดแผ่นหลังเข้าเซาะร่องและรัดแคลมป์เช็กเส้นทแยงมุมให้เท่ากัน",
+          "highlightPartIds": ["sc-p-side", "sc-p-top", "sc-p-back"]
+        },
+        {
+          "id": "sc-p-s3",
+          "phase": "join",
+          "title": "ปรับตั้งหน้าบานไม้จริง 3 ทิศทาง",
+          "detail": "ตั้งช่องไฟรอบบานให้เสมอ 2mm ทั้งสี่ด้าน",
+          "highlightPartIds": ["sc-p-door", "sc-p-shelf"]
+        },
+        {
+          "id": "sc-p-s4",
+          "phase": "sand",
+          "title": "ขัดผิวหน้าและขอบละเอียด #180 → #320",
+          "detail": "ลบมุมหน้าบานเล็กน้อยเพื่อลดโอกาสสีกะเทาะ"
+        },
+        {
+          "id": "sc-p-s5",
+          "phase": "finish",
+          "title": "พ่นเคลือบโพลียูรีเทน 3 รอบ",
+          "detail": "ลูบด้วยกระดาษทรายน้ำ #400 ระหว่างรอบ"
+        }
+      ],
+      "workshopAdaptations": {
+        "handheld_power": {
+          "note": "ใช้เราเตอร์เล็กพร้อมรั้วไกด์เซาะร่องแผ่นหลังแทนโต๊ะเลื่อยได้"
+        }
+      }
+    }
+  }
+}

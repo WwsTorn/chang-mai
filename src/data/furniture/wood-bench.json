@@ -1,0 +1,409 @@
+{
+  "id": "wood-bench-01",
+  "slug": "wood-bench",
+  "nameTh": "ม้านั่งยาวไม้",
+  "nameEn": "Solid Wood Bench",
+  "category": "seating",
+  "complexity": "medium",
+  "defaultUnit": "mm",
+  "overallSizeMm": {
+    "widthMm": 1200,
+    "depthMm": 350,
+    "heightMm": 450
+  },
+  "summary": "ม้านั่งยาวรับน้ำหนักได้ดี เหมาะวางหน้าบ้าน โต๊ะกินข้าว หรือมุมพักผ่อน มีโครงคานเสริมแรงใต้ที่นั่ง",
+  "tags": ["ม้านั่ง", "เก้าอี้ยาว", "รับน้ำหนัก", "ไม้ยางพาราประสาน"],
+  "source": {
+    "kind": "catalog"
+  },
+  "reviewMeta": {
+    "status": "draft",
+    "priceDisclaimer": "ราคาเป็นค่าประมาณการในประเทศไทย โปรดเช็กราคาล่าสุดกับร้านค้าไม้ก่อนสั่งซื้อ"
+  },
+  "tiers": {
+    "beginner": {
+      "tier": "beginner",
+      "label": "Beginner (เรียบง่าย)",
+      "joineryMethod": "Butt Joint + ฉากเหล็กเสริมมุม + สกรู",
+      "finishMethod": "น้ำมันเคลือบไม้ 2 รอบ",
+      "minRecommendedWorkshop": "drill_basic",
+      "estimatedHours": 4,
+      "overview": "ใช้โครงขาตั้ง 2 ข้างยึดกับแผ่นที่นั่งและคานล่าง ขันสกรูและเสริมฉากเหล็กด้านใต้เพื่อความมั่นคง",
+      "cutList": [
+        {
+          "id": "wb-b-seat",
+          "partName": "แผ่นที่นั่ง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 350,
+          "lengthMm": 1200,
+          "thicknessMm": 25,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "wb-b-leg",
+          "partName": "แผงขาตั้งซ้าย-ขวา",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 310,
+          "lengthMm": 425,
+          "thicknessMm": 25,
+          "qty": 2,
+          "role": "leg"
+        },
+        {
+          "id": "wb-b-stretcher",
+          "partName": "คานรับแรงกลาง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 90,
+          "lengthMm": 960,
+          "thicknessMm": 25,
+          "qty": 1,
+          "role": "frame"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "wb-b-wood",
+          "name": "ไม้ยางพาราประสาน 25mm (สั่งตัดตามขนาด)",
+          "category": "wood",
+          "spec": "ชุดที่นั่ง + แผงขา + คานกลาง",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 950,
+          "priceMaxThb": 1450
+        },
+        {
+          "id": "wb-b-bracket",
+          "name": "ฉากเหล็กตัว L หนาพิเศษ",
+          "category": "hardware",
+          "spec": "ขนาด 50×50mm",
+          "qty": 8,
+          "unit": "ชิ้น",
+          "priceMinThb": 20,
+          "priceMaxThb": 35
+        },
+        {
+          "id": "wb-b-screw",
+          "name": "สกรูเกลียวปล่อย 1.5 นิ้ว และ 2 นิ้ว",
+          "category": "hardware",
+          "spec": "คละขนาดสำหรับยึดไม้ 25mm",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 90,
+          "priceMaxThb": 140
+        },
+        {
+          "id": "wb-b-finish",
+          "name": "น้ำมันเคลือบผิวไม้ (Wood Oil / Teak Oil)",
+          "category": "finish",
+          "spec": "0.5 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 240,
+          "priceMaxThb": 380
+        }
+      ],
+      "checklist": [
+        {
+          "id": "wb-b-s1",
+          "phase": "prep",
+          "title": "ตรวจความเรียบแผ่นที่นั่งและขา",
+          "detail": "วางหงายแผ่นที่นั่งบนผ้าปูกันรอย ทำเครื่องหมายจุดติดตั้งแผงขาห่างจากปลายข้างละ 120mm",
+          "highlightPartIds": ["wb-b-seat", "wb-b-leg"]
+        },
+        {
+          "id": "wb-b-s2",
+          "phase": "join",
+          "title": "ยึดแผงขาเข้ากับคานกลาง",
+          "detail": "ทากาวไม้และขันสกรูยึดคานรับแรงกลางระหว่างแผงขาทั้ง 2 ด้าน ตรวจให้ได้ฉาก 90°",
+          "highlightPartIds": ["wb-b-leg", "wb-b-stretcher"]
+        },
+        {
+          "id": "wb-b-s3",
+          "phase": "join",
+          "title": "ยึดชุดขาเข้าใต้แผ่นที่นั่ง",
+          "detail": "วางชุดขาลงบนเส้นที่มาร์กไว้ ยึดด้วยฉากเหล็ก L และสกรูสั้น (ระวังอย่าให้ทะลุหน้าไม้)",
+          "tip": "เลือกใช้สกรูยาวไม่เกิน 20mm เมื่อขันยึดด้านใต้แผ่นที่นั่งหนา 25mm",
+          "highlightPartIds": ["wb-b-seat", "wb-b-leg"]
+        },
+        {
+          "id": "wb-b-s4",
+          "phase": "sand",
+          "title": "ขัดลบคมรอบขอบที่นั่ง",
+          "detail": "ขัดไล่ #100 → #180 → #240 โดยเฉพาะสันขอบที่นั่งให้นั่งสบายไม่คม"
+        },
+        {
+          "id": "wb-b-s5",
+          "phase": "finish",
+          "title": "ลงน้ำมันเคลือบไม้ 2 รอบ",
+          "detail": "ทาให้ทั่วทั้งด้านบนและด้านใต้ขาเพื่อป้องกันความชื้นจากพื้น"
+        }
+      ],
+      "workshopAdaptations": {
+        "none": {
+          "note": "สั่งตัดชิ้นไม้จากร้านแล้วใช้ไขควงมือขันฉากเหล็กได้ แต่อาจต้องใช้แรงมากหน่อย",
+          "alternative": "ยืมหรือเช่าสว่านไร้สายสำหรับนำร่องสกรูจะช่วยให้งานเร็วและแน่นขึ้นมาก"
+        }
+      }
+    },
+    "intermediate": {
+      "tier": "intermediate",
+      "label": "Intermediate (ซ่อนจุดยึด)",
+      "joineryMethod": "เดือยไม้กลม (Dowel) + กาวไม้ + Pocket Hole",
+      "finishMethod": "แลคเกอร์/วานิชด้านสูตรน้ำ 3 รอบ",
+      "minRecommendedWorkshop": "handheld_power",
+      "estimatedHours": 6.5,
+      "overview": "ใช้โครงขา 4 ขาพร้อมคานข้างและคานกลาง ซ่อนหัวสกรูทั้งหมดด้วยเดือยไม้และ Pocket Hole",
+      "cutList": [
+        {
+          "id": "wb-i-seat",
+          "partName": "แผ่นที่นั่ง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 350,
+          "lengthMm": 1200,
+          "thicknessMm": 25,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "wb-i-leg",
+          "partName": "ขาไม้หน้า 50×50mm",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 50,
+          "lengthMm": 425,
+          "thicknessMm": 50,
+          "qty": 4,
+          "role": "leg"
+        },
+        {
+          "id": "wb-i-apron-l",
+          "partName": "คานข้างยาว (Apron)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 75,
+          "lengthMm": 960,
+          "thicknessMm": 20,
+          "qty": 2,
+          "role": "frame"
+        },
+        {
+          "id": "wb-i-apron-s",
+          "partName": "คานข้างสั้น (Apron)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 75,
+          "lengthMm": 210,
+          "thicknessMm": 20,
+          "qty": 2,
+          "role": "frame"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "wb-i-wood",
+          "name": "ชุดไม้ยางพาราประสาน (แผ่น 25mm + คาน 20mm + ขา)",
+          "category": "wood",
+          "spec": "ครบชุดตัดตาม Cut List",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 1150,
+          "priceMaxThb": 1680
+        },
+        {
+          "id": "wb-i-dowel",
+          "name": "เดือยไม้กลม 8mm + กาวไม้",
+          "category": "adhesive",
+          "spec": "เดือย 1 แพ็ก + กาว 500g",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 120,
+          "priceMaxThb": 190
+        },
+        {
+          "id": "wb-i-clip",
+          "name": "ตัวล็อกท็อปรูปเลข 8 (Figure-8 Fasteners)",
+          "category": "hardware",
+          "spec": "สำหรับยึดที่นั่งให้ไม้ขยายตัวได้",
+          "qty": 6,
+          "unit": "ตัว",
+          "priceMinThb": 25,
+          "priceMaxThb": 45
+        },
+        {
+          "id": "wb-i-finish",
+          "name": "โพลียูรีเทน/วานิชสูตรน้ำ",
+          "category": "finish",
+          "spec": "0.9 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 380,
+          "priceMaxThb": 560
+        }
+      ],
+      "checklist": [
+        {
+          "id": "wb-i-s1",
+          "phase": "cut",
+          "title": "ตัดขาและคานให้ได้ความยาวเท่ากันเป๊ะ",
+          "detail": "ใช้สต็อปบล็อกช่วยตัดขาทั้ง 4 และคานคู่ให้เสมอกันเพื่อกันม้านั่งโยก",
+          "requiresCutTool": true,
+          "highlightPartIds": ["wb-i-leg", "wb-i-apron-l", "wb-i-apron-s"]
+        },
+        {
+          "id": "wb-i-s2",
+          "phase": "join",
+          "title": "เจาะเดือยและประกอบโครงขา",
+          "detail": "ต่อคานสั้นเข้ากับขาสองคู่ก่อน แล้วค่อยเชื่อมคานยาวทั้งสองข้างด้วยแคลมป์",
+          "highlightPartIds": ["wb-i-leg", "wb-i-apron-l", "wb-i-apron-s"]
+        },
+        {
+          "id": "wb-i-s3",
+          "phase": "join",
+          "title": "ยึดแผ่นที่นั่งด้วยตัวล็อก Figure-8",
+          "detail": "เผื่อให้แผ่นไม้จริงขยายตัวได้ตามฤดูกาลโดยไม่แตกร้าว",
+          "highlightPartIds": ["wb-i-seat"]
+        },
+        {
+          "id": "wb-i-s4",
+          "phase": "sand",
+          "title": "ขัดลบเหลี่ยมและผิวหน้า",
+          "detail": "ใช้เครื่องขัดไล่เบอร์ #120 → #180 → #240"
+        },
+        {
+          "id": "wb-i-s5",
+          "phase": "finish",
+          "title": "เคลือบผิว 3 รอบ",
+          "detail": "ทาบางๆ 3 รอบ ขัดลูบเบาๆ ด้วย #320 ระหว่างรอบ"
+        }
+      ],
+      "workshopAdaptations": {
+        "drill_basic": {
+          "note": "สั่งตัดขาและคานให้ได้ความยาวเป๊ะจากร้าน แล้วใช้จิ๊กเดือยกลมแบบหนีบคู่กับสว่าน"
+        }
+      }
+    },
+    "pro": {
+      "tier": "pro",
+      "label": "Pro (งานช่างประณีต)",
+      "joineryMethod": "เดือยหลบ/เดือยทะลุ (Mortise & Tenon)",
+      "finishMethod": "Hardwax Oil / PU ด้าน 3 รอบ",
+      "minRecommendedWorkshop": "full_shop",
+      "estimatedHours": 12,
+      "overview": "งานช่างไม้คลาสสิกใช้เดือย Mortise & Tenon เต็มระบบ พร้อมลบมุมใต้แผ่นที่นั่งให้ดูเบาและเพรียว",
+      "cutList": [
+        {
+          "id": "wb-p-seat",
+          "partName": "แผ่นที่นั่ง (บากขอบใต้ 20°)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 350,
+          "lengthMm": 1200,
+          "thicknessMm": 28,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "wb-p-leg",
+          "partName": "ขาเรียวสอบ (Tapered Leg)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 55,
+          "lengthMm": 422,
+          "thicknessMm": 55,
+          "qty": 4,
+          "role": "leg"
+        },
+        {
+          "id": "wb-p-apron-l",
+          "partName": "คานข้างยาว (มีเดือย)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 80,
+          "lengthMm": 1000,
+          "thicknessMm": 22,
+          "qty": 2,
+          "role": "frame"
+        },
+        {
+          "id": "wb-p-apron-s",
+          "partName": "คานข้างสั้น (มีเดือย)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 80,
+          "lengthMm": 250,
+          "thicknessMm": 22,
+          "qty": 2,
+          "role": "frame"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "wb-p-wood",
+          "name": "ไม้ยางพาราประสานเกรด A 28mm + ไม้โครง",
+          "category": "wood",
+          "spec": "ชุดครบพร้อมเผื่อตัดเดือย",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 1450,
+          "priceMaxThb": 2100
+        },
+        {
+          "id": "wb-p-glue",
+          "name": "กาวงานไม้เกรด D3 กันชื้น",
+          "category": "adhesive",
+          "spec": "500g",
+          "qty": 1,
+          "unit": "ขวด",
+          "priceMinThb": 150,
+          "priceMaxThb": 240
+        },
+        {
+          "id": "wb-p-finish",
+          "name": "Hardwax Oil เกรดเฟอร์นิเจอร์",
+          "category": "finish",
+          "spec": "0.75 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 790,
+          "priceMaxThb": 1250
+        }
+      ],
+      "checklist": [
+        {
+          "id": "wb-p-s1",
+          "phase": "cut",
+          "title": "เจาะรูเดือย (Mortise) และบากเดือย (Tenon)",
+          "detail": "กำหนดความหนาเดือย 1/3 ของความหนาคาน ลองสวมแห้งให้แน่นพอดีมือก่อนทากาว",
+          "requiresCutTool": true,
+          "highlightPartIds": ["wb-p-leg", "wb-p-apron-l", "wb-p-apron-s"]
+        },
+        {
+          "id": "wb-p-s2",
+          "phase": "cut",
+          "title": "เหลาขาเรียวสอบและลบขอบใต้แผ่นที่นั่ง",
+          "detail": "ไสหรือตัดเอียง 20° ใต้ขอบแผ่นที่นั่งเพื่อให้ชิ้นงานดูเพรียวทันสมัย",
+          "requiresCutTool": true,
+          "highlightPartIds": ["wb-p-seat", "wb-p-leg"]
+        },
+        {
+          "id": "wb-p-s3",
+          "phase": "join",
+          "title": "ทากาวและอัดแคลมป์โครงขา",
+          "detail": "วัดเส้นทแยงมุมให้เท่ากันทั้งสองแนว รอให้กาวแห้งสนิทอย่างน้อย 12 ชั่วโมง",
+          "highlightPartIds": ["wb-p-leg", "wb-p-apron-l", "wb-p-apron-s"]
+        },
+        {
+          "id": "wb-p-s4",
+          "phase": "sand",
+          "title": "ขัดละเอียดจบที่ #320",
+          "detail": "เช็กคราบกาวด้วยแสงเฉียงให้เกลี้ยงก่อนลงน้ำมัน"
+        },
+        {
+          "id": "wb-p-s5",
+          "phase": "finish",
+          "title": "เคลือบ Hardwax Oil 2–3 รอบ",
+          "detail": "ลงบางๆ ทิ้งไว้แล้วขัดเช็ดให้ผิวด้านนุ่มมือ"
+        }
+      ],
+      "workshopAdaptations": {
+        "handheld_power": {
+          "note": "สามารถใช้เราเตอร์ทำจิ๊กเจาะรูเดือย Mortise และเลื่อยมือบาก Tenon ทดแทนโต๊ะเลื่อยได้"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "id": "wall-shelf-01",
+  "slug": "wall-shelf",
+  "nameTh": "ชั้นวางของติดผนัง",
+  "nameEn": "Wall Shelf",
+  "category": "storage",
+  "complexity": "low",
+  "defaultUnit": "mm",
+  "overallSizeMm": {
+    "widthMm": 800,
+    "depthMm": 220,
+    "heightMm": 320
+  },
+  "summary": "ชั้นวางของติดผนังทรงเรียบง่าย 2 ชั้น เหมาะสำหรับมือใหม่ ใช้วัสดุน้อยและติดตั้งได้ทั้งในห้องนอนหรือห้องครัว",
+  "tags": ["ชั้นวางของ", "มือใหม่", "ติดผนัง", "ไม้ยางพาราประสาน"],
+  "source": {
+    "kind": "catalog"
+  },
+  "reviewMeta": {
+    "status": "draft",
+    "priceDisclaimer": "ราคาเป็นค่าประมาณการในประเทศไทย โปรดเช็กราคาล่าสุดกับร้านค้าไม้ก่อนสั่งซื้อ"
+  },
+  "tiers": {
+    "beginner": {
+      "tier": "beginner",
+      "label": "Beginner (เรียบง่าย)",
+      "joineryMethod": "ฉากเหล็ก L-Bracket + สกรู",
+      "finishMethod": "น้ำมันทาไม้/แลคเกอร์ใส 2 รอบ",
+      "minRecommendedWorkshop": "none",
+      "estimatedHours": 2,
+      "overview": "สั่งตัดแผ่นไม้ตามขนาดแล้วขันยึดกับฉากเหล็กติดผนัง ประกอบเสร็จไวโดยไม่ต้องใช้เลื่อยหรือจิ๊กเฉพาะทาง",
+      "cutList": [
+        {
+          "id": "ws-b-top",
+          "partName": "แผ่นชั้นบน",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 800,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "shelf",
+          "notes": "ขัดลบคมขอบหน้า"
+        },
+        {
+          "id": "ws-b-bot",
+          "partName": "แผ่นชั้นล่าง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 800,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "shelf"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "ws-b-wood",
+          "name": "ไม้ยางพาราประสาน 20mm (ตัดแบ่งจากแผ่นใหญ่)",
+          "category": "wood",
+          "spec": "220×800×20mm จำนวน 2 แผ่น",
+          "qty": 2,
+          "unit": "แผ่น",
+          "priceMinThb": 180,
+          "priceMaxThb": 260,
+          "whereToBuy": "ไทวัสดุ / โฮมโปร / ร้านไม้ท้องถิ่น"
+        },
+        {
+          "id": "ws-b-bracket",
+          "name": "ฉากรับชั้นเหล็กพ่นสีดำ",
+          "category": "hardware",
+          "spec": "ขนาด 150×200mm พร้อมสกรู/พุก",
+          "qty": 4,
+          "unit": "ชิ้น",
+          "priceMinThb": 45,
+          "priceMaxThb": 85
+        },
+        {
+          "id": "ws-b-sand",
+          "name": "กระดาษทรายขัดไม้",
+          "category": "abrasive",
+          "spec": "เบอร์ #120 และ #240",
+          "qty": 2,
+          "unit": "แผ่น",
+          "priceMinThb": 15,
+          "priceMaxThb": 25
+        },
+        {
+          "id": "ws-b-oil",
+          "name": "น้ำมันเคลือบผิวไม้ (Wood Oil)",
+          "category": "finish",
+          "spec": "ขนาดเล็ก 250ml",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 160,
+          "priceMaxThb": 240
+        }
+      ],
+      "checklist": [
+        {
+          "id": "ws-b-s1",
+          "phase": "prep",
+          "title": "วัดขนาดและตรวจแผ่นไม้",
+          "detail": "เช็กความตรงของแผ่นชั้นทั้ง 2 แผ่น และทำเครื่องหมายตำแหน่งติดฉากเหล็กห่างจากขอบซ้าย-ขวา 120mm",
+          "highlightPartIds": ["ws-b-top", "ws-b-bot"]
+        },
+        {
+          "id": "ws-b-s2",
+          "phase": "sand",
+          "title": "ขัดลบเสี้ยนและมุมคม",
+          "detail": "ขัดผิวด้วยกระดาษทราย #120 ตามแนวเสี้ยน แล้วลูบซ้ำด้วย #240 จากนั้นเช็ดฝุ่นออกให้หมด",
+          "highlightPartIds": ["ws-b-top", "ws-b-bot"]
+        },
+        {
+          "id": "ws-b-s3",
+          "phase": "finish",
+          "title": "ทาน้ำมันเคลือบผิวไม้",
+          "detail": "ทา Wood Oil บางๆ ทิ้งไว้ 15 นาทีแล้วเช็ดส่วนเกิน รอแห้งแล้วทาซ้ำรอบที่ 2",
+          "highlightPartIds": ["ws-b-top", "ws-b-bot"]
+        },
+        {
+          "id": "ws-b-s4",
+          "phase": "join",
+          "title": "ยึดฉากเหล็กและติดตั้งผนัง",
+          "detail": "ขันฉากเหล็กใต้แผ่นชั้น จากนั้นใช้ระดับน้ำทาบผนัง เจาะพุกและขันยึดให้แน่น",
+          "tip": "เว้นระยะห่างระหว่างชั้นบนกับชั้นล่างประมาณ 300mm เพื่อให้วางหนังสือหรือขวดสูงได้",
+          "highlightPartIds": ["ws-b-top", "ws-b-bot"]
+        }
+      ],
+      "workshopAdaptations": {
+        "none": {
+          "note": "สั่งตัดแผ่นไม้จากร้านให้เรียบร้อย แล้วใช้ไขควงมือยึดฉากเหล็กใต้แผ่นไม้",
+          "alternative": "กรณีเจาะผนังปูนไม่ได้ สามารถเปลี่ยนเป็นกาวตะปู/เทปแขวนรับน้ำหนักสูงสำหรับของเบา"
+        }
+      }
+    },
+    "intermediate": {
+      "tier": "intermediate",
+      "label": "Intermediate (ซ่อนจุดยึด)",
+      "joineryMethod": "Pocket Hole / สกรูซ่อนด้านหลัง + กาวไม้",
+      "finishMethod": "ย้อมสีอ่อน + แลคเกอร์ด้าน 2 รอบ",
+      "minRecommendedWorkshop": "drill_basic",
+      "estimatedHours": 3.5,
+      "overview": "เสริมแผงหลังและแก้มข้างเป็นกรอบสี่เหลี่ยมสไตล์มินิมอล ซ่อนสกรูยึดผนังไว้ด้านหลัง",
+      "cutList": [
+        {
+          "id": "ws-i-top",
+          "partName": "แผ่นบน",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 800,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "shelf"
+        },
+        {
+          "id": "ws-i-bot",
+          "partName": "แผ่นล่าง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 800,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "shelf"
+        },
+        {
+          "id": "ws-i-side",
+          "partName": "แก้มข้างซ้าย-ขวา",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 280,
+          "thicknessMm": 20,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "ws-i-cleat",
+          "partName": "ไม้คานแขวนผนัง (Cleat)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 60,
+          "lengthMm": 760,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "frame"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "ws-i-wood",
+          "name": "ไม้ยางพาราประสาน 20mm (ตัดตามรายการ)",
+          "category": "wood",
+          "spec": "ชุดแผ่นบน/ล่าง/ข้าง/คานแขวน",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 520,
+          "priceMaxThb": 780
+        },
+        {
+          "id": "ws-i-screw",
+          "name": "สกรูเกลียวปล่อยงานไม้",
+          "category": "hardware",
+          "spec": "M4×40mm + พุกผนัง",
+          "qty": 1,
+          "unit": "กล่อง",
+          "priceMinThb": 70,
+          "priceMaxThb": 120
+        },
+        {
+          "id": "ws-i-glue",
+          "name": "กาวลาเท็กซ์งานไม้",
+          "category": "adhesive",
+          "spec": "500g",
+          "qty": 1,
+          "unit": "ขวด",
+          "priceMinThb": 85,
+          "priceMaxThb": 130
+        },
+        {
+          "id": "ws-i-finish",
+          "name": "แลคเกอร์ด้านสูตรน้ำ",
+          "category": "finish",
+          "spec": "0.5 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 220,
+          "priceMaxThb": 340
+        }
+      ],
+      "checklist": [
+        {
+          "id": "ws-i-s1",
+          "phase": "prep",
+          "title": "เตรียมชิ้นไม้และเช็กมุมฉาก",
+          "detail": "วางทาบแผ่นบน ล่าง และแก้มข้าง ตรวจสอบความสูงภายใน 280mm เท่ากันทั้งสองฝั่ง",
+          "highlightPartIds": ["ws-i-top", "ws-i-bot", "ws-i-side"]
+        },
+        {
+          "id": "ws-i-s2",
+          "phase": "join",
+          "title": "เจาะรู Pocket Hole และประกอบกรอบ",
+          "detail": "ทากาวไม้ตามรอยต่อแล้วขันสกรูยึดแก้มข้างเข้ากับแผ่นบน-ล่างโดยหันรูสกรูออกด้านหลัง/ล่าง",
+          "highlightPartIds": ["ws-i-top", "ws-i-bot", "ws-i-side"]
+        },
+        {
+          "id": "ws-i-s3",
+          "phase": "join",
+          "title": "ติดตั้งคานแขวนด้านหลัง",
+          "detail": "ยึดไม้คาน Cleat ชิดขอบบนด้านหลังเพื่อกระจายน้ำหนักเวลาเจาะยึดเข้าผนัง",
+          "highlightPartIds": ["ws-i-cleat"]
+        },
+        {
+          "id": "ws-i-s4",
+          "phase": "sand",
+          "title": "ขัดผิวเรียบเนียน",
+          "detail": "ไล่กระดาษทราย #120 → #180 → #240 ให้รอยต่อเสมอเรียบ"
+        },
+        {
+          "id": "ws-i-s5",
+          "phase": "finish",
+          "title": "เคลือบแลคเกอร์ด้าน 2 รอบ",
+          "detail": "ทารอบแรก รอแห้ง 2 ชั่วโมง ลูบเบาๆ ด้วย #320 แล้วทารอบที่ 2"
+        }
+      ],
+      "workshopAdaptations": {
+        "none": {
+          "note": "ควรมีสว่านเป็นอย่างน้อย หากไม่มีแนะนำเลือกใช้แผน Beginner กับฉากเหล็ก"
+        },
+        "drill_basic": {
+          "note": "สั่งตัดจากร้านไม้ แล้วใช้สว่านนำร่องเจาะสกรูพร้อมอุดรูด้วยไม้โป๊วสีเดียวกับไม้"
+        }
+      }
+    },
+    "pro": {
+      "tier": "pro",
+      "label": "Pro (งานช่างประณีต)",
+      "joineryMethod": "เข้ามุม 45° Miter + รางแขวน French Cleat",
+      "finishMethod": "โพลียูรีเทนด้านพ่น 3 รอบ",
+      "minRecommendedWorkshop": "full_shop",
+      "estimatedHours": 6,
+      "overview": "กรอบเข้ามุม 45 องศาไร้รอยต่อหัวไม้ พร้อมแผ่นหลังเซาะร่องและระบบแขวน French Cleat แข็งแรงระดับงานบิลต์อิน",
+      "cutList": [
+        {
+          "id": "ws-p-top",
+          "partName": "แผ่นบน (บาก 45°)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 800,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "shelf"
+        },
+        {
+          "id": "ws-p-bot",
+          "partName": "แผ่นล่าง (บาก 45°)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 800,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "shelf"
+        },
+        {
+          "id": "ws-p-side",
+          "partName": "แก้มข้าง (บาก 45°)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 220,
+          "lengthMm": 320,
+          "thicknessMm": 20,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "ws-p-back",
+          "partName": "แผ่นหลังเข้าเซาะร่อง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 288,
+          "lengthMm": 768,
+          "thicknessMm": 6,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "ws-p-cleat",
+          "partName": "รางแขวน French Cleat (คู่)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 65,
+          "lengthMm": 750,
+          "thicknessMm": 20,
+          "qty": 2,
+          "role": "frame"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "ws-p-wood",
+          "name": "ไม้ยางพาราประสานเกรด A 20mm",
+          "category": "wood",
+          "spec": "ชุดตัดกรอบ + French Cleat",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 680,
+          "priceMaxThb": 980
+        },
+        {
+          "id": "ws-p-ply",
+          "name": "ไม้อัดยาง 6mm (แผ่นหลัง)",
+          "category": "wood",
+          "spec": "ตัดขนาด 288×768mm",
+          "qty": 1,
+          "unit": "แผ่น",
+          "priceMinThb": 140,
+          "priceMaxThb": 220
+        },
+        {
+          "id": "ws-p-glue",
+          "name": "กาวงานไม้เกรด D3 กันชื้น",
+          "category": "adhesive",
+          "spec": "500g",
+          "qty": 1,
+          "unit": "ขวด",
+          "priceMinThb": 150,
+          "priceMaxThb": 240
+        },
+        {
+          "id": "ws-p-pu",
+          "name": "โพลียูรีเทนสูตรน้ำด้าน",
+          "category": "finish",
+          "spec": "0.9 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 420,
+          "priceMaxThb": 620
+        }
+      ],
+      "checklist": [
+        {
+          "id": "ws-p-s1",
+          "phase": "cut",
+          "title": "ตัดมุม 45° และเซาะร่องแผ่นหลัง",
+          "detail": "ตั้งโต๊ะเลื่อยที่ 45° ตัดปลายกรอบให้ได้มุมสนิท แล้วเซาะร่องลึก 6mm กว้าง 6.2mm ห่างขอบหลัง 12mm",
+          "requiresCutTool": true,
+          "highlightPartIds": ["ws-p-top", "ws-p-bot", "ws-p-side"]
+        },
+        {
+          "id": "ws-p-s2",
+          "phase": "join",
+          "title": "ประกอบกล่องด้วยเทปดึงและแคลมป์",
+          "detail": "สอดแผ่นหลังเข้าเซาะร่อง ทากาวมุม 45° และรัดแคลมป์เช็กเส้นทแยงมุมให้เท่ากัน",
+          "highlightPartIds": ["ws-p-top", "ws-p-bot", "ws-p-side", "ws-p-back"]
+        },
+        {
+          "id": "ws-p-s3",
+          "phase": "cut",
+          "title": "ตัดรางแขวน French Cleat",
+          "detail": "ผ่าไม้คานมุม 45° ตามยาว ยึดชิ้นหนึ่งที่หลังตู้และอีกชิ้นเข้าผนัง",
+          "requiresCutTool": true,
+          "highlightPartIds": ["ws-p-cleat"]
+        },
+        {
+          "id": "ws-p-s4",
+          "phase": "sand",
+          "title": "ขัดเก็บผิวละเอียด #180 → #320",
+          "detail": "ลบเหลี่ยมมุม 45° เบาๆ เพื่อป้องกันสีลอกและจับสบายมือ"
+        },
+        {
+          "id": "ws-p-s5",
+          "phase": "finish",
+          "title": "เคลือบโพลียูรีเทน 3 รอบ",
+          "detail": "พ่นหรือทาบางๆ 3 รอบ ขัดลูบด้วย #400 ระหว่างรอบ"
+        }
+      ],
+      "workshopAdaptations": {
+        "handheld_power": {
+          "note": "ใช้เลื่อยวงเดือนปรับองศา 45° ร่วมกับรางไกด์ได้ แต่ต้องทดสอบมุมกับเศษไม้ก่อนตัดจริง",
+          "alternative": "จ้างโรงไม้ตัดมุม 45° และเซาะร่องแผ่นหลังให้ แล้วนำมาประกอบกาวเอง"
+        }
+      }
+    }
+  }
+}

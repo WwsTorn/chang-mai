@@ -1,0 +1,551 @@
+{
+  "id": "desk-with-drawer-01",
+  "slug": "desk-with-drawer",
+  "nameTh": "โต๊ะทำงานมีลิ้นชัก",
+  "nameEn": "Work Desk with Drawer",
+  "category": "desk",
+  "complexity": "high",
+  "defaultUnit": "mm",
+  "overallSizeMm": {
+    "widthMm": 1200,
+    "depthMm": 600,
+    "heightMm": 750
+  },
+  "summary": "โต๊ะทำงานขนาดมาตรฐานพร้อมลิ้นชักเก็บอุปกรณ์ 1 ช่อง เหมาะสำหรับมุม Work from Home รองรับจอมอนิเตอร์และโน้ตบุ๊ก",
+  "tags": ["โต๊ะทำงาน", "ลิ้นชัก", "Work from Home", "โครงสร้างซับซ้อน"],
+  "source": {
+    "kind": "catalog"
+  },
+  "reviewMeta": {
+    "status": "draft",
+    "priceDisclaimer": "ราคาเป็นค่าประมาณการในประเทศไทย โปรดเช็กราคาล่าสุดกับร้านค้าไม้ก่อนสั่งซื้อ"
+  },
+  "tiers": {
+    "beginner": {
+      "tier": "beginner",
+      "label": "Beginner (เรียบง่าย)",
+      "joineryMethod": "Butt Joint + สกรู + รางลิ้นชักแบบลูกล้อ",
+      "finishMethod": "แลคเกอร์สูตรน้ำ 2 รอบ",
+      "minRecommendedWorkshop": "drill_basic",
+      "estimatedHours": 8,
+      "overview": "ประกอบโครงโต๊ะทรงกล่องและกล่องลิ้นชักแยกชิ้น แล้วติดตั้งด้วยรางลิ้นชักสำเร็จรูปเพื่อความง่ายในการตั้งระยะ",
+      "cutList": [
+        {
+          "id": "dk-b-top",
+          "partName": "แผ่นท็อปโต๊ะ",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 600,
+          "lengthMm": 1200,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "dk-b-side",
+          "partName": "แผงขาโต๊ะซ้าย-ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 560,
+          "lengthMm": 730,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "leg"
+        },
+        {
+          "id": "dk-b-modesty",
+          "partName": "แผ่นบังหน้า/คานหลัง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 320,
+          "lengthMm": 1170,
+          "thicknessMm": 15,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "dk-b-dr-front",
+          "partName": "หน้าบานลิ้นชัก",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 130,
+          "lengthMm": 450,
+          "thicknessMm": 15,
+          "qty": 1,
+          "role": "drawer"
+        },
+        {
+          "id": "dk-b-dr-side",
+          "partName": "ข้างลิ้นชัก",
+          "material": "ไม้อัดยาง",
+          "widthMm": 100,
+          "lengthMm": 400,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "drawer"
+        },
+        {
+          "id": "dk-b-dr-back",
+          "partName": "หลัง/หน้าในลิ้นชัก",
+          "material": "ไม้อัดยาง",
+          "widthMm": 100,
+          "lengthMm": 394,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "drawer"
+        },
+        {
+          "id": "dk-b-dr-bot",
+          "partName": "พื้นลิ้นชัก",
+          "material": "ไม้อัดยาง",
+          "widthMm": 400,
+          "lengthMm": 424,
+          "thicknessMm": 6,
+          "qty": 1,
+          "role": "drawer"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "dk-b-topwood",
+          "name": "ไม้ยางพาราประสาน 20mm (ท็อป + หน้าลิ้นชัก)",
+          "category": "wood",
+          "spec": "600×1200mm + เศษหน้าลิ้นชัก",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 980,
+          "priceMaxThb": 1450
+        },
+        {
+          "id": "dk-b-ply",
+          "name": "ไม้อัดยาง 15mm (1220×2440mm)",
+          "category": "wood",
+          "spec": "แผ่นมาตรฐานไทย 1 แผ่น + พื้น 6mm",
+          "qty": 1,
+          "unit": "แผ่น",
+          "priceMinThb": 780,
+          "priceMaxThb": 1150
+        },
+        {
+          "id": "dk-b-slide",
+          "name": "รางลิ้นชักลูกปืน 3 ตอน",
+          "category": "hardware",
+          "spec": "ยาว 400mm (16 นิ้ว)",
+          "qty": 1,
+          "unit": "คู่",
+          "priceMinThb": 110,
+          "priceMaxThb": 190
+        },
+        {
+          "id": "dk-b-screw",
+          "name": "สกรูเกลียวปล่อย + มือจับลิ้นชัก",
+          "category": "hardware",
+          "spec": "M4×35mm และมือจับ 128mm",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 140,
+          "priceMaxThb": 230
+        },
+        {
+          "id": "dk-b-finish",
+          "name": "แลคเกอร์สูตรน้ำใส/ด้าน",
+          "category": "finish",
+          "spec": "0.9 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 350,
+          "priceMaxThb": 520
+        }
+      ],
+      "checklist": [
+        {
+          "id": "dk-b-s1",
+          "phase": "prep",
+          "title": "แยกชิ้นส่วนโครงโต๊ะและลิ้นชัก",
+          "detail": "จัดกลุ่มชิ้นไม้ให้ชัดเจนและเขียนหมายเลขกำกับด้านในเพื่อป้องกันประกอบสลับ",
+          "highlightPartIds": ["dk-b-top", "dk-b-side", "dk-b-modesty"]
+        },
+        {
+          "id": "dk-b-s2",
+          "phase": "join",
+          "title": "ประกอบโครงขาและแผ่นบังหลัง",
+          "detail": "ยึดแผ่นบังหลังเข้ากับแผงขาซ้าย-ขวา เช็กฉากให้โต๊ะไม่โยกก่อนวางท็อป",
+          "highlightPartIds": ["dk-b-side", "dk-b-modesty"]
+        },
+        {
+          "id": "dk-b-s3",
+          "phase": "join",
+          "title": "ประกอบกล่องลิ้นชักและติดราง",
+          "detail": "เว้นระยะรางข้างละ 12.7mm ตามมาตรฐานรางลูกปืน 3 ตอน แล้วยึดพื้นไม้อัด 6mm",
+          "highlightPartIds": ["dk-b-dr-front", "dk-b-dr-side", "dk-b-dr-back", "dk-b-dr-bot"]
+        },
+        {
+          "id": "dk-b-s4",
+          "phase": "join",
+          "title": "ยึดแผ่นท็อปและปรับหน้าบานลิ้นชัก",
+          "detail": "ติดหน้าบานด้วยเทปกาวสองหน้าชั่วคราวเพื่อเล็งช่องไฟให้เสมอก่อนขันสกรูจากด้านใน",
+          "highlightPartIds": ["dk-b-top", "dk-b-dr-front"]
+        },
+        {
+          "id": "dk-b-s5",
+          "phase": "sand",
+          "title": "ขัดลบคมขอบโต๊ะและลิ้นชัก",
+          "detail": "ขัดบริเวณขอบที่พักแขนให้มนเรียบเป็นพิเศษ"
+        },
+        {
+          "id": "dk-b-s6",
+          "phase": "finish",
+          "title": "เคลือบแลคเกอร์ 2–3 รอบ",
+          "detail": "เน้นเคลือบแผ่นท็อปโต๊ะให้หนาพอสำหรับกันรอยน้ำและขีดข่วน"
+        }
+      ],
+      "workshopAdaptations": {
+        "none": {
+          "note": "โต๊ะมีลิ้นชักควรมีสว่านเป็นอย่างน้อยเพื่อติดรางลิ้นชักให้ตรงระดับ",
+          "alternative": "สั่งตัดชิ้นไม้จากร้านแล้วประกอบร่วมกับเพื่อนที่มีสว่านไร้สาย"
+        }
+      }
+    },
+    "intermediate": {
+      "tier": "intermediate",
+      "label": "Intermediate (ซ่อนจุดยึด)",
+      "joineryMethod": "Pocket Hole + ปิดขอบ PVC/วีเนียร์",
+      "finishMethod": "โพลียูรีเทนสูตรน้ำด้าน 3 รอบ",
+      "minRecommendedWorkshop": "handheld_power",
+      "estimatedHours": 11,
+      "overview": "เสริมความเนี้ยบด้วยการปิดขอบไม้ ซ่อนจุดยึดด้วย Pocket Hole และแยกโครงลิ้นชักแบบกล่องคู่",
+      "cutList": [
+        {
+          "id": "dk-i-top",
+          "partName": "แผ่นท็อปโต๊ะ",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 600,
+          "lengthMm": 1200,
+          "thicknessMm": 25,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "dk-i-side",
+          "partName": "แผงขาโต๊ะซ้าย-ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 560,
+          "lengthMm": 725,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "leg"
+        },
+        {
+          "id": "dk-i-modesty",
+          "partName": "แผ่นบังหลัง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 340,
+          "lengthMm": 1164,
+          "thicknessMm": 18,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "dk-i-div",
+          "partName": "แผงกั้นช่องลิ้นชัก",
+          "material": "ไม้อัดยาง",
+          "widthMm": 440,
+          "lengthMm": 150,
+          "thicknessMm": 18,
+          "qty": 1,
+          "role": "frame"
+        },
+        {
+          "id": "dk-i-dr-front",
+          "partName": "หน้าบานลิ้นชัก",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 135,
+          "lengthMm": 460,
+          "thicknessMm": 18,
+          "qty": 1,
+          "role": "drawer"
+        },
+        {
+          "id": "dk-i-dr-box",
+          "partName": "ข้างลิ้นชักซ้าย-ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 100,
+          "lengthMm": 400,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "drawer"
+        },
+        {
+          "id": "dk-i-dr-end",
+          "partName": "หน้าใน/หลังลิ้นชัก",
+          "material": "ไม้อัดยาง",
+          "widthMm": 100,
+          "lengthMm": 404,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "drawer"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "dk-i-topwood",
+          "name": "ไม้ยางพาราประสาน 25mm (แผ่นท็อป)",
+          "category": "wood",
+          "spec": "600×1200×25mm",
+          "qty": 1,
+          "unit": "แผ่น",
+          "priceMinThb": 1150,
+          "priceMaxThb": 1650
+        },
+        {
+          "id": "dk-i-ply",
+          "name": "ไม้อัดยาง 18mm (1220×2440mm)",
+          "category": "wood",
+          "spec": "แผ่นมาตรฐานไทย",
+          "qty": 1,
+          "unit": "แผ่น",
+          "priceMinThb": 920,
+          "priceMaxThb": 1350
+        },
+        {
+          "id": "dk-i-edge",
+          "name": "แผ่นปิดขอบ PVC / วีเนียร์รีดร้อน",
+          "category": "consumable",
+          "spec": "กว้าง 22mm ยาว 10 เมตร",
+          "qty": 1,
+          "unit": "ม้วน",
+          "priceMinThb": 120,
+          "priceMaxThb": 220
+        },
+        {
+          "id": "dk-i-slide",
+          "name": "รางลิ้นชักลูกปืน Soft-Close 400mm",
+          "category": "hardware",
+          "spec": "แบบนุ่มนวลปิดเงียบ",
+          "qty": 1,
+          "unit": "คู่",
+          "priceMinThb": 240,
+          "priceMaxThb": 380
+        },
+        {
+          "id": "dk-i-finish",
+          "name": "โพลียูรีเทนสูตรน้ำด้าน",
+          "category": "finish",
+          "spec": "0.9 ลิตร",
+          "qty": 1,
+          "unit": "กระป๋อง",
+          "priceMinThb": 420,
+          "priceMaxThb": 620
+        }
+      ],
+      "checklist": [
+        {
+          "id": "dk-i-s1",
+          "phase": "prep",
+          "title": "ปิดขอบไม้อัดยางก่อนประกอบ",
+          "detail": "รีดปิดขอบด้านที่มองเห็นให้เรียบร้อยและปาดขอบส่วนเกินให้เสมอผิว",
+          "highlightPartIds": ["dk-i-side", "dk-i-modesty"]
+        },
+        {
+          "id": "dk-i-s2",
+          "phase": "join",
+          "title": "เจาะ Pocket Hole และขึ้นโครงโต๊ะ",
+          "detail": "ประกอบแผงขา แผ่นบังหลัง และแผงกั้นช่องลิ้นชักให้ได้ฉากทุกมุม",
+          "highlightPartIds": ["dk-i-side", "dk-i-modesty", "dk-i-div"]
+        },
+        {
+          "id": "dk-i-s3",
+          "phase": "join",
+          "title": "ประกอบกล่องลิ้นชักและติดตั้งราง Soft-Close",
+          "detail": "ปรับระดับรางทั้งสองข้างให้ขนานกันเป๊ะเพื่อให้ลิ้นชักเลื่อนลื่นไม่ติด",
+          "highlightPartIds": ["dk-i-dr-front", "dk-i-dr-box", "dk-i-dr-end"]
+        },
+        {
+          "id": "dk-i-s4",
+          "phase": "join",
+          "title": "ยึดแผ่นท็อปจากด้านล่าง",
+          "detail": "ยึดด้วยฉากรูยาวหรือ Figure-8 เพื่อให้ไม้ยางพาราขยายตัวได้",
+          "highlightPartIds": ["dk-i-top"]
+        },
+        {
+          "id": "dk-i-s5",
+          "phase": "sand",
+          "title": "ขัดผิวหน้าท็อปละเอียด #120 → #240",
+          "detail": "เก็บขอบมนด้วยเราเตอร์ดอกลบมุม R3 จะจับสบายมือขึ้น"
+        },
+        {
+          "id": "dk-i-s6",
+          "phase": "finish",
+          "title": "เคลือบโพลียูรีเทน 3 รอบ",
+          "detail": "รอแห้งสนิทอย่างน้อย 24 ชั่วโมงก่อนวางของหนัก"
+        }
+      ],
+      "workshopAdaptations": {
+        "drill_basic": {
+          "note": "ใช้จิ๊ก Pocket Hole ร่วมกับสว่านไร้สายได้ โดยให้ร้านตัดและปิดขอบไม้อัดมาให้"
+        }
+      }
+    },
+    "pro": {
+      "tier": "pro",
+      "label": "Pro (งานช่างประณีต)",
+      "joineryMethod": "เซาะร่อง Dado / Rabbet + รางซ่อนใต้ลิ้นชัก",
+      "finishMethod": "Hardwax Oil / PU พ่น 3 รอบ",
+      "minRecommendedWorkshop": "full_shop",
+      "estimatedHours": 18,
+      "overview": "งานเฟอร์นิเจอร์สั่งทำระดับพรีเมียม ใช้รางซ่อนใต้ลิ้นชัก (Undermount Slide) และเข้าไม้เซาะร่องเพิ่มความแข็งแรงไร้รอยสกรู",
+      "cutList": [
+        {
+          "id": "dk-p-top",
+          "partName": "แผ่นท็อปโต๊ะ (ลบมุมใต้ 30°)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 600,
+          "lengthMm": 1200,
+          "thicknessMm": 28,
+          "qty": 1,
+          "role": "panel"
+        },
+        {
+          "id": "dk-p-leg",
+          "partName": "ขาโต๊ะไม้จริง 55×55mm",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 55,
+          "lengthMm": 722,
+          "thicknessMm": 55,
+          "qty": 4,
+          "role": "leg"
+        },
+        {
+          "id": "dk-p-apron",
+          "partName": "คานข้าง/หลัง (บากเดือย)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 120,
+          "lengthMm": 1060,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "frame"
+        },
+        {
+          "id": "dk-p-side-rail",
+          "partName": "คานสั้นซ้าย-ขวา",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 120,
+          "lengthMm": 460,
+          "thicknessMm": 20,
+          "qty": 2,
+          "role": "frame"
+        },
+        {
+          "id": "dk-p-dr-front",
+          "partName": "หน้าบานลิ้นชักไร้จับ",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 115,
+          "lengthMm": 520,
+          "thicknessMm": 20,
+          "qty": 1,
+          "role": "drawer"
+        },
+        {
+          "id": "dk-p-dr-box",
+          "partName": "ข้างลิ้นชัก (เซาะร่องพื้น)",
+          "material": "ไม้อัดยาง",
+          "widthMm": 95,
+          "lengthMm": 420,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "drawer"
+        },
+        {
+          "id": "dk-p-dr-bot",
+          "partName": "พื้นลิ้นชักเข้าเซาะร่อง",
+          "material": "ไม้อัดยาง",
+          "widthMm": 410,
+          "lengthMm": 490,
+          "thicknessMm": 6,
+          "qty": 1,
+          "role": "drawer"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "dk-p-wood",
+          "name": "ไม้ยางพาราประสานเกรด A 28mm + 20mm",
+          "category": "wood",
+          "spec": "ชุดครบพร้อมเผื่อตัดเดือย",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 2200,
+          "priceMaxThb": 3200
+        },
+        {
+          "id": "dk-p-slide",
+          "name": "รางซ่อนใต้ลิ้นชัก Soft-Close (Undermount)",
+          "category": "hardware",
+          "spec": "ยาว 400mm รับน้ำหนัก 30kg",
+          "qty": 1,
+          "unit": "คู่",
+          "priceMinThb": 650,
+          "priceMaxThb": 1100
+        },
+        {
+          "id": "dk-p-glue",
+          "name": "กาวงานไม้เกรด D3 กันชื้น",
+          "category": "adhesive",
+          "spec": "500g",
+          "qty": 1,
+          "unit": "ขวด",
+          "priceMinThb": 150,
+          "priceMaxThb": 240
+        },
+        {
+          "id": "dk-p-finish",
+          "name": "Hardwax Oil / PU พ่นด้าน",
+          "category": "finish",
+          "spec": "1 ลิตร",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 780,
+          "priceMaxThb": 1250
+        }
+      ],
+      "checklist": [
+        {
+          "id": "dk-p-s1",
+          "phase": "cut",
+          "title": "ตัดโครงขาและบากเดือยเข้าไม้",
+          "detail": "ขึ้นรูปขาโต๊ะทั้ง 4 ต้นให้ได้ความยาวเท่ากันเป๊ะและบากเดือยคานให้สวมแน่นพอดี",
+          "requiresCutTool": true,
+          "highlightPartIds": ["dk-p-leg", "dk-p-apron", "dk-p-side-rail"]
+        },
+        {
+          "id": "dk-p-s2",
+          "phase": "cut",
+          "title": "เซาะร่องพื้นลิ้นชักและบากช่องรางซ่อน",
+          "detail": "เซาะร่อง Dado ห่างขอบล่าง 13mm เพื่อหลบตัวล็อกราง Undermount",
+          "requiresCutTool": true,
+          "highlightPartIds": ["dk-p-dr-box", "dk-p-dr-bot"]
+        },
+        {
+          "id": "dk-p-s3",
+          "phase": "join",
+          "title": "ประกอบโครงโต๊ะและกล่องลิ้นชัก",
+          "detail": "เช็กความฉากทั้ง 4 มุมด้วยสายวัดเส้นทแยงมุม แล้วจึงติดตั้งรางซ่อนใต้ลิ้นชัก",
+          "highlightPartIds": ["dk-p-leg", "dk-p-dr-front", "dk-p-dr-box"]
+        },
+        {
+          "id": "dk-p-s4",
+          "phase": "sand",
+          "title": "ขัดละเอียด #180 → #320",
+          "detail": "ลบเหลี่ยมใต้แผ่นท็อปให้เนียนสม่ำเสมอ"
+        },
+        {
+          "id": "dk-p-s5",
+          "phase": "finish",
+          "title": "เคลือบผิว Hardwax Oil / PU 3 รอบ",
+          "detail": "เก็บงานทั้งด้านใต้ท็อปและภายในลิ้นชักเพื่อป้องกันความชื้นบิดงอ"
+        }
+      ],
+      "workshopAdaptations": {
+        "handheld_power": {
+          "note": "แนะนำใช้รางลูกปืนด้านข้างแทนรางซ่อนถ้าไม่มีโต๊ะเลื่อย/เราเตอร์แม่นยำสูง"
+        }
+      }
+    }
+  }
+}
