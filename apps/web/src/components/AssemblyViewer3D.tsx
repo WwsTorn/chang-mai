@@ -32,7 +32,7 @@ interface AssemblyViewer3DProps {
   palette?: SvgColorPalette;
   modelAsset?: FurnitureAsset;
   screwsPerEdge: number;
-  compactStepFooter?: boolean;
+  hideStepControls?: boolean;
 }
 
 interface AnimatedPart {
@@ -120,7 +120,7 @@ export default function AssemblyViewer3D({
   palette,
   modelAsset,
   screwsPerEdge,
-  compactStepFooter = false,
+  hideStepControls = false,
 }: AssemblyViewer3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [xray, setXray] = useState(false);
@@ -152,6 +152,10 @@ export default function AssemblyViewer3D({
     () => isParametricOpenCabinet(tierPlan.cutList),
     [tierPlan.cutList]
   );
+  const sideThicknessMm =
+    tierPlan.cutList.find((c) => c.id === "part_side")?.thicknessMm ?? 18;
+  const backThicknessMm =
+    tierPlan.cutList.find((c) => c.id === "part_back")?.thicknessMm ?? 9;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -266,10 +270,11 @@ export default function AssemblyViewer3D({
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
+    let draco: DRACOLoader | null = null;
 
     const buildProceduralCabinet = () => {
-      const t = (tierPlan.cutList.find((c) => c.id === "part_side")?.thicknessMm ?? 18) / 1000;
-      const tBack = (tierPlan.cutList.find((c) => c.id === "part_back")?.thicknessMm ?? 9) / 1000;
+      const t = sideThicknessMm / 1000;
+      const tBack = backThicknessMm / 1000;
       const recess = 0.01; // 1 cm back recess
 
       const innerW = Math.max(0.05, W - 2 * t);
@@ -465,7 +470,7 @@ export default function AssemblyViewer3D({
       setGlbError(null);
       setGlbLoaded(false);
       const loader = new GLTFLoader();
-      const draco = new DRACOLoader();
+      draco = new DRACOLoader();
       draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
       loader.setDRACOLoader(draco);
 
@@ -627,7 +632,18 @@ export default function AssemblyViewer3D({
       disposed = true;
       window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      draco?.dispose();
       controls.dispose();
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {
+          obj.geometry.dispose();
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose());
+          } else {
+            obj.material.dispose();
+          }
+        }
+      });
       renderer.dispose();
       edgeMat.dispose();
       screwMat.dispose();
@@ -638,7 +654,8 @@ export default function AssemblyViewer3D({
     item.overallSizeMm.widthMm,
     item.overallSizeMm.depthMm,
     item.overallSizeMm.heightMm,
-    tierPlan.cutList,
+    sideThicknessMm,
+    backThicknessMm,
     palette?.front,
     palette?.side,
     palette?.accent,
@@ -726,70 +743,56 @@ export default function AssemblyViewer3D({
         </span>
       </div>
 
-      {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-wood-border bg-wood-bg/60 p-3">
-        <button
-          type="button"
-          disabled={!canPrev}
-          onClick={() => onSelectStep(checklist[stepIndex - 1])}
-          className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
-        >
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          ก่อนหน้า
-        </button>
-        <span className="px-2 text-xs font-bold text-wood-text">
-          ขั้นที่ {stepIndex + 1} / {checklist.length}
-        </span>
-        <button
-          type="button"
-          disabled={!canNext}
-          onClick={() => onSelectStep(checklist[stepIndex + 1])}
-          className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
-        >
-          ถัดไป
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </div>
-
-      {/* Active step instructions */}
-      {currentStep && compactStepFooter && (currentStep.assembly3d?.glueInstruction || currentStep.assembly3d?.fastenerSpec) && (
-        <div className="flex flex-wrap gap-2">
-          {currentStep.assembly3d?.glueInstruction && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 py-1 text-[11px] font-medium text-cyan-900">
-              <Droplets className="h-3 w-3 text-cyan-600" aria-hidden="true" />
-              {currentStep.assembly3d.glueInstruction}
+      {/* Controls Bar & active step (hidden when hosted by Slide Panel) */}
+      {!hideStepControls && (
+        <>
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-wood-border bg-wood-bg/60 p-3">
+            <button
+              type="button"
+              disabled={!canPrev}
+              onClick={() => onSelectStep(checklist[stepIndex - 1])}
+              className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              ก่อนหน้า
+            </button>
+            <span className="px-2 text-xs font-bold text-wood-text">
+              ขั้นที่ {stepIndex + 1} / {checklist.length}
             </span>
-          )}
-          {currentStep.assembly3d?.fastenerSpec && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900">
-              <Wrench className="h-3 w-3 text-amber-600" aria-hidden="true" />
-              {currentStep.assembly3d.fastenerSpec}
-            </span>
-          )}
-        </div>
-      )}
-
-      {currentStep && !compactStepFooter && (
-        <div className="rounded-xl border border-wood-accent/35 bg-wood-surface p-3.5 text-xs">
-          <p className="font-bold text-wood-text">
-            #{stepIndex + 1} {currentStep.title}
-          </p>
-          <p className="mt-1 leading-relaxed text-wood-muted">{currentStep.detail}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {currentStep.assembly3d?.glueInstruction && (
-              <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 py-1 text-[11px] font-medium text-cyan-900">
-                <Droplets className="h-3 w-3 text-cyan-600" aria-hidden="true" />
-                {currentStep.assembly3d.glueInstruction}
-              </span>
-            )}
-            {currentStep.assembly3d?.fastenerSpec && (
-              <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900">
-                <Wrench className="h-3 w-3 text-amber-600" aria-hidden="true" />
-                {currentStep.assembly3d.fastenerSpec}
-              </span>
-            )}
+            <button
+              type="button"
+              disabled={!canNext}
+              onClick={() => onSelectStep(checklist[stepIndex + 1])}
+              className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
+            >
+              ถัดไป
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
-        </div>
+
+          {currentStep && (
+            <div className="rounded-xl border border-wood-accent/35 bg-wood-surface p-3.5 text-xs">
+              <p className="font-bold text-wood-text">
+                #{stepIndex + 1} {currentStep.title}
+              </p>
+              <p className="mt-1 leading-relaxed text-wood-muted">{currentStep.detail}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {currentStep.assembly3d?.glueInstruction && (
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 py-1 text-[11px] font-medium text-cyan-900">
+                    <Droplets className="h-3 w-3 text-cyan-600" aria-hidden="true" />
+                    {currentStep.assembly3d.glueInstruction}
+                  </span>
+                )}
+                {currentStep.assembly3d?.fastenerSpec && (
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900">
+                    <Wrench className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                    {currentStep.assembly3d.fastenerSpec}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

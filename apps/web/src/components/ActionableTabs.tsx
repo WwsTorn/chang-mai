@@ -1,13 +1,13 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import {
-  Check,
-  CheckSquare,
-  ClipboardCheck,
-  Copy,
-  Download,
+  ChevronLeft,
+  ChevronRight,
+  Droplets,
   FileSpreadsheet,
+  ListOrdered,
   Scissors,
   ShoppingCart,
+  Wrench,
 } from "lucide-react";
 import type {
   ChecklistStep,
@@ -20,12 +20,10 @@ import type {
 } from "@chang-mai/shared";
 import {
   calculateBudget,
-  cutListToCsv,
   formatBudgetRange,
   formatPartDimensions,
   getTotalCutPieces,
   PHASE_LABELS,
-  planToMarkdown,
   SHOPPING_CATEGORY_LABELS,
 } from "../lib/format";
 import { getPartCode } from "../lib/customizer";
@@ -51,20 +49,6 @@ const AssemblyViewer3D = lazy(() => import("./AssemblyViewer3D"));
 
 type TabKey = "cutlist" | "shopping" | "checklist";
 
-const ENABLE_EXPORT = false;
-
-function triggerDownload(content: string, filename: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
 export function ActionableTabs({
   item,
   tierPlan,
@@ -80,46 +64,26 @@ export function ActionableTabs({
   screwsPerEdge,
 }: ActionableTabsProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("cutlist");
-  const [copied, setCopied] = useState(false);
   const [exportingExcel, setExportingExcel] = useState(false);
-  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
 
   const budget = useMemo(() => calculateBudget(tierPlan.shoppingList), [tierPlan.shoppingList]);
   const totalPieces = useMemo(() => getTotalCutPieces(tierPlan.cutList), [tierPlan.cutList]);
   const needsCutService = getWorkshopRank(workshop) < 2;
 
-  const doneCount = tierPlan.checklist.filter((s) => checkedSteps[s.id]).length;
-  const activeStep =
-    tierPlan.checklist.find((s) => s.id === activeStepId) ?? tierPlan.checklist[0];
+  const totalSteps = tierPlan.checklist.length;
+  const foundStepIndex = tierPlan.checklist.findIndex((s) => s.id === activeStepId);
+  const stepIndex = foundStepIndex >= 0 ? foundStepIndex : 0;
+  const activeStep = tierPlan.checklist[stepIndex];
+  const canPrev = stepIndex > 0;
+  const canNext = stepIndex < totalSteps - 1;
 
-  async function handleCopyMarkdown() {
-    const md = planToMarkdown(item, tierPlan, unit);
-    try {
-      await navigator.clipboard.writeText(md);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      triggerDownload(md, `${item.slug}-${tierPlan.tier}.txt`, "text/plain;charset=utf-8");
-    }
-  }
-
-  function handleDownloadCsv() {
-    const csv = cutListToCsv(tierPlan.cutList, unit);
-    triggerDownload(
-      `\uFEFF${csv}`,
-      `${item.slug}-${tierPlan.tier}-cutlist-${unit}.csv`,
-      "text/csv;charset=utf-8"
-    );
-  }
-
-  function handleDownloadTxt() {
-    const md = planToMarkdown(item, tierPlan, unit);
-    triggerDownload(
-      md,
-      `${item.slug}-${tierPlan.tier}-plan.txt`,
-      "text/plain;charset=utf-8"
-    );
-  }
+  const highlightedParts = useMemo(() => {
+    const ids = new Set(activeStep?.highlightPartIds ?? []);
+    if (ids.size === 0) return [];
+    return tierPlan.cutList
+      .map((part, idx) => ({ part, code: getPartCode(idx) }))
+      .filter(({ part }) => ids.has(part.id));
+  }, [activeStep?.highlightPartIds, tierPlan.cutList]);
 
   async function handleExportBoqExcel() {
     setExportingExcel(true);
@@ -128,10 +92,6 @@ export function ActionableTabs({
     } finally {
       setExportingExcel(false);
     }
-  }
-
-  function toggleStep(stepId: string) {
-    setCheckedSteps((prev) => ({ ...prev, [stepId]: !prev[stepId] }));
   }
 
   return (
@@ -178,8 +138,8 @@ export function ActionableTabs({
                 : "bg-wood-bg text-wood-text hover:bg-wood-soft"
             }`}
           >
-            <CheckSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-            ขั้นตอนประกอบ ({doneCount}/{tierPlan.checklist.length})
+            <ListOrdered className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+            ขั้นตอนประกอบ ({totalSteps})
           </button>
         </div>
 
@@ -203,43 +163,6 @@ export function ActionableTabs({
             ))}
           </div>
 
-          {ENABLE_EXPORT && (
-            <>
-              <button
-                type="button"
-                onClick={handleCopyMarkdown}
-                className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
-              >
-                {copied ? (
-                  <>
-                    <ClipboardCheck className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                    คัดลอกแล้ว!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    คัดลอก
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadCsv}
-                className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                .csv
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadTxt}
-                className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                .txt
-              </button>
-            </>
-          )}
           <button
             type="button"
             disabled={exportingExcel}
@@ -257,15 +180,7 @@ export function ActionableTabs({
         <div className="space-y-3">
           {needsCutService && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              {ENABLE_EXPORT ? (
-                <>
-                  เครื่องมือของคุณยังไม่มีเลื่อยไฟฟ้า — แนะนำกดดาวน์โหลด <strong>.csv</strong> แล้วส่งให้ร้านไม้ตัดตามขนาดนี้ได้เลย
-                </>
-              ) : (
-                <>
-                  เครื่องมือของคุณยังไม่มีเลื่อยไฟฟ้า — แนะนำนำรายการขนาดในตารางนี้ส่งให้ร้านไม้ตัดตามขนาดได้เลย
-                </>
-              )}
+              เครื่องมือของคุณยังไม่มีเลื่อยไฟฟ้า — แนะนำนำรายการขนาดในตารางนี้ส่งให้ร้านไม้ตัดตามขนาดได้เลย
             </p>
           )}
           <div className="print-overflow-visible overflow-x-auto">
@@ -376,8 +291,8 @@ export function ActionableTabs({
         </div>
       )}
 
-      {/* Checklist Tab */}
-      {activeTab === "checklist" && (
+      {/* Checklist Tab — Synchronized 3D + Step Slide Panel */}
+      {activeTab === "checklist" && activeStep && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-start">
           <div className="no-print lg:sticky lg:top-20">
             <Suspense
@@ -396,76 +311,132 @@ export function ActionableTabs({
                 palette={palette}
                 modelAsset={modelAsset}
                 screwsPerEdge={screwsPerEdge ?? 2}
-                compactStepFooter
+                hideStepControls
               />
             </Suspense>
           </div>
 
-          <div className="space-y-2.5">
-            {tierPlan.checklist.map((step, idx) => {
-              const done = Boolean(checkedSteps[step.id]);
-              const selected = activeStep?.id === step.id;
-              return (
-                <div
-                  key={step.id}
-                  onClick={() => onSelectStep?.(step)}
-                  className={`cursor-pointer rounded-xl border p-3.5 transition ${
-                    selected
-                      ? "border-wood-accent bg-wood-soft/60 ring-1 ring-wood-accent/30"
-                      : "border-wood-border bg-wood-bg/40 hover:border-wood-accent/40"
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <button
-                      type="button"
-                      aria-label={done ? "ยกเลิกทำแล้ว" : "ทำเสร็จแล้ว"}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleStep(step.id);
-                      }}
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
-                        done
-                          ? "border-emerald-600 bg-emerald-600 text-white"
-                          : "border-wood-muted/60 bg-wood-surface hover:border-wood-accent"
-                      }`}
-                    >
-                      {done && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                    </button>
+          <div className="flex flex-col justify-between rounded-2xl border border-wood-border bg-wood-bg/50 p-4 sm:p-5">
+            <div className="space-y-4">
+              {/* Slide Progress Header */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-wood-accent px-2.5 py-0.5 text-xs font-bold text-white">
+                  ขั้นที่ {stepIndex + 1} / {totalSteps}
+                </span>
+                <span className="rounded-full bg-wood-soft px-2.5 py-0.5 text-[11px] font-semibold text-wood-accent-dark">
+                  {PHASE_LABELS[activeStep.phase]}
+                </span>
+                {activeStep.requiresCutTool && needsCutService && (
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                    แนะนำสั่งตัดร้านไม้
+                  </span>
+                )}
+              </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold text-wood-muted">
-                          #{idx + 1}
+              {/* Slide Content */}
+              <div>
+                <h3 className="text-base font-bold text-wood-text sm:text-lg">
+                  {activeStep.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-wood-muted">
+                  {activeStep.detail}
+                </p>
+              </div>
+
+              {/* Glue & Fastener Specs */}
+              {(activeStep.assembly3d?.glueInstruction ||
+                activeStep.assembly3d?.fastenerSpec) && (
+                <div className="flex flex-wrap gap-2">
+                  {activeStep.assembly3d?.glueInstruction && (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-medium text-cyan-900">
+                      <Droplets className="h-3.5 w-3.5 shrink-0 text-cyan-600" aria-hidden="true" />
+                      {activeStep.assembly3d.glueInstruction}
+                    </span>
+                  )}
+                  {activeStep.assembly3d?.fastenerSpec && (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900">
+                      <Wrench className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                      {activeStep.assembly3d.fastenerSpec}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Highlighted Parts */}
+              {highlightedParts.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold text-wood-text">
+                    ชิ้นส่วนในขั้นตอนนี้
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {highlightedParts.map(({ part, code }) => (
+                      <span
+                        key={part.id}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-wood-border bg-wood-surface px-2 py-1 text-xs text-wood-text"
+                      >
+                        <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded bg-wood-soft px-1 text-[10px] font-bold text-wood-accent-dark">
+                          {code}
                         </span>
-                        <span className="rounded-full bg-wood-soft px-2 py-0.5 text-[10px] font-semibold text-wood-accent-dark">
-                          {PHASE_LABELS[step.phase]}
-                        </span>
-                        {step.requiresCutTool && needsCutService && (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                            แนะนำสั่งตัดร้านไม้
-                          </span>
-                        )}
-                        <span
-                          className={`text-sm font-semibold ${
-                            done ? "text-wood-muted line-through" : "text-wood-text"
-                          }`}
-                        >
-                          {step.title}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-wood-muted">
-                        {step.detail}
-                      </p>
-                      {step.tip && (
-                        <p className="mt-1.5 rounded-lg bg-wood-surface px-2.5 py-1.5 text-[11px] text-wood-accent-dark">
-                          คำแนะนำ: {step.tip}
-                        </p>
-                      )}
-                    </div>
+                        <span>{part.partName}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
-              );
-            })}
+              )}
+
+              {/* Tip */}
+              {activeStep.tip && (
+                <p className="rounded-xl border border-wood-accent/25 bg-wood-surface px-3.5 py-2.5 text-xs leading-relaxed text-wood-accent-dark">
+                  <strong>คำแนะนำ:</strong> {activeStep.tip}
+                </p>
+              )}
+            </div>
+
+            {/* Bottom Slide Navigation */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-wood-border pt-3.5">
+              <button
+                type="button"
+                disabled={!canPrev}
+                onClick={() => onSelectStep?.(tierPlan.checklist[stepIndex - 1])}
+                className="inline-flex items-center gap-1 rounded-xl border border-wood-border bg-wood-surface px-3 py-1.5 text-xs font-semibold text-wood-text transition hover:bg-wood-soft disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                ก่อนหน้า
+              </button>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="เลือกขั้นตอน">
+                {tierPlan.checklist.map((step, idx) => {
+                  const isCurrent = idx === stepIndex;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      title={step.title}
+                      aria-label={`ขั้นที่ ${idx + 1}: ${step.title}`}
+                      aria-current={isCurrent ? "step" : undefined}
+                      onClick={() => onSelectStep?.(step)}
+                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
+                        isCurrent
+                          ? "bg-wood-accent text-white shadow-xs"
+                          : "border border-wood-border bg-wood-surface text-wood-muted hover:border-wood-accent/60 hover:text-wood-text"
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                disabled={!canNext}
+                onClick={() => onSelectStep?.(tierPlan.checklist[stepIndex + 1])}
+                className="inline-flex items-center gap-1 rounded-xl bg-wood-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-wood-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ถัดไป
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       )}

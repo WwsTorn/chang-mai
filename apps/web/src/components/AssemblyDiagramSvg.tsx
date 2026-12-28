@@ -8,7 +8,7 @@ import type {
   TierPlan,
 } from "@chang-mai/shared";
 import { isParametricOpenCabinet } from "../lib/customizer";
-import { formatOverallSize, PHASE_LABELS } from "../lib/format";
+import { formatOverallSize, formatUnitValue, PHASE_LABELS } from "../lib/format";
 
 interface AssemblyDiagramSvgProps {
   item: FurnitureItem;
@@ -182,7 +182,7 @@ export function AssemblyDiagramSvg({
               <line x1="128" y1="21" x2="128" y2="31" stroke="#6f5e4d" strokeWidth="1.2" />
               <line x1="292" y1="21" x2="292" y2="31" stroke="#6f5e4d" strokeWidth="1.2" />
               <text x="210" y="19" textAnchor="middle" fontSize="11" fontWeight="600" fill="#3b2714">
-                W = {unit === "cm" ? (item.overallSizeMm.widthMm / 10).toFixed(1).replace(/\.0$/, "") : item.overallSizeMm.widthMm} {unit}
+                W = {formatUnitValue(item.overallSizeMm.widthMm, unit)} {unit}
               </text>
 
               {/* Right height dimension */}
@@ -190,7 +190,7 @@ export function AssemblyDiagramSvg({
               <line x1="311" y1="42" x2="321" y2="42" stroke="#6f5e4d" strokeWidth="1.2" />
               <line x1="311" y1="226" x2="321" y2="226" stroke="#6f5e4d" strokeWidth="1.2" />
               <text x="328" y="138" fontSize="11" fontWeight="600" fill="#3b2714">
-                H = {unit === "cm" ? (item.overallSizeMm.heightMm / 10).toFixed(1).replace(/\.0$/, "") : item.overallSizeMm.heightMm} {unit}
+                H = {formatUnitValue(item.overallSizeMm.heightMm, unit)} {unit}
               </text>
 
               {/* Side profile callout (depth + 1 cm recess) */}

@@ -62,6 +62,35 @@ async function parseErrorResponse(res: Response): Promise<ApiError> {
   return new ApiError(res.status, message, details);
 }
 
+interface ApiFetchOptions {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  token?: string;
+  body?: unknown;
+  isFormData?: boolean;
+}
+
+async function apiFetch<T>(path: string, opts: ApiFetchOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (opts.token !== undefined) {
+    headers.Authorization = `Bearer ${opts.token.trim()}`;
+  }
+  let body: BodyInit | undefined;
+  if (opts.isFormData && opts.body instanceof FormData) {
+    body = opts.body;
+  } else if (opts.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(opts.body);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: opts.method ?? "GET",
+    headers,
+    body,
+  });
+  if (!res.ok) throw await parseErrorResponse(res);
+  return (await res.json()) as T;
+}
+
 export function loadAdminToken(): string {
   try {
     return window.sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) ?? "";
@@ -103,29 +132,32 @@ export async function listFurniture(
   if (params?.status) qs.set("status", params.status);
 
   const query = qs.toString();
-  const res = await fetch(`${API_BASE}/api/furniture${query ? `?${query}` : ""}`);
-  if (!res.ok) throw await parseErrorResponse(res);
-
-  const data = (await res.json()) as { items: FurnitureItem[] };
+  const data = await apiFetch<{ items: FurnitureItem[] }>(
+    `/api/furniture${query ? `?${query}` : ""}`
+  );
   return (data.items ?? []).map(normalizeItem);
 }
 
 export async function getFurnitureBySlug(slug: string): Promise<FurnitureItem | null> {
-  const res = await fetch(`${API_BASE}/api/furniture/${encodeURIComponent(slug)}`);
-  if (res.status === 404) return null;
-  if (!res.ok) throw await parseErrorResponse(res);
-
-  const data = (await res.json()) as { item: FurnitureItem };
-  return normalizeItem(data.item);
+  try {
+    const data = await apiFetch<{ item: FurnitureItem }>(
+      `/api/furniture/${encodeURIComponent(slug)}`
+    );
+    return normalizeItem(data.item);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  }
 }
 
 export async function verifyAdminToken(token: string): Promise<boolean> {
-  const res = await fetch(`${API_BASE}/api/admin/verify`, {
-    headers: { Authorization: `Bearer ${token.trim()}` },
-  });
-  if (res.status === 401) return false;
-  if (!res.ok) throw await parseErrorResponse(res);
-  return true;
+  try {
+    await apiFetch<{ ok: boolean }>("/api/admin/verify", { token });
+    return true;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return false;
+    throw err;
+  }
 }
 
 export type CreateFurniturePayload = Omit<FurnitureItem, "id" | "assets"> & {
@@ -136,16 +168,11 @@ export async function createFurniture(
   token: string,
   payload: CreateFurniturePayload
 ): Promise<FurnitureItem> {
-  const res = await fetch(`${API_BASE}/api/furniture`, {
+  const data = await apiFetch<{ item: FurnitureItem }>("/api/furniture", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token.trim()}`,
-    },
-    body: JSON.stringify(payload),
+    token,
+    body: payload,
   });
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { item: FurnitureItem };
   return normalizeItem(data.item);
 }
 
@@ -154,25 +181,18 @@ export async function updateFurniture(
   id: string,
   payload: Partial<CreateFurniturePayload>
 ): Promise<FurnitureItem> {
-  const res = await fetch(`${API_BASE}/api/furniture/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token.trim()}`,
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { item: FurnitureItem };
+  const data = await apiFetch<{ item: FurnitureItem }>(
+    `/api/furniture/${encodeURIComponent(id)}`,
+    { method: "PATCH", token, body: payload }
+  );
   return normalizeItem(data.item);
 }
 
 export async function deleteFurniture(token: string, id: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/furniture/${encodeURIComponent(id)}`, {
+  await apiFetch<unknown>(`/api/furniture/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token.trim()}` },
+    token,
   });
-  if (!res.ok) throw await parseErrorResponse(res);
 }
 
 export interface UploadAssetInput {
@@ -199,16 +219,10 @@ export async function uploadFurnitureAsset(
   if (input.tierScope) form.set("tierScope", input.tierScope);
   if (input.finishId) form.set("finishId", input.finishId);
 
-  const res = await fetch(
-    `${API_BASE}/api/furniture/${encodeURIComponent(furnitureId)}/assets`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token.trim()}` },
-      body: form,
-    }
+  const data = await apiFetch<{ asset: FurnitureAsset }>(
+    `/api/furniture/${encodeURIComponent(furnitureId)}/assets`,
+    { method: "POST", token, body: form, isFormData: true }
   );
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { asset: FurnitureAsset };
   return normalizeAsset(data.asset);
 }
 
@@ -227,19 +241,10 @@ export async function updateFurnitureAsset(
   assetId: string,
   payload: UpdateAssetPayload
 ): Promise<FurnitureAsset> {
-  const res = await fetch(
-    `${API_BASE}/api/furniture/${encodeURIComponent(furnitureId)}/assets/${encodeURIComponent(assetId)}`,
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token.trim()}`,
-      },
-      body: JSON.stringify(payload),
-    }
+  const data = await apiFetch<{ asset: FurnitureAsset }>(
+    `/api/furniture/${encodeURIComponent(furnitureId)}/assets/${encodeURIComponent(assetId)}`,
+    { method: "PATCH", token, body: payload }
   );
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { asset: FurnitureAsset };
   return normalizeAsset(data.asset);
 }
 
@@ -248,22 +253,16 @@ export async function deleteFurnitureAsset(
   furnitureId: string,
   assetId: string
 ): Promise<void> {
-  const res = await fetch(
-    `${API_BASE}/api/furniture/${encodeURIComponent(furnitureId)}/assets/${encodeURIComponent(assetId)}`,
-    {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token.trim()}` },
-    }
+  await apiFetch<unknown>(
+    `/api/furniture/${encodeURIComponent(furnitureId)}/assets/${encodeURIComponent(assetId)}`,
+    { method: "DELETE", token }
   );
-  if (!res.ok) throw await parseErrorResponse(res);
 }
 
 // Materials
 export async function listMaterials(activeOnly = false): Promise<MaterialOption[]> {
   const qs = activeOnly ? "?activeOnly=true" : "";
-  const res = await fetch(`${API_BASE}/api/materials${qs}`);
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { items: MaterialOption[] };
+  const data = await apiFetch<{ items: MaterialOption[] }>(`/api/materials${qs}`);
   return data.items ?? [];
 }
 
@@ -273,16 +272,11 @@ export async function createMaterial(
   token: string,
   payload: CreateMaterialPayload
 ): Promise<MaterialOption> {
-  const res = await fetch(`${API_BASE}/api/materials`, {
+  const data = await apiFetch<{ item: MaterialOption }>("/api/materials", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token.trim()}`,
-    },
-    body: JSON.stringify(payload),
+    token,
+    body: payload,
   });
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { item: MaterialOption };
   return data.item;
 }
 
@@ -291,33 +285,24 @@ export async function updateMaterial(
   id: string,
   payload: Partial<CreateMaterialPayload>
 ): Promise<MaterialOption> {
-  const res = await fetch(`${API_BASE}/api/materials/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token.trim()}`,
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { item: MaterialOption };
+  const data = await apiFetch<{ item: MaterialOption }>(
+    `/api/materials/${encodeURIComponent(id)}`,
+    { method: "PATCH", token, body: payload }
+  );
   return data.item;
 }
 
 export async function deleteMaterial(token: string, id: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/materials/${encodeURIComponent(id)}`, {
+  await apiFetch<unknown>(`/api/materials/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token.trim()}` },
+    token,
   });
-  if (!res.ok) throw await parseErrorResponse(res);
 }
 
 // Color Finishes
 export async function listFinishes(activeOnly = false): Promise<ColorFinishOption[]> {
   const qs = activeOnly ? "?activeOnly=true" : "";
-  const res = await fetch(`${API_BASE}/api/finishes${qs}`);
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { items: ColorFinishOption[] };
+  const data = await apiFetch<{ items: ColorFinishOption[] }>(`/api/finishes${qs}`);
   return data.items ?? [];
 }
 
@@ -338,16 +323,11 @@ export async function createFinish(
   token: string,
   payload: CreateFinishPayload
 ): Promise<ColorFinishOption> {
-  const res = await fetch(`${API_BASE}/api/finishes`, {
+  const data = await apiFetch<{ item: ColorFinishOption }>("/api/finishes", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token.trim()}`,
-    },
-    body: JSON.stringify(payload),
+    token,
+    body: payload,
   });
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { item: ColorFinishOption };
   return data.item;
 }
 
@@ -356,23 +336,16 @@ export async function updateFinish(
   id: string,
   payload: Partial<CreateFinishPayload>
 ): Promise<ColorFinishOption> {
-  const res = await fetch(`${API_BASE}/api/finishes/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token.trim()}`,
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw await parseErrorResponse(res);
-  const data = (await res.json()) as { item: ColorFinishOption };
+  const data = await apiFetch<{ item: ColorFinishOption }>(
+    `/api/finishes/${encodeURIComponent(id)}`,
+    { method: "PATCH", token, body: payload }
+  );
   return data.item;
 }
 
 export async function deleteFinish(token: string, id: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/finishes/${encodeURIComponent(id)}`, {
+  await apiFetch<unknown>(`/api/finishes/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token.trim()}` },
+    token,
   });
-  if (!res.ok) throw await parseErrorResponse(res);
 }

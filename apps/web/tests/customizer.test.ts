@@ -9,6 +9,7 @@ import {
 } from "@chang-mai/shared";
 import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
 import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
+import { parseCutListCsv } from "../src/lib/importer";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WALL_SHELF_PATH = path.resolve(
@@ -143,6 +144,25 @@ describe("Furniture customizer", () => {
     expect(back.widthMm).toBe(564); // 600 - 36
     expect(back.lengthMm).toBe(764); // 800 - 36
     expect(back.thicknessMm).toBe(9);
+    expect(side.notes).toContain("40 cm");
+    expect(tb.notes).toContain("56.4 cm");
+    expect(shelf.notes).toContain("53.1 cm");
+  });
+
+  it("does not multiply thickness by 10 when CSV width/length headers are in cm", () => {
+    const csv = [
+      "partName,material,width_cm,length_cm,thickness_mm,qty",
+      "แผ่นข้าง,ไม้ยางพาราประสาน,30,54,18,2",
+      "แผ่นหลัง,ไม้อัดยาง,36.4,50.4,,1",
+    ].join("\n");
+
+    const parsed = parseCutListCsv(csv, "cabinet.csv");
+    const [side, back] = parsed.item.tiers.beginner.cutList;
+
+    expect(side.widthMm).toBe(300);
+    expect(side.lengthMm).toBe(540);
+    expect(side.thicknessMm).toBe(18);
+    expect(back.thicknessMm).toBe(15);
   });
 
   it("prepends laminate pre-assembly step when woodgrain laminate finish is selected", () => {

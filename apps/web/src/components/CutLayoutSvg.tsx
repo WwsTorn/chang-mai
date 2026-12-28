@@ -3,7 +3,7 @@ import { AlertTriangle, LayoutGrid, Maximize2, Minimize2, RotateCw } from "lucid
 import type { CutListItem, DisplayUnit } from "@chang-mai/shared";
 import { computeCutLayout, DEFAULT_KERF_MM, type PlacedPart } from "../lib/cutLayout";
 import { getPartCode } from "../lib/customizer";
-import { formatLength } from "../lib/format";
+import { formatLength, formatUnitValue } from "../lib/format";
 
 interface CutLayoutSvgProps {
   cutList: CutListItem[];
@@ -22,11 +22,6 @@ const ROLE_COLORS: Record<NonNullable<CutListItem["role"]> | "default", { fill: 
   drawer: { fill: "#f4e6d2", stroke: "#9c6b3b", text: "#3b2714" },
   default: { fill: "#efe5d8", stroke: "#8b5a2b", text: "#2b2118" },
 };
-
-function fmtDim(mm: number, unit: DisplayUnit): string {
-  const val = unit === "cm" ? mm / 10 : mm;
-  return Number.isInteger(val) ? String(val) : val.toFixed(1);
-}
 
 export function CutLayoutSvg({
   cutList,
@@ -157,7 +152,7 @@ export function CutLayoutSvg({
             </div>
             <div className="flex items-center gap-2 font-mono text-[11px]">
               <span>
-                {fmtDim(activeInfo.item.widthMm, unit)} × {fmtDim(activeInfo.item.lengthMm, unit)}{" "}
+                {formatUnitValue(activeInfo.item.widthMm, unit)} × {formatUnitValue(activeInfo.item.lengthMm, unit)}{" "}
                 {unit}
               </span>
               {activeInfo.rotated && (
@@ -286,12 +281,12 @@ export function CutLayoutSvg({
                         fill={colors.text}
                         opacity="0.85"
                       >
-                        {fmtDim(part.widthMm, unit)}×{fmtDim(part.lengthMm, unit)}
+                        {formatUnitValue(part.widthMm, unit)}×{formatUnitValue(part.lengthMm, unit)}
                       </text>
                     )}
                     <title>
-                      [{code}] {part.partName} ({fmtDim(part.widthMm, unit)}×
-                      {fmtDim(part.lengthMm, unit)}×{part.thicknessMm}mm)
+                      [{code}] {part.partName} ({formatUnitValue(part.widthMm, unit)}×
+                      {formatUnitValue(part.lengthMm, unit)}×{part.thicknessMm}mm)
                     </title>
                   </g>
                 );
@@ -338,7 +333,7 @@ export function CutLayoutSvg({
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px] font-bold text-wood-text sm:text-sm">
                           <span>
-                            {fmtDim(part.widthMm, unit)} × {fmtDim(part.lengthMm, unit)} {unit}
+                            {formatUnitValue(part.widthMm, unit)} × {formatUnitValue(part.lengthMm, unit)} {unit}
                           </span>
                           <span className="text-xs font-semibold text-wood-muted">
                             หนา {part.thicknessMm} mm

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { RotateCcw, Ruler, SlidersHorizontal, Trees } from "lucide-react";
 import type { DisplayUnit, MaterialOption } from "@chang-mai/shared";
 import type { CustomizationState, EffectiveSizeBounds } from "../lib/customizer";
-import { formatLength, formatThb } from "../lib/format";
+import { formatLength, formatThb, formatUnitValue } from "../lib/format";
 
 interface FurnitureCustomizerProps {
   value: CustomizationState;
@@ -12,14 +12,6 @@ interface FurnitureCustomizerProps {
   isCustomized: boolean;
   onChange: (next: CustomizationState) => void;
   onReset: () => void;
-}
-
-function toDisplayVal(mm: number, unit: DisplayUnit): string {
-  if (unit === "cm") {
-    const cm = mm / 10;
-    return Number.isInteger(cm) ? String(cm) : cm.toFixed(1);
-  }
-  return String(Math.round(mm));
 }
 
 function fromDisplayVal(raw: number, unit: DisplayUnit): number {
@@ -36,16 +28,16 @@ export function FurnitureCustomizer({
   onReset,
 }: FurnitureCustomizerProps) {
   const [drafts, setDrafts] = useState({
-    widthMm: toDisplayVal(value.widthMm, unit),
-    depthMm: toDisplayVal(value.depthMm, unit),
-    heightMm: toDisplayVal(value.heightMm, unit),
+    widthMm: formatUnitValue(value.widthMm, unit),
+    depthMm: formatUnitValue(value.depthMm, unit),
+    heightMm: formatUnitValue(value.heightMm, unit),
   });
 
   useEffect(() => {
     setDrafts({
-      widthMm: toDisplayVal(value.widthMm, unit),
-      depthMm: toDisplayVal(value.depthMm, unit),
-      heightMm: toDisplayVal(value.heightMm, unit),
+      widthMm: formatUnitValue(value.widthMm, unit),
+      depthMm: formatUnitValue(value.depthMm, unit),
+      heightMm: formatUnitValue(value.heightMm, unit),
     });
   }, [value.widthMm, value.depthMm, value.heightMm, unit]);
 
@@ -63,7 +55,7 @@ export function FurnitureCustomizer({
   function commitDimension(key: "widthMm" | "depthMm" | "heightMm", rawText: string) {
     const parsed = Number(rawText);
     if (!Number.isFinite(parsed) || rawText.trim() === "") {
-      setDrafts((prev) => ({ ...prev, [key]: toDisplayVal(value[key], unit) }));
+      setDrafts((prev) => ({ ...prev, [key]: formatUnitValue(value[key], unit) }));
       return;
     }
     const mm = fromDisplayVal(parsed, unit);
@@ -81,7 +73,7 @@ export function FurnitureCustomizer({
           : bounds.maxHeightMm;
     const clamped = Math.min(max, Math.max(min, mm));
     onChange({ ...value, [key]: clamped });
-    setDrafts((prev) => ({ ...prev, [key]: toDisplayVal(clamped, unit) }));
+    setDrafts((prev) => ({ ...prev, [key]: formatUnitValue(clamped, unit) }));
   }
 
   return (
@@ -128,8 +120,8 @@ export function FurnitureCustomizer({
                     type="number"
                     inputMode="decimal"
                     aria-label={d.label}
-                    min={Number(toDisplayVal(d.min, unit))}
-                    max={Number(toDisplayVal(d.max, unit))}
+                    min={Number(formatUnitValue(d.min, unit))}
+                    max={Number(formatUnitValue(d.max, unit))}
                     step={unit === "cm" ? 0.5 : 1}
                     value={drafts[d.key]}
                     onChange={(e) => {

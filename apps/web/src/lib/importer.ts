@@ -294,7 +294,8 @@ export function parseCutListCsv(csvText: string, fileName: string): ImportResult
     const material = (matIdx >= 0 ? cols[matIdx] : "ไม้อัดยาง") || "ไม้อัดยาง";
     const widthVal = toPositiveNumber(widthIdx >= 0 ? cols[widthIdx] : cols[2]);
     const lengthVal = toPositiveNumber(lengthIdx >= 0 ? cols[lengthIdx] : cols[3]);
-    const thickVal = toPositiveNumber(thickIdx >= 0 ? cols[thickIdx] : cols[4], 15);
+    const thickIsCm = thickIdx >= 0 && /\(cm\)|_cm\b/i.test(headers[thickIdx]);
+    const rawThickVal = toPositiveNumber(thickIdx >= 0 ? cols[thickIdx] : cols[4]);
     const qtyVal = Math.max(1, Math.round(toPositiveNumber(qtyIdx >= 0 ? cols[qtyIdx] : cols[5], 1) ?? 1));
 
     if (!widthVal || !lengthVal) {
@@ -308,7 +309,9 @@ export function parseCutListCsv(csvText: string, fileName: string): ImportResult
       material,
       widthMm: Math.round(widthVal * unitFactor),
       lengthMm: Math.round(lengthVal * unitFactor),
-      thicknessMm: Math.round((thickVal ?? 15) * unitFactor),
+      thicknessMm: Math.round(
+        rawThickVal !== undefined ? rawThickVal * (thickIsCm ? 10 : 1) : 15
+      ),
       qty: qtyVal,
       role: guessRole(partName),
       notes: notesIdx >= 0 && cols[notesIdx] ? cols[notesIdx] : undefined,
