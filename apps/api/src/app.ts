@@ -6,12 +6,16 @@ import { cors } from "hono/cors";
 import {
   assetKindSchema,
   complexityLevelSchema,
+  createFinishInputSchema,
   createFurnitureInputSchema,
+  createMaterialInputSchema,
   furnitureCategorySchema,
   furnitureStatusSchema,
   skillTierSchema,
   updateAssetInputSchema,
+  updateFinishInputSchema,
   updateFurnitureInputSchema,
+  updateMaterialInputSchema,
 } from "@chang-mai/shared";
 import { requireAdmin } from "./middleware/auth.js";
 import {
@@ -278,6 +282,12 @@ export function createApp(deps: AppDependencies): Hono {
       tierScope = parsedScope.data;
     }
 
+    const rawFinishId = formData.get("finishId");
+    const finishId =
+      typeof rawFinishId === "string" && rawFinishId.trim().length > 0
+        ? rawFinishId.trim()
+        : null;
+
     const validated = await validateUploadFile(rawFile);
     const storageKey = `furniture/${furnitureId}/${randomUUID()}${validated.ext}`;
 
@@ -286,6 +296,7 @@ export function createApp(deps: AppDependencies): Hono {
     try {
       const asset = await deps.repo.createAsset({
         furnitureId,
+        finishId,
         kind: kindParsed.data,
         title,
         caption,
@@ -346,6 +357,132 @@ export function createApp(deps: AppDependencies): Hono {
     await deps.storage.delete(existing.storageKey);
     await deps.repo.deleteAsset(furnitureId, assetId);
     return c.json({ deleted: true, id: assetId });
+  });
+
+  // Materials (Wood types)
+  app.get("/api/materials", async (c) => {
+    const activeOnly = c.req.query("activeOnly") === "true";
+    const items = await deps.repo.listMaterials(activeOnly);
+    return c.json({ items });
+  });
+
+  app.post("/api/materials", adminGuard, async (c) => {
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+    const parsed = createMaterialInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        {
+          error: "Validation failed",
+          details: parsed.error.issues.map((i) => ({
+            path: i.path.join("."),
+            message: i.message,
+          })),
+        },
+        400
+      );
+    }
+    const item = await deps.repo.createMaterial(parsed.data);
+    return c.json({ item }, 201);
+  });
+
+  app.patch("/api/materials/:id", adminGuard, async (c) => {
+    const id = c.req.param("id");
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+    const parsed = updateMaterialInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        {
+          error: "Validation failed",
+          details: parsed.error.issues.map((i) => ({
+            path: i.path.join("."),
+            message: i.message,
+          })),
+        },
+        400
+      );
+    }
+    const item = await deps.repo.updateMaterial(id, parsed.data);
+    if (!item) return c.json({ error: "Material not found" }, 404);
+    return c.json({ item });
+  });
+
+  app.delete("/api/materials/:id", adminGuard, async (c) => {
+    const id = c.req.param("id");
+    await deps.repo.deleteMaterial(id);
+    return c.json({ deleted: true, id });
+  });
+
+  // Color Finishes
+  app.get("/api/finishes", async (c) => {
+    const activeOnly = c.req.query("activeOnly") === "true";
+    const items = await deps.repo.listFinishes(activeOnly);
+    return c.json({ items });
+  });
+
+  app.post("/api/finishes", adminGuard, async (c) => {
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+    const parsed = createFinishInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        {
+          error: "Validation failed",
+          details: parsed.error.issues.map((i) => ({
+            path: i.path.join("."),
+            message: i.message,
+          })),
+        },
+        400
+      );
+    }
+    const item = await deps.repo.createFinish(parsed.data);
+    return c.json({ item }, 201);
+  });
+
+  app.patch("/api/finishes/:id", adminGuard, async (c) => {
+    const id = c.req.param("id");
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+    const parsed = updateFinishInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json(
+        {
+          error: "Validation failed",
+          details: parsed.error.issues.map((i) => ({
+            path: i.path.join("."),
+            message: i.message,
+          })),
+        },
+        400
+      );
+    }
+    const item = await deps.repo.updateFinish(id, parsed.data);
+    if (!item) return c.json({ error: "Color finish not found" }, 404);
+    return c.json({ item });
+  });
+
+  app.delete("/api/finishes/:id", adminGuard, async (c) => {
+    const id = c.req.param("id");
+    await deps.repo.deleteFinish(id);
+    return c.json({ deleted: true, id });
   });
 
   return app;

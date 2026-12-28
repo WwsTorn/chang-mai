@@ -1,31 +1,37 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FileUp, Hammer, Home, ShieldCheck } from "lucide-react";
-import type { FurnitureItem, WorkshopLevel } from "@chang-mai/shared";
+import { Hammer, Home, ShieldCheck } from "lucide-react";
+import {
+  DEFAULT_FINISHES,
+  DEFAULT_MATERIALS,
+  type ColorFinishOption,
+  type FurnitureItem,
+  type MaterialOption,
+  type WorkshopLevel,
+} from "@chang-mai/shared";
 import {
   CATALOG_ITEMS,
   findSeededItemBySlug,
   SAMPLE_SKETCHUP_ITEM,
 } from "./data";
-import { getFurnitureBySlug, listFurniture } from "./api/client";
+import {
+  getFurnitureBySlug,
+  listFinishes,
+  listFurniture,
+  listMaterials,
+} from "./api/client";
 import { CatalogPage } from "./pages/CatalogPage";
-import { ImportPage } from "./pages/ImportPage";
 import { DetailPage } from "./pages/DetailPage";
 import { AdminUploadPage } from "./pages/AdminUploadPage";
 
 const WORKSHOP_STORAGE_KEY = "chang-mai:workshop-level";
-const IMPORTS_STORAGE_KEY = "chang-mai:imported-items";
 
 type Route =
   | { kind: "catalog" }
-  | { kind: "import" }
   | { kind: "admin" }
   | { kind: "detail"; slug: string };
 
 function parseHashRoute(): Route {
   const hash = window.location.hash.replace(/^#/, "");
-  if (hash === "/import" || hash === "import") {
-    return { kind: "import" };
-  }
   if (hash === "/admin" || hash === "admin") {
     return { kind: "admin" };
   }
@@ -57,37 +63,32 @@ function loadStoredWorkshop(): WorkshopLevel {
   return "drill_basic";
 }
 
-function loadStoredImports(): FurnitureItem[] {
-  try {
-    const raw = window.localStorage.getItem(IMPORTS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as FurnitureItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseHashRoute());
   const [workshop, setWorkshop] = useState<WorkshopLevel>(() => loadStoredWorkshop());
-  const [importedItems, setImportedItems] = useState<FurnitureItem[]>(() =>
-    loadStoredImports()
-  );
   const [catalogItems, setCatalogItems] = useState<FurnitureItem[]>(CATALOG_ITEMS);
+  const [materials, setMaterials] = useState<MaterialOption[]>(DEFAULT_MATERIALS);
+  const [finishes, setFinishes] = useState<ColorFinishOption[]>(DEFAULT_FINISHES);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [offlineFallback, setOfflineFallback] = useState(false);
   const [remoteDetailItem, setRemoteDetailItem] = useState<FurnitureItem | null>(null);
-  const [warningsBySlug, setWarningsBySlug] = useState<Record<string, string[]>>({});
 
-  const refreshCatalog = useCallback(async () => {
+  const refreshAll = useCallback(async () => {
     setCatalogLoading(true);
     try {
-      const items = await listFurniture({ status: "published" });
+      const [items, mats, fins] = await Promise.all([
+        listFurniture({ status: "published" }),
+        listMaterials(true),
+        listFinishes(true),
+      ]);
       setCatalogItems(items);
+      setMaterials(mats.length > 0 ? mats : DEFAULT_MATERIALS);
+      setFinishes(fins.length > 0 ? fins : DEFAULT_FINISHES);
       setOfflineFallback(false);
     } catch {
       setCatalogItems(CATALOG_ITEMS);
+      setMaterials(DEFAULT_MATERIALS);
+      setFinishes(DEFAULT_FINISHES);
       setOfflineFallback(true);
     } finally {
       setCatalogLoading(false);
@@ -95,31 +96,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    void refreshCatalog();
-  }, [refreshCatalog]);
-
-  useEffect(() => {
-    if (route.kind !== "detail") {
-      setRemoteDetailItem(null);
-      return;
-    }
-    const isLocalImport = importedItems.some((i) => i.slug === route.slug);
-    if (isLocalImport) {
-      setRemoteDetailItem(null);
-      return;
-    }
-    let cancelled = false;
-    getFurnitureBySlug(route.slug)
-      .then((item) => {
-        if (!cancelled) setRemoteDetailItem(item);
-      })
-      .catch(() => {
-        if (!cancelled) setRemoteDetailItem(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [route, importedItems]);
+    void refreshAll();
+  }, [refreshAll]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -139,15 +117,22 @@ export function App() {
   }, [workshop]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        IMPORTS_STORAGE_KEY,
-        JSON.stringify(importedItems.slice(0, 10))
-      );
-    } catch {
-      // ignore storage errors
+    if (route.kind !== "detail") {
+      setRemoteDetailItem(null);
+      return;
     }
-  }, [importedItems]);
+    let cancelled = false;
+    getFurnitureBySlug(route.slug)
+      .then((item) => {
+        if (!cancelled) setRemoteDetailItem(item);
+      })
+      .catch(() => {
+        if (!cancelled) setRemoteDetailItem(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [route]);
 
   const activeItem = useMemo(() => {
     if (route.kind !== "detail") return undefined;
@@ -155,29 +140,10 @@ export function App() {
       return remoteDetailItem;
     }
     return (
-      importedItems.find((i) => i.slug === route.slug) ??
       catalogItems.find((i) => i.slug === route.slug) ??
       findSeededItemBySlug(route.slug)
     );
-  }, [route, remoteDetailItem, importedItems, catalogItems]);
-
-  function handleImportSuccess(item: FurnitureItem, warnings: string[]) {
-    setImportedItems((prev) => {
-      const rest = prev.filter((p) => p.slug !== item.slug);
-      return [item, ...rest].slice(0, 10);
-    });
-    setWarningsBySlug((prev) => ({ ...prev, [item.slug]: warnings }));
-    navigate(`/furniture/${encodeURIComponent(item.slug)}`);
-  }
-
-  function handleRemoveImported(slug: string) {
-    setImportedItems((prev) => prev.filter((item) => item.slug !== slug));
-    setWarningsBySlug((prev) => {
-      const copy = { ...prev };
-      delete copy[slug];
-      return copy;
-    });
-  }
+  }, [route, remoteDetailItem, catalogItems]);
 
   return (
     <div className="min-h-screen bg-wood-bg text-wood-text">
@@ -215,27 +181,15 @@ export function App() {
             </button>
             <button
               type="button"
-              onClick={() => navigate("/import")}
+              onClick={() => navigate("/admin")}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                route.kind === "import"
+                route.kind === "admin"
                   ? "bg-wood-accent text-white"
                   : "border border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
               }`}
             >
-              <FileUp className="h-4 w-4" aria-hidden="true" />
-              <span>วางไฟล์ SketchUp</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/admin")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                route.kind === "admin"
-                  ? "bg-wood-soft text-wood-accent-dark"
-                  : "text-wood-muted hover:bg-wood-bg hover:text-wood-text"
-              }`}
-            >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">จัดการแปลน</span>
+              <span>จัดการแปลน</span>
             </button>
           </nav>
         </div>
@@ -246,23 +200,12 @@ export function App() {
         {route.kind === "catalog" && (
           <CatalogPage
             catalogItems={catalogItems}
-            importedItems={importedItems}
             workshop={workshop}
             onWorkshopChange={setWorkshop}
             onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
-            onOpenImport={() => navigate("/import")}
-            onRemoveImported={handleRemoveImported}
             loading={catalogLoading}
             offlineFallback={offlineFallback}
-            onRetryLoad={() => void refreshCatalog()}
-          />
-        )}
-
-        {route.kind === "import" && (
-          <ImportPage
-            demoItem={SAMPLE_SKETCHUP_ITEM}
-            onBack={() => navigate("/")}
-            onImportSuccess={handleImportSuccess}
+            onRetryLoad={() => void refreshAll()}
           />
         )}
 
@@ -271,16 +214,17 @@ export function App() {
             demoItem={SAMPLE_SKETCHUP_ITEM}
             onBack={() => navigate("/")}
             onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
-            onCatalogMutated={refreshCatalog}
+            onCatalogMutated={refreshAll}
           />
         )}
 
         {route.kind === "detail" && activeItem && (
           <DetailPage
             item={activeItem}
+            materials={materials}
+            finishes={finishes}
             workshop={workshop}
             onWorkshopChange={setWorkshop}
-            importWarnings={warningsBySlug[activeItem.slug]}
             onBack={() => navigate("/")}
           />
         )}
@@ -289,7 +233,7 @@ export function App() {
           <section className="rounded-2xl border border-wood-border bg-wood-surface p-8 text-center">
             <h1 className="text-xl font-bold text-wood-text">ไม่พบแบบเฟอร์นิเจอร์ที่ต้องการ</h1>
             <p className="mt-2 text-sm text-wood-muted">
-              รายการนี้อาจถูกลบออกจากประวัติการนำเข้าแล้ว
+              รายการนี้อาจถูกย้ายหรือปิดการเผยแพร่แล้ว
             </p>
             <button
               type="button"
@@ -303,7 +247,7 @@ export function App() {
       </main>
 
       <footer className="no-print border-t border-wood-border bg-wood-surface/70 py-5 text-center text-xs text-wood-muted">
-        Chang Mai MVP · หน่วย mm/cm · แผ่นไม้มาตรฐานไทย 1220×2440 mm · ราคาวัสดุเป็นค่าประมาณการ (THB)
+        Chang Mai · หน่วย mm/cm · แผ่นไม้มาตรฐานไทย 1220×2440 mm · ราคาวัสดุเป็นค่าประมาณการ (THB)
       </footer>
     </div>
   );

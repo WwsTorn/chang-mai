@@ -3,7 +3,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PrismaClient, type Prisma } from "@prisma/client";
-import { furnitureItemSchema } from "@chang-mai/shared";
+import {
+  DEFAULT_FINISHES,
+  DEFAULT_MATERIALS,
+  furnitureItemSchema,
+} from "@chang-mai/shared";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEED_DIR = path.resolve(__dirname, "../../web/src/data/furniture");
@@ -11,6 +15,50 @@ const SEED_DIR = path.resolve(__dirname, "../../web/src/data/furniture");
 const prisma = new PrismaClient();
 
 async function main() {
+  for (const mat of DEFAULT_MATERIALS) {
+    const data = {
+      code: mat.code,
+      nameTh: mat.nameTh,
+      nameEn: mat.nameEn,
+      thicknessMm: mat.thicknessMm,
+      sheetWidthMm: mat.sheetWidthMm,
+      sheetHeightMm: mat.sheetHeightMm,
+      priceMinThb: mat.priceMinThb,
+      priceMaxThb: mat.priceMaxThb,
+      priceMultiplier: mat.priceMultiplier,
+      supplierNote: mat.supplierNote ?? null,
+      isActive: mat.isActive,
+      sortOrder: mat.sortOrder,
+    };
+    await prisma.material.upsert({
+      where: { code: mat.code },
+      create: { id: mat.id, ...data },
+      update: data,
+    });
+    console.log(`Seeded material: ${mat.code} (${mat.nameTh})`);
+  }
+
+  for (const fin of DEFAULT_FINISHES) {
+    const data = {
+      code: fin.code,
+      nameTh: fin.nameTh,
+      nameEn: fin.nameEn,
+      finishType: fin.finishType,
+      swatchHex: fin.swatchHex,
+      svgPalette: fin.svgPalette as unknown as Prisma.InputJsonValue,
+      extraCostMinThb: fin.extraCostMinThb,
+      extraCostMaxThb: fin.extraCostMaxThb,
+      isActive: fin.isActive,
+      sortOrder: fin.sortOrder,
+    };
+    await prisma.colorFinish.upsert({
+      where: { code: fin.code },
+      create: { id: fin.id, ...data },
+      update: data,
+    });
+    console.log(`Seeded finish: ${fin.code} (${fin.nameTh})`);
+  }
+
   const files = readdirSync(SEED_DIR)
     .filter((f) => f.endsWith(".json"))
     .sort();
@@ -53,10 +101,12 @@ async function main() {
       update: data,
     });
 
-    console.log(`Seeded: ${item.slug} (${item.nameTh})`);
+    console.log(`Seeded furniture: ${item.slug} (${item.nameTh})`);
   }
 
-  console.log(`Done. Seeded ${files.length} furniture item(s).`);
+  console.log(
+    `Done. Seeded ${DEFAULT_MATERIALS.length} material(s), ${DEFAULT_FINISHES.length} finish(es), ${files.length} furniture item(s).`
+  );
 }
 
 main()

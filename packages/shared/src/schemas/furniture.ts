@@ -22,6 +22,15 @@ export const assetKindSchema = z.enum([
   "photo",
 ]);
 export const furnitureStatusSchema = z.enum(["draft", "published", "archived"]);
+export const finishTypeSchema = z.enum([
+  "clear_coat",
+  "wood_stain",
+  "opaque_paint",
+  "melamine",
+]);
+export const hexColorSchema = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "must be a 6-digit hex color like #a1b2c3");
 
 const shoppingCategorySchema = z.enum([
   "wood",
@@ -37,11 +46,29 @@ const partRoleSchema = z.enum(["panel", "frame", "leg", "shelf", "door", "drawer
 const nonEmptyString = z.string().trim().min(1, "must be a non-empty string");
 const positiveNumber = z.number().finite().gt(0, "must be > 0");
 const nonNegativeNumber = z.number().finite().gte(0, "must be >= 0");
+const positiveInt = z.number().int().gt(0, "must be > 0");
 
 export const dimensionsMmSchema = z.object({
   widthMm: positiveNumber,
   depthMm: positiveNumber,
   heightMm: positiveNumber,
+});
+
+export const sizeConstraintsSchema = z.object({
+  minWidthMm: positiveInt.nullable().optional(),
+  maxWidthMm: positiveInt.nullable().optional(),
+  minDepthMm: positiveInt.nullable().optional(),
+  maxDepthMm: positiveInt.nullable().optional(),
+  minHeightMm: positiveInt.nullable().optional(),
+  maxHeightMm: positiveInt.nullable().optional(),
+});
+
+export const svgColorPaletteSchema = z.object({
+  top: hexColorSchema,
+  front: hexColorSchema,
+  side: hexColorSchema,
+  accent: hexColorSchema,
+  stroke: hexColorSchema,
 });
 
 export const cutListItemSchema = z.object({
@@ -180,6 +207,7 @@ export const tierPlanSchema = z
 export const furnitureAssetSchema = z.object({
   id: nonEmptyString,
   furnitureId: nonEmptyString,
+  finishId: z.string().nullable().optional(),
   kind: assetKindSchema,
   title: nonEmptyString,
   caption: z.string().nullable().optional(),
@@ -231,6 +259,9 @@ const furnitureBaseObject = z.object({
   complexity: complexityLevelSchema,
   defaultUnit: displayUnitSchema,
   overallSizeMm: dimensionsMmSchema,
+  sizeConstraints: sizeConstraintsSchema.nullable().optional(),
+  defaultMaterialId: z.string().nullable().optional(),
+  defaultFinishId: z.string().nullable().optional(),
   summary: nonEmptyString,
   tags: z.array(z.string()),
   status: furnitureStatusSchema.optional(),
@@ -255,5 +286,58 @@ export const updateAssetInputSchema = z
     kind: assetKindSchema,
     sortOrder: z.number().int().gte(0),
     tierScope: skillTierSchema.nullable(),
+    finishId: z.string().nullable(),
   })
   .partial();
+
+const materialBaseObject = z.object({
+  code: nonEmptyString,
+  nameTh: nonEmptyString,
+  nameEn: nonEmptyString,
+  thicknessMm: positiveInt.default(18),
+  sheetWidthMm: positiveInt.default(1220),
+  sheetHeightMm: positiveInt.default(2440),
+  priceMinThb: z.number().int().gte(0),
+  priceMaxThb: z.number().int().gte(0),
+  priceMultiplier: positiveNumber.default(1),
+  supplierNote: z.string().nullable().optional(),
+  isActive: z.boolean().default(true),
+  sortOrder: z.number().int().gte(0).default(0),
+});
+
+export const createMaterialInputSchema = materialBaseObject.superRefine((m, ctx) => {
+  if (m.priceMaxThb < m.priceMinThb) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["priceMaxThb"],
+      message: "priceMaxThb must be >= priceMinThb",
+    });
+  }
+});
+
+export const updateMaterialInputSchema = materialBaseObject.partial();
+
+const finishBaseObject = z.object({
+  code: nonEmptyString,
+  nameTh: nonEmptyString,
+  nameEn: nonEmptyString,
+  finishType: finishTypeSchema,
+  swatchHex: hexColorSchema,
+  svgPalette: svgColorPaletteSchema,
+  extraCostMinThb: z.number().int().gte(0).default(0),
+  extraCostMaxThb: z.number().int().gte(0).default(0),
+  isActive: z.boolean().default(true),
+  sortOrder: z.number().int().gte(0).default(0),
+});
+
+export const createFinishInputSchema = finishBaseObject.superRefine((f, ctx) => {
+  if (f.extraCostMaxThb < f.extraCostMinThb) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["extraCostMaxThb"],
+      message: "extraCostMaxThb must be >= extraCostMinThb",
+    });
+  }
+});
+
+export const updateFinishInputSchema = finishBaseObject.partial();

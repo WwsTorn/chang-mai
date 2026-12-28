@@ -1,12 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  ArrowRight,
-  Clock,
-  FileUp,
-  Search,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { ArrowRight, Clock, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import type {
   ComplexityLevel,
   FurnitureCategory,
@@ -19,12 +12,9 @@ import { evaluateWorkshopCompatibility } from "../lib/workshop";
 
 interface CatalogPageProps {
   catalogItems: FurnitureItem[];
-  importedItems: FurnitureItem[];
   workshop: WorkshopLevel;
   onWorkshopChange: (next: WorkshopLevel) => void;
   onOpenItem: (slug: string) => void;
-  onOpenImport: () => void;
-  onRemoveImported: (slug: string) => void;
   loading?: boolean;
   offlineFallback?: boolean;
   onRetryLoad?: () => void;
@@ -104,12 +94,9 @@ function CategoryThumb({ category }: { category: FurnitureCategory }) {
 
 export function CatalogPage({
   catalogItems,
-  importedItems,
   workshop,
   onWorkshopChange,
   onOpenItem,
-  onOpenImport,
-  onRemoveImported,
   loading = false,
   offlineFallback = false,
   onRetryLoad,
@@ -129,9 +116,10 @@ export function CatalogPage({
     });
   }, [catalogItems, query, category, complexity]);
 
-  function renderCard(item: FurnitureItem, isImported = false) {
+  function renderCard(item: FurnitureItem) {
     const beginnerBudget = calculateBudget(item.tiers.beginner.shoppingList);
     const compat = evaluateWorkshopCompatibility(item.tiers.beginner, workshop);
+    const cover = getCoverImageAsset(item);
     const badgeColor =
       compat.status === "ok"
         ? "bg-emerald-50 text-emerald-800 border-emerald-200"
@@ -145,37 +133,23 @@ export function CatalogPage({
         className="group flex flex-col rounded-2xl border border-wood-border bg-wood-surface p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-wood-accent/60 hover:shadow-sm"
       >
         <div className="relative">
-          {(() => {
-            const cover = getCoverImageAsset(item);
-            if (cover) {
-              return (
-                <img
-                  src={cover.url}
-                  alt={item.nameTh}
-                  loading="lazy"
-                  className="h-28 w-full rounded-xl bg-wood-bg/80 object-cover"
-                />
-              );
-            }
-            return <CategoryThumb category={item.category} />;
-          })()}
+          {cover ? (
+            <img
+              src={cover.url}
+              alt={item.nameTh}
+              loading="lazy"
+              className="h-28 w-full rounded-xl bg-wood-bg/80 object-cover"
+            />
+          ) : (
+            <CategoryThumb category={item.category} />
+          )}
           <span className="absolute top-2 left-2 rounded-full border border-wood-border bg-wood-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-wood-text">
-            {isImported ? "นำเข้าจากไฟล์" : COMPLEXITY_LABELS[item.complexity]}
+            {COMPLEXITY_LABELS[item.complexity]}
           </span>
-          {(item.assets?.length ?? 0) > 0 && !isImported && (
+          {(item.assets?.length ?? 0) > 0 && (
             <span className="absolute right-2 bottom-2 rounded-full border border-wood-border bg-wood-surface/90 px-2 py-0.5 text-[10px] font-semibold text-wood-accent-dark">
               แปลนจริง {item.assets?.length}
             </span>
-          )}
-          {isImported && (
-            <button
-              type="button"
-              onClick={() => onRemoveImported(item.slug)}
-              aria-label={`ลบ ${item.nameTh}`}
-              className="absolute top-2 right-2 rounded-full border border-wood-border bg-wood-surface/90 p-1.5 text-wood-muted hover:border-rose-300 hover:text-rose-700"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
           )}
         </div>
 
@@ -222,7 +196,7 @@ export function CatalogPage({
           onClick={() => onOpenItem(item.slug)}
           className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-wood-accent px-3 py-2 text-sm font-semibold text-white transition hover:bg-wood-accent-dark"
         >
-          เปิดคู่มือเตรียมงาน
+          เปิดดู &amp; ปรับแต่งแบบ
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </article>
@@ -233,29 +207,25 @@ export function CatalogPage({
     <div className="space-y-6">
       {/* Hero */}
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-5 sm:p-7">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-wood-soft px-3 py-1 text-xs font-semibold text-wood-accent-dark">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Woodwork Catalog &amp; Cut Prep (TH)
-            </p>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-wood-text sm:text-3xl">
-              แคตตาล็อกงานไม้ &amp; แผนตัดแผ่นมาตรฐานไทย
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-wood-muted">
-              เลือกแบบเฟอร์นิเจอร์ที่ต้องการ หรือวางไฟล์ SketchUp (.skp demo / .csv / .json)
-              เพื่อดูรายการตัดไม้, แผนผังแผ่น 1220×2440 mm, งบประมาณ THB และคู่มือประกอบทีละขั้น
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenImport}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-wood-accent px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-wood-accent-dark"
-          >
-            <FileUp className="h-4 w-4" aria-hidden="true" />
-            วางไฟล์ SketchUp / CSV
-          </button>
+        <div className="max-w-3xl">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-wood-soft px-3 py-1 text-xs font-semibold text-wood-accent-dark">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            Woodwork Catalog &amp; Customizer (TH)
+          </p>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-wood-text sm:text-3xl">
+            แคตตาล็อกงานไม้ &amp; ปรับแต่งขนาด / วัสดุ / สี
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-wood-muted">
+            เลือกแบบเฟอร์นิเจอร์ที่มีในแคตตาล็อก แล้วปรับ{" "}
+            <strong className="text-wood-text">ขนาด (กว้าง×ลึก×สูง)</strong>,{" "}
+            <strong className="text-wood-text">ประเภทไม้</strong> และ{" "}
+            <strong className="text-wood-text">สี/งานเคลือบ</strong> ได้ตามใจ
+            ระบบจะคำนวณรายการตัดไม้, แผนตัดแผ่น 1220×2440 mm และงบประมาณ THB ให้อัตโนมัติ
+          </p>
+          <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-wood-accent-dark">
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            กดเลือกแบบด้านล่างเพื่อเริ่มปรับแต่งได้ทันที
+          </p>
         </div>
       </section>
 
@@ -329,7 +299,7 @@ export function CatalogPage({
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-wood-text">
-            แบบเฟอร์นิเจอร์ต้นแบบ ({filteredCatalog.length})
+            แบบเฟอร์นิเจอร์ ({filteredCatalog.length})
           </h2>
         </div>
 
@@ -343,22 +313,10 @@ export function CatalogPage({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCatalog.map((item) => renderCard(item, false))}
+            {filteredCatalog.map((item) => renderCard(item))}
           </div>
         )}
       </section>
-
-      {/* Recently Imported */}
-      {importedItems.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-wood-text">
-            ไฟล์ที่คุณนำเข้าล่าสุด ({importedItems.length})
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {importedItems.map((item) => renderCard(item, true))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

@@ -1,11 +1,15 @@
 import type {
   AssetKind,
+  ColorFinishOption,
   ComplexityLevel,
+  FinishType,
   FurnitureAsset,
   FurnitureCategory,
   FurnitureItem,
   FurnitureStatus,
+  MaterialOption,
   SkillTier,
+  SvgColorPalette,
 } from "@chang-mai/shared";
 
 const ADMIN_TOKEN_STORAGE_KEY = "chang-mai:admin-token";
@@ -178,6 +182,7 @@ export interface UploadAssetInput {
   caption?: string;
   sortOrder?: number;
   tierScope?: SkillTier | null;
+  finishId?: string | null;
 }
 
 export async function uploadFurnitureAsset(
@@ -192,6 +197,7 @@ export async function uploadFurnitureAsset(
   if (input.caption !== undefined) form.set("caption", input.caption);
   if (input.sortOrder !== undefined) form.set("sortOrder", String(input.sortOrder));
   if (input.tierScope) form.set("tierScope", input.tierScope);
+  if (input.finishId) form.set("finishId", input.finishId);
 
   const res = await fetch(
     `${API_BASE}/api/furniture/${encodeURIComponent(furnitureId)}/assets`,
@@ -212,6 +218,7 @@ export interface UpdateAssetPayload {
   kind?: AssetKind;
   sortOrder?: number;
   tierScope?: SkillTier | null;
+  finishId?: string | null;
 }
 
 export async function updateFurnitureAsset(
@@ -248,5 +255,124 @@ export async function deleteFurnitureAsset(
       headers: { Authorization: `Bearer ${token.trim()}` },
     }
   );
+  if (!res.ok) throw await parseErrorResponse(res);
+}
+
+// Materials
+export async function listMaterials(activeOnly = false): Promise<MaterialOption[]> {
+  const qs = activeOnly ? "?activeOnly=true" : "";
+  const res = await fetch(`${API_BASE}/api/materials${qs}`);
+  if (!res.ok) throw await parseErrorResponse(res);
+  const data = (await res.json()) as { items: MaterialOption[] };
+  return data.items ?? [];
+}
+
+export type CreateMaterialPayload = Omit<MaterialOption, "id">;
+
+export async function createMaterial(
+  token: string,
+  payload: CreateMaterialPayload
+): Promise<MaterialOption> {
+  const res = await fetch(`${API_BASE}/api/materials`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token.trim()}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw await parseErrorResponse(res);
+  const data = (await res.json()) as { item: MaterialOption };
+  return data.item;
+}
+
+export async function updateMaterial(
+  token: string,
+  id: string,
+  payload: Partial<CreateMaterialPayload>
+): Promise<MaterialOption> {
+  const res = await fetch(`${API_BASE}/api/materials/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token.trim()}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw await parseErrorResponse(res);
+  const data = (await res.json()) as { item: MaterialOption };
+  return data.item;
+}
+
+export async function deleteMaterial(token: string, id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/materials/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token.trim()}` },
+  });
+  if (!res.ok) throw await parseErrorResponse(res);
+}
+
+// Color Finishes
+export async function listFinishes(activeOnly = false): Promise<ColorFinishOption[]> {
+  const qs = activeOnly ? "?activeOnly=true" : "";
+  const res = await fetch(`${API_BASE}/api/finishes${qs}`);
+  if (!res.ok) throw await parseErrorResponse(res);
+  const data = (await res.json()) as { items: ColorFinishOption[] };
+  return data.items ?? [];
+}
+
+export interface CreateFinishPayload {
+  code: string;
+  nameTh: string;
+  nameEn: string;
+  finishType: FinishType;
+  swatchHex: string;
+  svgPalette: SvgColorPalette;
+  extraCostMinThb: number;
+  extraCostMaxThb: number;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export async function createFinish(
+  token: string,
+  payload: CreateFinishPayload
+): Promise<ColorFinishOption> {
+  const res = await fetch(`${API_BASE}/api/finishes`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token.trim()}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw await parseErrorResponse(res);
+  const data = (await res.json()) as { item: ColorFinishOption };
+  return data.item;
+}
+
+export async function updateFinish(
+  token: string,
+  id: string,
+  payload: Partial<CreateFinishPayload>
+): Promise<ColorFinishOption> {
+  const res = await fetch(`${API_BASE}/api/finishes/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token.trim()}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw await parseErrorResponse(res);
+  const data = (await res.json()) as { item: ColorFinishOption };
+  return data.item;
+}
+
+export async function deleteFinish(token: string, id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/finishes/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token.trim()}` },
+  });
   if (!res.ok) throw await parseErrorResponse(res);
 }

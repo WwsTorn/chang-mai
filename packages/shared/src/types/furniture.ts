@@ -5,11 +5,59 @@ export type FurnitureCategory = "storage" | "seating" | "desk" | "cabinet";
 export type ComplexityLevel = "low" | "medium" | "high";
 export type AssetKind = "cover" | "blueprint_2d" | "assembly_diagram" | "photo";
 export type FurnitureStatus = "draft" | "published" | "archived";
+export type FinishType = "clear_coat" | "wood_stain" | "opaque_paint" | "melamine";
 
 export interface DimensionsMm {
   widthMm: number;
   depthMm: number;
   heightMm: number;
+}
+
+export interface SizeConstraints {
+  minWidthMm?: number | null;
+  maxWidthMm?: number | null;
+  minDepthMm?: number | null;
+  maxDepthMm?: number | null;
+  minHeightMm?: number | null;
+  maxHeightMm?: number | null;
+}
+
+export interface SvgColorPalette {
+  top: string;
+  front: string;
+  side: string;
+  accent: string;
+  stroke: string;
+}
+
+export interface MaterialOption {
+  id: string;
+  code: string;
+  nameTh: string;
+  nameEn: string;
+  thicknessMm: number;
+  sheetWidthMm: number;
+  sheetHeightMm: number;
+  priceMinThb: number;
+  priceMaxThb: number;
+  priceMultiplier: number;
+  supplierNote?: string | null;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface ColorFinishOption {
+  id: string;
+  code: string;
+  nameTh: string;
+  nameEn: string;
+  finishType: FinishType;
+  swatchHex: string;
+  svgPalette: SvgColorPalette;
+  extraCostMinThb: number;
+  extraCostMaxThb: number;
+  isActive: boolean;
+  sortOrder: number;
 }
 
 export interface CutListItem {
@@ -68,6 +116,7 @@ export interface TierPlan {
 export interface FurnitureAsset {
   id: string;
   furnitureId: string;
+  finishId?: string | null;
   kind: AssetKind;
   title: string;
   caption?: string | null;
@@ -90,6 +139,9 @@ export interface FurnitureItem {
   complexity: ComplexityLevel;
   defaultUnit: DisplayUnit;
   overallSizeMm: DimensionsMm;
+  sizeConstraints?: SizeConstraints | null;
+  defaultMaterialId?: string | null;
+  defaultFinishId?: string | null;
   summary: string;
   tags: string[];
   status?: FurnitureStatus;

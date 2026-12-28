@@ -1,18 +1,25 @@
-import type {
+import {
   Prisma,
-  PrismaClient,
-  FurnitureAsset as PrismaAsset,
-  FurnitureItem as PrismaFurniture,
+  type ColorFinish as PrismaColorFinish,
+  type FurnitureAsset as PrismaAsset,
+  type FurnitureItem as PrismaFurniture,
+  type Material as PrismaMaterial,
+  type PrismaClient,
 } from "@prisma/client";
 import type {
   AssetKind,
+  ColorFinishOption,
   ComplexityLevel,
   DisplayUnit,
+  FinishType,
   FurnitureAsset,
   FurnitureCategory,
   FurnitureItem,
   FurnitureStatus,
+  MaterialOption,
+  SizeConstraints,
   SkillTier,
+  SvgColorPalette,
   TierPlan,
 } from "@chang-mai/shared";
 import type { StorageAdapter } from "../storage/adapter.js";
@@ -36,6 +43,7 @@ export interface StoredAssetRecord extends FurnitureAsset {
 
 export interface CreateAssetInput {
   furnitureId: string;
+  finishId?: string | null;
   kind: AssetKind;
   title: string;
   caption?: string | null;
@@ -54,7 +62,14 @@ export interface UpdateAssetInput {
   kind?: AssetKind;
   sortOrder?: number;
   tierScope?: SkillTier | null;
+  finishId?: string | null;
 }
+
+export type CreateMaterialInput = Omit<MaterialOption, "id">;
+export type UpdateMaterialInput = Partial<CreateMaterialInput>;
+
+export type CreateFinishInput = Omit<ColorFinishOption, "id">;
+export type UpdateFinishInput = Partial<CreateFinishInput>;
 
 export interface FurnitureWithStoredAssets extends Omit<FurnitureItem, "assets"> {
   assets: StoredAssetRecord[];
@@ -76,6 +91,14 @@ export interface FurnitureRepository {
     input: UpdateAssetInput
   ): Promise<FurnitureAsset | null>;
   deleteAsset(furnitureId: string, assetId: string): Promise<void>;
+  listMaterials(activeOnly?: boolean): Promise<MaterialOption[]>;
+  createMaterial(input: CreateMaterialInput): Promise<MaterialOption>;
+  updateMaterial(id: string, input: UpdateMaterialInput): Promise<MaterialOption | null>;
+  deleteMaterial(id: string): Promise<void>;
+  listFinishes(activeOnly?: boolean): Promise<ColorFinishOption[]>;
+  createFinish(input: CreateFinishInput): Promise<ColorFinishOption>;
+  updateFinish(id: string, input: UpdateFinishInput): Promise<ColorFinishOption | null>;
+  deleteFinish(id: string): Promise<void>;
 }
 
 export class PrismaFurnitureRepository implements FurnitureRepository {
@@ -88,6 +111,7 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
     return {
       id: row.id,
       furnitureId: row.furnitureId,
+      finishId: row.finishId ?? null,
       kind: row.kind as AssetKind,
       title: row.title,
       caption: row.caption,
@@ -124,6 +148,9 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
         depthMm: row.depthMm,
         heightMm: row.heightMm,
       },
+      sizeConstraints: (row.sizeConstraints as unknown as SizeConstraints | null) ?? null,
+      defaultMaterialId: row.defaultMaterialId ?? null,
+      defaultFinishId: row.defaultFinishId ?? null,
       summary: row.summary,
       tags: row.tags,
       status: row.status as FurnitureStatus,
@@ -138,6 +165,40 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
       },
       tiers: row.tiers as unknown as Record<SkillTier, TierPlan>,
       assets: (row.assets ?? []).map((a) => this.toPublicAsset(a)),
+    };
+  }
+
+  private mapMaterial(row: PrismaMaterial): MaterialOption {
+    return {
+      id: row.id,
+      code: row.code,
+      nameTh: row.nameTh,
+      nameEn: row.nameEn,
+      thicknessMm: row.thicknessMm,
+      sheetWidthMm: row.sheetWidthMm,
+      sheetHeightMm: row.sheetHeightMm,
+      priceMinThb: row.priceMinThb,
+      priceMaxThb: row.priceMaxThb,
+      priceMultiplier: row.priceMultiplier,
+      supplierNote: row.supplierNote ?? null,
+      isActive: row.isActive,
+      sortOrder: row.sortOrder,
+    };
+  }
+
+  private mapFinish(row: PrismaColorFinish): ColorFinishOption {
+    return {
+      id: row.id,
+      code: row.code,
+      nameTh: row.nameTh,
+      nameEn: row.nameEn,
+      finishType: row.finishType as FinishType,
+      swatchHex: row.swatchHex,
+      svgPalette: row.svgPalette as unknown as SvgColorPalette,
+      extraCostMinThb: row.extraCostMinThb,
+      extraCostMaxThb: row.extraCostMaxThb,
+      isActive: row.isActive,
+      sortOrder: row.sortOrder,
     };
   }
 
@@ -203,6 +264,12 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
         widthMm: Math.round(input.overallSizeMm.widthMm),
         depthMm: Math.round(input.overallSizeMm.depthMm),
         heightMm: Math.round(input.overallSizeMm.heightMm),
+        sizeConstraints:
+          input.sizeConstraints === undefined || input.sizeConstraints === null
+            ? Prisma.JsonNull
+            : (input.sizeConstraints as unknown as Prisma.InputJsonValue),
+        defaultMaterialId: input.defaultMaterialId ?? null,
+        defaultFinishId: input.defaultFinishId ?? null,
         summary: input.summary,
         tags: input.tags,
         status: input.status ?? "published",
@@ -221,7 +288,7 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
   }
 
   async update(id: string, input: UpdateFurnitureInput): Promise<FurnitureItem | null> {
-    const data: Prisma.FurnitureItemUpdateInput = {};
+    const data: Prisma.FurnitureItemUncheckedUpdateInput = {};
     if (input.slug !== undefined) data.slug = input.slug;
     if (input.nameTh !== undefined) data.nameTh = input.nameTh;
     if (input.nameEn !== undefined) data.nameEn = input.nameEn;
@@ -232,6 +299,18 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
       data.widthMm = Math.round(input.overallSizeMm.widthMm);
       data.depthMm = Math.round(input.overallSizeMm.depthMm);
       data.heightMm = Math.round(input.overallSizeMm.heightMm);
+    }
+    if (input.sizeConstraints !== undefined) {
+      data.sizeConstraints =
+        input.sizeConstraints === null
+          ? Prisma.JsonNull
+          : (input.sizeConstraints as unknown as Prisma.InputJsonValue);
+    }
+    if (input.defaultMaterialId !== undefined) {
+      data.defaultMaterialId = input.defaultMaterialId;
+    }
+    if (input.defaultFinishId !== undefined) {
+      data.defaultFinishId = input.defaultFinishId;
     }
     if (input.summary !== undefined) data.summary = input.summary;
     if (input.tags !== undefined) data.tags = input.tags;
@@ -267,6 +346,7 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
     const row = await this.prisma.furnitureAsset.create({
       data: {
         furnitureId: input.furnitureId,
+        finishId: input.finishId ?? null,
         kind: input.kind,
         title: input.title,
         caption: input.caption ?? null,
@@ -310,6 +390,7 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
         ...(input.kind !== undefined ? { kind: input.kind } : {}),
         ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
         ...(input.tierScope !== undefined ? { tierScope: input.tierScope } : {}),
+        ...(input.finishId !== undefined ? { finishId: input.finishId } : {}),
       },
     });
     return this.toPublicAsset(row);
@@ -319,5 +400,115 @@ export class PrismaFurnitureRepository implements FurnitureRepository {
     await this.prisma.furnitureAsset.deleteMany({
       where: { id: assetId, furnitureId },
     });
+  }
+
+  async listMaterials(activeOnly = false): Promise<MaterialOption[]> {
+    const rows = await this.prisma.material.findMany({
+      where: activeOnly ? { isActive: true } : undefined,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+    return rows.map((r) => this.mapMaterial(r));
+  }
+
+  async createMaterial(input: CreateMaterialInput): Promise<MaterialOption> {
+    const row = await this.prisma.material.create({
+      data: {
+        code: input.code,
+        nameTh: input.nameTh,
+        nameEn: input.nameEn,
+        thicknessMm: input.thicknessMm,
+        sheetWidthMm: input.sheetWidthMm,
+        sheetHeightMm: input.sheetHeightMm,
+        priceMinThb: input.priceMinThb,
+        priceMaxThb: input.priceMaxThb,
+        priceMultiplier: input.priceMultiplier,
+        supplierNote: input.supplierNote ?? null,
+        isActive: input.isActive,
+        sortOrder: input.sortOrder,
+      },
+    });
+    return this.mapMaterial(row);
+  }
+
+  async updateMaterial(
+    id: string,
+    input: UpdateMaterialInput
+  ): Promise<MaterialOption | null> {
+    const row = await this.prisma.material.update({
+      where: { id },
+      data: {
+        ...(input.code !== undefined ? { code: input.code } : {}),
+        ...(input.nameTh !== undefined ? { nameTh: input.nameTh } : {}),
+        ...(input.nameEn !== undefined ? { nameEn: input.nameEn } : {}),
+        ...(input.thicknessMm !== undefined ? { thicknessMm: input.thicknessMm } : {}),
+        ...(input.sheetWidthMm !== undefined ? { sheetWidthMm: input.sheetWidthMm } : {}),
+        ...(input.sheetHeightMm !== undefined ? { sheetHeightMm: input.sheetHeightMm } : {}),
+        ...(input.priceMinThb !== undefined ? { priceMinThb: input.priceMinThb } : {}),
+        ...(input.priceMaxThb !== undefined ? { priceMaxThb: input.priceMaxThb } : {}),
+        ...(input.priceMultiplier !== undefined ? { priceMultiplier: input.priceMultiplier } : {}),
+        ...(input.supplierNote !== undefined ? { supplierNote: input.supplierNote } : {}),
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      },
+    });
+    return this.mapMaterial(row);
+  }
+
+  async deleteMaterial(id: string): Promise<void> {
+    await this.prisma.material.delete({ where: { id } });
+  }
+
+  async listFinishes(activeOnly = false): Promise<ColorFinishOption[]> {
+    const rows = await this.prisma.colorFinish.findMany({
+      where: activeOnly ? { isActive: true } : undefined,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+    return rows.map((r) => this.mapFinish(r));
+  }
+
+  async createFinish(input: CreateFinishInput): Promise<ColorFinishOption> {
+    const row = await this.prisma.colorFinish.create({
+      data: {
+        code: input.code,
+        nameTh: input.nameTh,
+        nameEn: input.nameEn,
+        finishType: input.finishType,
+        swatchHex: input.swatchHex,
+        svgPalette: input.svgPalette as unknown as Prisma.InputJsonValue,
+        extraCostMinThb: input.extraCostMinThb,
+        extraCostMaxThb: input.extraCostMaxThb,
+        isActive: input.isActive,
+        sortOrder: input.sortOrder,
+      },
+    });
+    return this.mapFinish(row);
+  }
+
+  async updateFinish(
+    id: string,
+    input: UpdateFinishInput
+  ): Promise<ColorFinishOption | null> {
+    const row = await this.prisma.colorFinish.update({
+      where: { id },
+      data: {
+        ...(input.code !== undefined ? { code: input.code } : {}),
+        ...(input.nameTh !== undefined ? { nameTh: input.nameTh } : {}),
+        ...(input.nameEn !== undefined ? { nameEn: input.nameEn } : {}),
+        ...(input.finishType !== undefined ? { finishType: input.finishType } : {}),
+        ...(input.swatchHex !== undefined ? { swatchHex: input.swatchHex } : {}),
+        ...(input.svgPalette !== undefined
+          ? { svgPalette: input.svgPalette as unknown as Prisma.InputJsonValue }
+          : {}),
+        ...(input.extraCostMinThb !== undefined ? { extraCostMinThb: input.extraCostMinThb } : {}),
+        ...(input.extraCostMaxThb !== undefined ? { extraCostMaxThb: input.extraCostMaxThb } : {}),
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      },
+    });
+    return this.mapFinish(row);
+  }
+
+  async deleteFinish(id: string): Promise<void> {
+    await this.prisma.colorFinish.delete({ where: { id } });
   }
 }
