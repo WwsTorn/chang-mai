@@ -1,0 +1,357 @@
+{
+  "id": "open-cabinet-40x30x54",
+  "slug": "open-cabinet-40x30x54",
+  "nameTh": "ตู้โล่ง 5 ด้าน (มีชั้นกลาง)",
+  "nameEn": "Open Box Cabinet (5-Sided with Shelf)",
+  "category": "cabinet",
+  "complexity": "low",
+  "defaultUnit": "cm",
+  "overallSizeMm": {
+    "widthMm": 400,
+    "depthMm": 300,
+    "heightMm": 540
+  },
+  "sizeConstraints": {
+    "minWidthMm": 300,
+    "maxWidthMm": 1000,
+    "minDepthMm": 220,
+    "maxDepthMm": 600,
+    "minHeightMm": 360,
+    "maxHeightMm": 1200
+  },
+  "summary": "ตู้โล่งไม่มีบานประตู 5 ด้าน (ซ้าย-ขวาครอบบน-ล่าง) พร้อมชั้นกลางที่ความสูง 27 cm และแผ่นหลังไม้อัด 9 mm เว้นถอย 1 cm เหมาะสำหรับมือใหม่ที่ยังไม่มีเครื่องเซาะร่อง Trimmer",
+  "tags": ["ตู้โล่ง", "มือใหม่", "ไม่ต้องเซาะร่อง", "3D Preview"],
+  "status": "published",
+  "source": {
+    "kind": "catalog"
+  },
+  "reviewMeta": {
+    "status": "draft",
+    "priceDisclaimer": "ราคาเป็นค่าประมาณการเบื้องต้นสำหรับวัสดุในประเทศไทย โปรดตรวจสอบราคาจริงกับร้านค้าไม้ก่อนสั่งซื้อ"
+  },
+  "tiers": {
+    "beginner": {
+      "tier": "beginner",
+      "label": "Beginner (ระดับเริ่มต้น)",
+      "joineryMethod": "กาวลาเท็กซ์ + สกรู/ตะปูลมยึดจากด้านนอก (ไม่ต้องเซาะร่อง)",
+      "finishMethod": "เคลือบใสหรือปิดลามิเนตด้วยกาวยางก่อนประกอบ",
+      "minRecommendedWorkshop": "drill_basic",
+      "estimatedHours": 2.5,
+      "overview": "ประกอบโครง 4 ด้านโดยให้แผ่นซ้าย-ขวาครอบแผ่นบน-ล่าง ทากาวที่สันขอบทุกจุดแล้วยิงสกรูยึด ชั้นกลางวางที่ความสูงครึ่งตู้ (27 cm) และปิดแผ่นหลัง 9 mm เว้นถอย 1 cm",
+      "cutList": [
+        {
+          "id": "part_side",
+          "partName": "แผ่นข้างซ้าย–ขวา (ครอบบน–ล่าง)",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 300,
+          "lengthMm": 540,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel",
+          "notes": "เจาะรูยึดแผ่นบน-ล่าง และเจาะรูชั้นกลางที่ความสูง 27 cm"
+        },
+        {
+          "id": "part_top_bottom",
+          "partName": "แผ่นบน–แผ่นล่าง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 300,
+          "lengthMm": 364,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel",
+          "notes": "W - (2 × 18mm) = 36.4 cm"
+        },
+        {
+          "id": "part_shelf",
+          "partName": "ชั้นวางตรงกลาง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 281,
+          "lengthMm": 364,
+          "thicknessMm": 18,
+          "qty": 1,
+          "role": "shelf",
+          "notes": "D - 9mm(แผ่นหลัง) - 10mm(เว้นถอย) = 28.1 cm"
+        },
+        {
+          "id": "part_back",
+          "partName": "แผ่นหลังตู้ (ไม้อัด 9 mm)",
+          "material": "ไม้อัดยาง",
+          "widthMm": 364,
+          "lengthMm": 504,
+          "thicknessMm": 9,
+          "qty": 1,
+          "role": "panel",
+          "notes": "เว้นถอยจากขอบหลังตู้เข้ามา 1 cm"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "oc-wood-18",
+          "name": "ไม้โครงตู้ 18mm (สั่งตัดตามรายการ)",
+          "category": "wood",
+          "spec": "ไม้ยางพาราประสาน 18mm รวม 5 ชิ้น",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 420,
+          "priceMaxThb": 680,
+          "whereToBuy": "ร้านค้าไม้ / ไทวัสดุ / โกลบอลเฮ้าส์"
+        },
+        {
+          "id": "oc-back-9",
+          "name": "ไม้อัดยาง 9mm (แผ่นหลัง)",
+          "category": "wood",
+          "spec": "36.4 × 50.4 cm",
+          "qty": 1,
+          "unit": "แผ่น",
+          "priceMinThb": 120,
+          "priceMaxThb": 220
+        },
+        {
+          "id": "oc-screw",
+          "name": "สกรูเกลียวปล่อยยึดไม้",
+          "category": "hardware",
+          "spec": "M4×45mm (ยิงโครง+ชั้นกลาง+แผ่นหลัง)",
+          "qty": 1,
+          "unit": "กล่องเล็ก",
+          "priceMinThb": 65,
+          "priceMaxThb": 110
+        },
+        {
+          "id": "oc-glue",
+          "name": "กาวลาเท็กซ์งานไม้",
+          "category": "adhesive",
+          "spec": "250–500g",
+          "qty": 1,
+          "unit": "ขวด",
+          "priceMinThb": 75,
+          "priceMaxThb": 130
+        },
+        {
+          "id": "oc-sand",
+          "name": "กระดาษทราย",
+          "category": "abrasive",
+          "spec": "#120, #180, #240",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 45,
+          "priceMaxThb": 85
+        }
+      ],
+      "checklist": [
+        {
+          "id": "oc-s1-glue-frame",
+          "phase": "join",
+          "title": "ทากาวที่สันขอบแผ่นบนและแผ่นล่าง",
+          "detail": "ทากาวลาเท็กซ์ให้ทั่วสันขอบซ้าย–ขวาของแผ่นบนและแผ่นล่าง (ด้านยาว 30 cm) เพื่อเตรียมประกบเข้ากับแผ่นซ้าย–ขวา",
+          "tip": "หากเลือกปิดลามิเนต ให้ปิดทุกด้านของไม้ด้วยกาวยางให้เสร็จก่อนเริ่มขั้นนี้",
+          "highlightPartIds": ["part_top_bottom"],
+          "assembly3d": {
+            "stage": "glue_frame",
+            "glueInstruction": "ทากาวลาเท็กซ์ตามแนวสันขอบซ้าย–ขวา (ด้าน 30 cm) ของแผ่นบนและแผ่นล่าง"
+          }
+        },
+        {
+          "id": "oc-s2-assemble-frame",
+          "phase": "join",
+          "title": "ครอบแผ่นซ้าย–ขวา เช็กฉาก 90° และยิงสกรู",
+          "detail": "วางแผ่นซ้าย–ขวาครอบแผ่นบน–ล่างให้ได้มุมฉาก 90° แล้วยิงสกรูจากด้านนอกเข้าสันไม้ด้านละ 2 ตัว (ความลึก 30 cm ≤ 50 cm รวม 8 ตัว)",
+          "tip": "ถ้าความลึกมากกว่า 50 cm ให้เพิ่มเป็นด้านละ 3 ตัวเพื่อความแข็งแรง",
+          "highlightPartIds": ["part_side", "part_top_bottom"],
+          "assembly3d": {
+            "stage": "assemble_frame",
+            "fastenerSpec": "สกรูเกลียวปล่อย M4×45mm — ด้านละ 2 ตัว (รวม 8 ตัว)"
+          }
+        },
+        {
+          "id": "oc-s3-install-shelf",
+          "phase": "join",
+          "title": "ทากาวและยึดชั้นวางตรงกลาง (สูง 27 cm)",
+          "detail": "ทากาวที่สันขอบซ้าย–ขวาของชั้นกลาง วางที่ความสูงกึ่งกลางตู้ 27 cm (วัดจากขอบล่างถึงกลางชั้น) แล้วยิงสกรูจากแผ่นซ้าย–ขวาฝั่งละ 2 ตัว",
+          "tip": "ตีเส้นระดับด้วยดินสอและฉากเหล็กทั้งซ้าย–ขวาก่อนยกชั้นวางเข้า",
+          "highlightPartIds": ["part_shelf"],
+          "assembly3d": {
+            "stage": "install_shelf",
+            "glueInstruction": "ทากาวลาเท็กซ์ที่สันขอบซ้าย–ขวาของชั้นกลาง",
+            "fastenerSpec": "สกรูเกลียวปล่อย M4×45mm — ฝั่งละ 2 ตัว ที่ความสูง 27 cm (รวม 4 ตัว)"
+          }
+        },
+        {
+          "id": "oc-s4-install-back",
+          "phase": "join",
+          "title": "ติดแผ่นหลัง 9 mm (เว้นถอยจากหลังตู้ 1 cm)",
+          "detail": "สวมแผ่นหลังไม้อัด 9 mm (36.4×50.4 cm) เว้นถอยจากขอบหลังตู้เข้ามา 1 cm ยิงสกรู/ตะปูลมจากข้างตู้เข้าขอบแผ่นหลัง และยิงจากด้านหลังเข้าสันขอบชั้นกลางเพื่อความแน่น",
+          "tip": "ขั้นนี้ช่วยล็อกมุมฉากของตู้ทั้งใบไม่ให้โยกคลอน",
+          "highlightPartIds": ["part_back", "part_shelf"],
+          "assembly3d": {
+            "stage": "install_back",
+            "fastenerSpec": "สกรู/ตะปูลมยึดขอบข้าง–บน–ล่าง + ยิงจากด้านหลังเข้าขอบชั้นกลาง"
+          }
+        },
+        {
+          "id": "oc-s5-finish",
+          "phase": "finish",
+          "title": "เช็ดคราบกาว ขัดลบคม และตรวจงาน",
+          "detail": "เช็ดคราบกาวส่วนเกินออกก่อนแห้ง ขัดลบคมขอบไม้เบาๆ ด้วยกระดาษทราย #180–#240 และตรวจความแน่นของสกรูทุกจุด",
+          "highlightPartIds": ["part_side", "part_top_bottom", "part_shelf", "part_back"],
+          "assembly3d": {
+            "stage": "complete"
+          }
+        }
+      ],
+      "workshopAdaptations": {
+        "none": {
+          "note": "สั่งร้านไม้ตัดตามขนาดทั้ง 6 ชิ้นได้เลย แล้วนำมายึดสกรูมือหรือจ้างประกอบ"
+        },
+        "drill_basic": {
+          "note": "ใช้สว่านเจาะนำร่องเล็กน้อยก่อนขันสกรูทุกจุดเพื่อป้องกันไม้แตก และไม่จำเป็นต้องมีเครื่อง Trimmer"
+        }
+      }
+    },
+    "intermediate": {
+      "tier": "intermediate",
+      "label": "Intermediate (ระดับกลาง)",
+      "joineryMethod": "กาวลาเท็กซ์ + สกรู/เดือย",
+      "finishMethod": "เคลือบผิว",
+      "minRecommendedWorkshop": "drill_basic",
+      "estimatedHours": 3,
+      "overview": "เวอร์ชันมาตรฐาน (จะเพิ่มรายละเอียดขั้นกลางในรอบถัดไป)",
+      "cutList": [
+        {
+          "id": "part_side",
+          "partName": "แผ่นข้างซ้าย–ขวา",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 300,
+          "lengthMm": 540,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "part_top_bottom",
+          "partName": "แผ่นบน–แผ่นล่าง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 300,
+          "lengthMm": 364,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "part_shelf",
+          "partName": "ชั้นวางตรงกลาง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 281,
+          "lengthMm": 364,
+          "thicknessMm": 18,
+          "qty": 1,
+          "role": "shelf"
+        },
+        {
+          "id": "part_back",
+          "partName": "แผ่นหลังตู้ (ไม้อัด 9 mm)",
+          "material": "ไม้อัดยาง",
+          "widthMm": 364,
+          "lengthMm": 504,
+          "thicknessMm": 9,
+          "qty": 1,
+          "role": "panel"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "oc-i-wood",
+          "name": "ไม้โครงตู้ 18mm",
+          "category": "wood",
+          "spec": "ไม้ยางพาราประสาน 18mm",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 420,
+          "priceMaxThb": 680
+        }
+      ],
+      "checklist": [
+        {
+          "id": "oc-i-1",
+          "phase": "join",
+          "title": "ประกอบโครงตู้",
+          "detail": "ประกอบโครงตู้ตามลำดับระดับเริ่มต้น",
+          "highlightPartIds": ["part_side", "part_top_bottom"]
+        }
+      ],
+      "workshopAdaptations": {}
+    },
+    "pro": {
+      "tier": "pro",
+      "label": "Pro (ระดับช่าง)",
+      "joineryMethod": "เซาะร่อง Dado / บังใบ",
+      "finishMethod": "เคลือบผิว",
+      "minRecommendedWorkshop": "full_shop",
+      "estimatedHours": 4,
+      "overview": "เวอร์ชันช่าง (จะเพิ่มรายละเอียดเซาะร่องในรอบถัดไป)",
+      "cutList": [
+        {
+          "id": "part_side",
+          "partName": "แผ่นข้างซ้าย–ขวา",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 300,
+          "lengthMm": 540,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "part_top_bottom",
+          "partName": "แผ่นบน–แผ่นล่าง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 300,
+          "lengthMm": 364,
+          "thicknessMm": 18,
+          "qty": 2,
+          "role": "panel"
+        },
+        {
+          "id": "part_shelf",
+          "partName": "ชั้นวางตรงกลาง",
+          "material": "ไม้ยางพาราประสาน",
+          "widthMm": 281,
+          "lengthMm": 364,
+          "thicknessMm": 18,
+          "qty": 1,
+          "role": "shelf"
+        },
+        {
+          "id": "part_back",
+          "partName": "แผ่นหลังตู้ (ไม้อัด 9 mm)",
+          "material": "ไม้อัดยาง",
+          "widthMm": 364,
+          "lengthMm": 504,
+          "thicknessMm": 9,
+          "qty": 1,
+          "role": "panel"
+        }
+      ],
+      "shoppingList": [
+        {
+          "id": "oc-p-wood",
+          "name": "ไม้โครงตู้ 18mm",
+          "category": "wood",
+          "spec": "ไม้ยางพาราประสาน 18mm",
+          "qty": 1,
+          "unit": "ชุด",
+          "priceMinThb": 420,
+          "priceMaxThb": 680
+        }
+      ],
+      "checklist": [
+        {
+          "id": "oc-p-1",
+          "phase": "join",
+          "title": "ประกอบโครงตู้",
+          "detail": "ประกอบโครงตู้พร้อมร่องบังใบแผ่นหลัง",
+          "highlightPartIds": ["part_side", "part_top_bottom"]
+        }
+      ],
+      "workshopAdaptations": {}
+    }
+  }
+}

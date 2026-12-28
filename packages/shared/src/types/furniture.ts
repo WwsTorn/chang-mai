@@ -3,9 +3,38 @@ export type WorkshopLevel = "none" | "drill_basic" | "handheld_power" | "full_sh
 export type DisplayUnit = "mm" | "cm";
 export type FurnitureCategory = "storage" | "seating" | "desk" | "cabinet";
 export type ComplexityLevel = "low" | "medium" | "high";
-export type AssetKind = "cover" | "blueprint_2d" | "assembly_diagram" | "photo";
+export type AssetKind =
+  | "cover"
+  | "blueprint_2d"
+  | "assembly_diagram"
+  | "photo"
+  | "model_3d";
 export type FurnitureStatus = "draft" | "published" | "archived";
-export type FinishType = "clear_coat" | "wood_stain" | "opaque_paint" | "melamine";
+export type FinishType =
+  | "clear_coat"
+  | "wood_stain"
+  | "opaque_paint"
+  | "melamine"
+  | "laminate";
+
+export type Assembly3DStage =
+  | "laminate"
+  | "glue_frame"
+  | "assemble_frame"
+  | "install_shelf"
+  | "install_back"
+  | "complete";
+
+export interface AssemblyStep3D {
+  stage?: Assembly3DStage;
+  visibleMeshNames?: string[];
+  focusMeshNames?: string[];
+  entryOffset?: [number, number, number];
+  fastenerMeshNames?: string[];
+  fastenerSpec?: string;
+  glueMeshNames?: string[];
+  glueInstruction?: string;
+}
 
 export interface DimensionsMm {
   widthMm: number;
@@ -92,6 +121,7 @@ export interface ChecklistStep {
   tip?: string;
   requiresCutTool?: boolean;
   highlightPartIds?: string[];
+  assembly3d?: AssemblyStep3D;
 }
 
 export interface WorkshopAdaptation {

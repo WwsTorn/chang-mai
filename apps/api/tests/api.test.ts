@@ -569,4 +569,51 @@ describe("Chang Mai API", () => {
     const missing = await app.request(`/api/furniture/${seedItem.slug}`);
     expect(missing.status).toBe(404);
   });
+
+  it("POST /api/furniture/:id/assets supports valid .glb 3D model and rejects spoofed .glb", async () => {
+    const createRes = await app.request("/api/furniture", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ADMIN_TOKEN}`,
+      },
+      body: JSON.stringify({ ...seedItem, id: "glb-test-item", slug: "glb-test-item" }),
+    });
+    expect(createRes.status).toBe(201);
+
+    const validGlb = Buffer.from([0x67, 0x6c, 0x54, 0x46, 0x02, 0x00, 0x00, 0x00, 0x0c, 0x00, 0x00, 0x00]);
+    const glbForm = new FormData();
+    glbForm.set("kind", "model_3d");
+    glbForm.set("title", "โมเดล 3D ทดสอบ");
+    glbForm.set("file", new File([validGlb], "cabinet.glb", { type: "application/octet-stream" }));
+
+    const glbRes = await app.request("/api/furniture/glb-test-item/assets", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${ADMIN_TOKEN}` },
+      body: glbForm,
+    });
+    expect(glbRes.status).toBe(201);
+    const glbJson = (await glbRes.json()) as { asset: FurnitureAsset };
+    expect(glbJson.asset.mimeType).toBe("model/gltf-binary");
+    expect(glbJson.asset.url).toMatch(/\.glb$/);
+
+    const servedGlb = await app.request(glbJson.asset.url);
+    expect(servedGlb.status).toBe(200);
+    expect(servedGlb.headers.get("content-type")).toBe("model/gltf-binary");
+
+    const spoofForm = new FormData();
+    spoofForm.set("kind", "model_3d");
+    spoofForm.set("file", new File(["not-a-glb"], "fake.glb", { type: "model/gltf-binary" }));
+    const spoofRes = await app.request("/api/furniture/glb-test-item/assets", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${ADMIN_TOKEN}` },
+      body: spoofForm,
+    });
+    expect(spoofRes.status).toBe(400);
+
+    await app.request("/api/furniture/glb-test-item", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${ADMIN_TOKEN}` },
+    });
+  });
 });

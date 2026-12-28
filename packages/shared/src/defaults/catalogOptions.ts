@@ -193,4 +193,23 @@ export const DEFAULT_FINISHES: ColorFinishOption[] = [
     isActive: true,
     sortOrder: 5,
   },
+  {
+    id: "fin-laminate-oak",
+    code: "laminate_oak",
+    nameTh: "ปิดลามิเนตลายไม้ (กาวยางก่อนประกอบ)",
+    nameEn: "Woodgrain Laminate (Contact Cement)",
+    finishType: "laminate",
+    swatchHex: "#d3b289",
+    svgPalette: {
+      top: "#e3c7a2",
+      front: "#d3b289",
+      side: "#be9b70",
+      accent: "#a68359",
+      stroke: "#5c4226",
+    },
+    extraCostMinThb: 350,
+    extraCostMaxThb: 650,
+    isActive: true,
+    sortOrder: 6,
+  },
 ];

@@ -20,6 +20,7 @@ export const assetKindSchema = z.enum([
   "blueprint_2d",
   "assembly_diagram",
   "photo",
+  "model_3d",
 ]);
 export const furnitureStatusSchema = z.enum(["draft", "published", "archived"]);
 export const finishTypeSchema = z.enum([
@@ -27,7 +28,26 @@ export const finishTypeSchema = z.enum([
   "wood_stain",
   "opaque_paint",
   "melamine",
+  "laminate",
 ]);
+export const assembly3dStageSchema = z.enum([
+  "laminate",
+  "glue_frame",
+  "assemble_frame",
+  "install_shelf",
+  "install_back",
+  "complete",
+]);
+export const assemblyStep3dSchema = z.object({
+  stage: assembly3dStageSchema.optional(),
+  visibleMeshNames: z.array(z.string()).optional(),
+  focusMeshNames: z.array(z.string()).optional(),
+  entryOffset: z.tuple([z.number(), z.number(), z.number()]).optional(),
+  fastenerMeshNames: z.array(z.string()).optional(),
+  fastenerSpec: z.string().optional(),
+  glueMeshNames: z.array(z.string()).optional(),
+  glueInstruction: z.string().optional(),
+});
 export const hexColorSchema = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, "must be a 6-digit hex color like #a1b2c3");
@@ -113,6 +133,7 @@ export const checklistStepSchema = z.object({
   tip: z.string().optional(),
   requiresCutTool: z.boolean().optional(),
   highlightPartIds: z.array(z.string()).optional(),
+  assembly3d: assemblyStep3dSchema.optional(),
 });
 
 export const workshopAdaptationSchema = z.object({

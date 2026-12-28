@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  Box,
   CheckCircle2,
   FileText,
   ImagePlus,
@@ -30,6 +31,7 @@ const KIND_OPTIONS: Array<{ value: AssetKind; label: string }> = [
   { value: "blueprint_2d", label: "แปลน 2D (Blueprint)" },
   { value: "assembly_diagram", label: "ภาพประกอบ (Assembly)" },
   { value: "photo", label: "ภาพถ่ายจริง (Photo)" },
+  { value: "model_3d", label: "โมเดล 3D (.glb)" },
 ];
 
 const KIND_LABELS: Record<AssetKind, string> = {
@@ -37,6 +39,7 @@ const KIND_LABELS: Record<AssetKind, string> = {
   blueprint_2d: "แปลน 2D",
   assembly_diagram: "ภาพประกอบ",
   photo: "ภาพถ่ายจริง",
+  model_3d: "โมเดล 3D (.glb)",
 };
 
 function formatFileSize(bytes: number): string {
@@ -170,7 +173,7 @@ export function AssetUploader({
       <div className="rounded-xl border border-wood-border bg-wood-bg/60 p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold text-wood-text">
           <ImagePlus className="h-4 w-4 text-wood-accent" aria-hidden="true" />
-          อัปโหลดภาพแปลน / ภาพจริง (JPG, PNG, WebP ≤ 10MB, PDF ≤ 20MB)
+          อัปโหลดภาพแปลน / 3D (JPG, PNG, WebP ≤ 10MB, PDF ≤ 20MB, GLB ≤ 25MB)
         </h3>
 
         <div
@@ -194,7 +197,7 @@ export function AssetUploader({
           <input
             ref={inputRef}
             type="file"
-            accept=".jpg,.jpeg,.png,.webp,.pdf"
+            accept=".jpg,.jpeg,.png,.webp,.pdf,.glb"
             className="hidden"
             onChange={(e) => pickFile(e.target.files?.[0])}
           />
@@ -311,6 +314,10 @@ export function AssetUploader({
                       alt={asset.title}
                       className="h-12 w-16 shrink-0 rounded-lg border border-wood-border object-cover"
                     />
+                  ) : asset.kind === "model_3d" || asset.mimeType === "model/gltf-binary" ? (
+                    <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-wood-border bg-amber-50 text-amber-800">
+                      <Box className="h-5 w-5" aria-hidden="true" />
+                    </span>
                   ) : (
                     <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-wood-border bg-rose-50 text-rose-700">
                       <FileText className="h-5 w-5" aria-hidden="true" />
