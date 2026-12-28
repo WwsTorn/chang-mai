@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: chang-mai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chang_mai
+      POSTGRES_PASSWORD: chang_mai_dev
+      POSTGRES_DB: chang_mai
+    ports:
+      - "5432:5432"
+    volumes:
+      - chang_mai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chang_mai -d chang_mai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  chang_mai_pgdata:

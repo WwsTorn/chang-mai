@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model FurnitureItem {
+  id               String           @id @default(uuid())
+  slug             String           @unique
+  nameTh           String           @map("name_th")
+  nameEn           String           @map("name_en")
+  category         String
+  complexity       String
+  defaultUnit      String           @default("mm") @map("default_unit")
+  widthMm          Int              @map("width_mm")
+  depthMm          Int              @map("depth_mm")
+  heightMm         Int              @map("height_mm")
+  summary          String
+  tags             String[]         @default([])
+  status           String           @default("published")
+  reviewStatus     String           @default("draft") @map("review_status")
+  priceDisclaimer  String           @map("price_disclaimer")
+  lastReviewedAt   DateTime?        @map("last_reviewed_at")
+  sourceKind       String           @default("catalog") @map("source_kind")
+  originalFileName String?          @map("original_file_name")
+  tiers            Json
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  assets           FurnitureAsset[]
+
+  @@index([category, complexity, status])
+  @@map("furniture_items")
+}
+
+model FurnitureAsset {
+  id          String        @id @default(uuid())
+  furnitureId String        @map("furniture_id")
+  furniture   FurnitureItem @relation(fields: [furnitureId], references: [id], onDelete: Cascade)
+  kind        String
+  title       String
+  caption     String?
+  sortOrder   Int           @default(0) @map("sort_order")
+  tierScope   String?       @map("tier_scope")
+  storageKey  String        @unique @map("storage_key")
+  mimeType    String        @map("mime_type")
+  sizeBytes   Int           @map("size_bytes")
+  widthPx     Int?          @map("width_px")
+  heightPx    Int?          @map("height_px")
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  @@index([furnitureId, sortOrder])
+  @@map("furniture_assets")
+}
