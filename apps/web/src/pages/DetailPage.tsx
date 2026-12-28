@@ -13,7 +13,7 @@ import type {
   FurnitureItem,
   SkillTier,
   WorkshopLevel,
-} from "../types/furniture";
+} from "@chang-mai/shared";
 import { WorkshopFilter } from "../components/WorkshopFilter";
 import { CutLayoutSvg } from "../components/CutLayoutSvg";
 import { AssemblyDiagramSvg } from "../components/AssemblyDiagramSvg";

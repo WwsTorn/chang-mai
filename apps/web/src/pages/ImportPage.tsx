@@ -8,7 +8,7 @@ import {
   FileUp,
   Sparkles,
 } from "lucide-react";
-import type { FurnitureItem } from "../types/furniture";
+import type { FurnitureItem } from "@chang-mai/shared";
 import { importDesignFile } from "../lib/importer";
 
 interface ImportPageProps {

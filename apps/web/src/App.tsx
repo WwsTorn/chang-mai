@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { FileUp, Hammer, Home } from "lucide-react";
-import type { FurnitureItem, WorkshopLevel } from "./types/furniture";
+import type { FurnitureItem, WorkshopLevel } from "@chang-mai/shared";
 import {
   CATALOG_ITEMS,
   findSeededItemBySlug,

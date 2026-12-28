@@ -3,7 +3,7 @@ import type {
   FurnitureItem,
   ShoppingListItem,
   TierPlan,
-} from "../types/furniture";
+} from "@chang-mai/shared";
 import { computeCutLayout } from "./cutLayout";
 
 export interface ImportResult {

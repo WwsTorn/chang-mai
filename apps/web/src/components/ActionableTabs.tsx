@@ -15,7 +15,7 @@ import type {
   FurnitureItem,
   TierPlan,
   WorkshopLevel,
-} from "../types/furniture";
+} from "@chang-mai/shared";
 import {
   calculateBudget,
   cutListToCsv,
@@ -41,6 +41,8 @@ interface ActionableTabsProps {
 }
 
 type TabKey = "cutlist" | "shopping" | "checklist";
+
+const ENABLE_EXPORT = false;
 
 function triggerDownload(content: string, filename: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
@@ -177,39 +179,43 @@ export function ActionableTabs({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopyMarkdown}
-            className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
-          >
-            {copied ? (
-              <>
-                <ClipboardCheck className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                คัดลอกแล้ว!
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                คัดลอก
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadCsv}
-            className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            .csv
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadTxt}
-            className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            .txt
-          </button>
+          {ENABLE_EXPORT && (
+            <>
+              <button
+                type="button"
+                onClick={handleCopyMarkdown}
+                className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
+              >
+                {copied ? (
+                  <>
+                    <ClipboardCheck className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                    คัดลอกแล้ว!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    คัดลอก
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadCsv}
+                className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                .csv
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadTxt}
+                className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                .txt
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => window.print()}
@@ -226,7 +232,15 @@ export function ActionableTabs({
         <div className="space-y-3">
           {needsCutService && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              เครื่องมือของคุณยังไม่มีเลื่อยไฟฟ้า — แนะนำกดดาวน์โหลด <strong>.csv</strong> แล้วส่งให้ร้านไม้ตัดตามขนาดนี้ได้เลย
+              {ENABLE_EXPORT ? (
+                <>
+                  เครื่องมือของคุณยังไม่มีเลื่อยไฟฟ้า — แนะนำกดดาวน์โหลด <strong>.csv</strong> แล้วส่งให้ร้านไม้ตัดตามขนาดนี้ได้เลย
+                </>
+              ) : (
+                <>
+                  เครื่องมือของคุณยังไม่มีเลื่อยไฟฟ้า — แนะนำนำรายการขนาดในตารางนี้ส่งให้ร้านไม้ตัดตามขนาดได้เลย
+                </>
+              )}
             </p>
           )}
           <div className="print-overflow-visible overflow-x-auto">

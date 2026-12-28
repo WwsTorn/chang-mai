@@ -1,5 +1,5 @@
 import { Wrench } from "lucide-react";
-import type { WorkshopLevel } from "../types/furniture";
+import type { WorkshopLevel } from "@chang-mai/shared";
 import { WORKSHOP_OPTIONS } from "../lib/workshop";
 
 interface WorkshopFilterProps {

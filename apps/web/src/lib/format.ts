@@ -5,7 +5,7 @@ import type {
   FurnitureItem,
   ShoppingListItem,
   TierPlan,
-} from "../types/furniture";
+} from "@chang-mai/shared";
 
 export function formatLength(mm: number, unit: DisplayUnit): string {
   if (unit === "cm") {

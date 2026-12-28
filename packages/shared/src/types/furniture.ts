@@ -3,6 +3,8 @@ export type WorkshopLevel = "none" | "drill_basic" | "handheld_power" | "full_sh
 export type DisplayUnit = "mm" | "cm";
 export type FurnitureCategory = "storage" | "seating" | "desk" | "cabinet";
 export type ComplexityLevel = "low" | "medium" | "high";
+export type AssetKind = "cover" | "blueprint_2d" | "assembly_diagram" | "photo";
+export type FurnitureStatus = "draft" | "published" | "archived";
 
 export interface DimensionsMm {
   widthMm: number;
@@ -63,6 +65,22 @@ export interface TierPlan {
   workshopAdaptations: Partial<Record<WorkshopLevel, WorkshopAdaptation>>;
 }
 
+export interface FurnitureAsset {
+  id: string;
+  furnitureId: string;
+  kind: AssetKind;
+  title: string;
+  caption?: string | null;
+  sortOrder: number;
+  tierScope?: SkillTier | null;
+  url: string;
+  mimeType: string;
+  sizeBytes: number;
+  widthPx?: number | null;
+  heightPx?: number | null;
+  createdAt: string;
+}
+
 export interface FurnitureItem {
   id: string;
   slug: string;
@@ -74,6 +92,7 @@ export interface FurnitureItem {
   overallSizeMm: DimensionsMm;
   summary: string;
   tags: string[];
+  status?: FurnitureStatus;
   source?: {
     kind: "catalog" | "sketchup_demo" | "csv_import" | "json_import";
     originalFileName?: string;
@@ -84,4 +103,5 @@ export interface FurnitureItem {
     lastReviewedAt?: string;
   };
   tiers: Record<SkillTier, TierPlan>;
+  assets?: FurnitureAsset[];
 }
