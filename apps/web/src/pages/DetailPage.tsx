@@ -18,6 +18,7 @@ import { WorkshopFilter } from "../components/WorkshopFilter";
 import { CutLayoutSvg } from "../components/CutLayoutSvg";
 import { AssemblyDiagramSvg } from "../components/AssemblyDiagramSvg";
 import { ActionableTabs } from "../components/ActionableTabs";
+import { BlueprintGallery } from "../components/BlueprintGallery";
 import {
   evaluateWorkshopCompatibility,
   SKILL_TIER_LABELS,
@@ -259,6 +260,11 @@ export function DetailPage({
           </div>
         </div>
       </div>
+
+      {/* Real Blueprint Images & PDFs */}
+      {item.assets && item.assets.length > 0 && (
+        <BlueprintGallery assets={item.assets} itemName={item.nameTh} />
+      )}
 
       {/* Visual Diagrams */}
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
