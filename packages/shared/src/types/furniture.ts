@@ -21,8 +21,13 @@ export type Assembly3DStage =
   | "laminate"
   | "glue_frame"
   | "assemble_frame"
+  | "drill_wall"
+  | "install_legs"
+  | "install_slides"
+  | "assemble_drawers"
   | "install_shelf"
   | "install_back"
+  | "install_doors"
   | "complete";
 
 export interface AssemblyStep3D {

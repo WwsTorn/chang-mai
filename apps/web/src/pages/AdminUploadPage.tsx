@@ -386,7 +386,7 @@ export function AdminUploadPage({
         nameEn: newNameEn.trim(),
         category: newCategory,
         complexity: newComplexity,
-        defaultUnit: "mm",
+        defaultUnit: "cm",
         overallSizeMm: {
           widthMm: Math.max(1, Math.round(newWidthMm)),
           depthMm: Math.max(1, Math.round(newDepthMm)),

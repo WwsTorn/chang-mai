@@ -34,8 +34,13 @@ export const assembly3dStageSchema = z.enum([
   "laminate",
   "glue_frame",
   "assemble_frame",
+  "drill_wall",
+  "install_legs",
+  "install_slides",
+  "assemble_drawers",
   "install_shelf",
   "install_back",
+  "install_doors",
   "complete",
 ]);
 export const assemblyStep3dSchema = z.object({

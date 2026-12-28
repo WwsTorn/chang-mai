@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import {
@@ -28,10 +29,15 @@ import {
   buildWallShelf3D,
   buildWoodBench3D,
   resolveStepVisualStage,
+  type AnimatedCallout3D,
   type AnimatedFastener3D,
   type AnimatedGlue3D,
   type AnimatedPart3D,
 } from "../lib/sceneBuilders3d";
+import {
+  createWoodTextures,
+  resolveWoodVisualStyle,
+} from "../lib/textures3d";
 
 interface AssemblyViewer3DProps {
   item: FurnitureItem;
@@ -42,6 +48,7 @@ interface AssemblyViewer3DProps {
   palette?: SvgColorPalette;
   modelAsset?: FurnitureAsset;
   screwsPerEdge: number;
+  materialCode?: string | null;
   hideStepControls?: boolean;
 }
 
@@ -54,6 +61,7 @@ export default function AssemblyViewer3D({
   palette,
   modelAsset,
   screwsPerEdge,
+  materialCode,
   hideStepControls = false,
 }: AssemblyViewer3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -113,23 +121,32 @@ export default function AssemblyViewer3D({
     const H = item.overallSizeMm.heightMm / 1000;
     const maxDim = Math.max(W, D, H, 0.4);
 
-    const defaultCamPos = new THREE.Vector3(maxDim * 1.45, maxDim * 1.15, maxDim * 1.65);
+    const defaultCamPos = new THREE.Vector3(maxDim * 1.48, maxDim * 1.12, maxDim * 1.68);
     const defaultTarget = new THREE.Vector3(0, H / 2, 0);
     camera.position.copy(defaultCamPos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
+    // Studio environment lighting (PMREM RoomEnvironment)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.52;
+
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.target.copy(defaultTarget);
-    controls.minDistance = 0.25;
+    controls.minDistance = 0.22;
     controls.maxDistance = maxDim * 5;
     controls.update();
 
@@ -139,48 +156,86 @@ export default function AssemblyViewer3D({
       controls.update();
     };
 
-    // Lights & floor grid
-    scene.add(new THREE.HemisphereLight(0xfffaf2, 0xb8a38d, 1.0));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-    keyLight.position.set(1.6, 2.4, 2.0);
+    // Lights with fitted shadow frustum
+    scene.add(new THREE.HemisphereLight(0xfffaf2, 0xb8a38d, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.2);
+    keyLight.position.set(maxDim * 2.2, maxDim * 3.1, maxDim * 2.6);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(2048, 2048);
+    const shadowBound = maxDim * 1.45;
+    keyLight.shadow.camera.left = -shadowBound;
+    keyLight.shadow.camera.right = shadowBound;
+    keyLight.shadow.camera.top = shadowBound;
+    keyLight.shadow.camera.bottom = -shadowBound;
+    keyLight.shadow.camera.near = 0.1;
+    keyLight.shadow.camera.far = maxDim * 9;
+    keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xfff0d8, 0.55);
-    rimLight.position.set(-1.5, 1.0, -1.6);
+
+    const rimLight = new THREE.DirectionalLight(0xfff0d8, 0.5);
+    rimLight.position.set(-maxDim * 2.0, maxDim * 1.4, -maxDim * 2.0);
     scene.add(rimLight);
 
+    // Subtle floor grid + soft shadow catcher
     const grid = new THREE.GridHelper(Math.max(1.6, maxDim * 3), 16, 0xcabca9, 0xe2d6c6);
     grid.position.y = -0.002;
     scene.add(grid);
 
-    // Shared materials
+    const shadowFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(Math.max(3, maxDim * 5), Math.max(3, maxDim * 5)),
+      new THREE.ShadowMaterial({ opacity: 0.14 })
+    );
+    shadowFloor.rotation.x = -Math.PI / 2;
+    shadowFloor.position.y = -0.001;
+    shadowFloor.receiveShadow = true;
+    scene.add(shadowFloor);
+
+    // Procedural wood textures tuned to selected material
+    const woodSpec = resolveWoodVisualStyle(materialCode, palette?.front, palette?.side);
+    const mainWoodTex = createWoodTextures(woodSpec.baseHex, woodSpec.style);
+    const sideWoodTex = createWoodTextures(woodSpec.sideHex, woodSpec.style);
+    const backWoodTex = createWoodTextures(palette?.accent ?? "#c9b08e", "plywood");
+
     const woodMainMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(palette?.front ?? "#dfc097"),
-      roughness: 0.72,
-      metalness: 0.03,
+      map: mainWoodTex.map,
+      bumpMap: mainWoodTex.bumpMap,
+      bumpScale: woodSpec.bumpScale,
+      roughness: woodSpec.roughness,
+      metalness: 0.02,
     });
     const woodSideMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(palette?.side ?? "#cfa97e"),
-      roughness: 0.74,
-      metalness: 0.03,
+      map: sideWoodTex.map,
+      bumpMap: sideWoodTex.bumpMap,
+      bumpScale: woodSpec.bumpScale,
+      roughness: woodSpec.roughness + 0.03,
+      metalness: 0.02,
     });
     const woodBackMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(palette?.accent ?? "#c4a882"),
-      roughness: 0.8,
-      metalness: 0.02,
+      map: backWoodTex.map,
+      bumpMap: backWoodTex.bumpMap,
+      bumpScale: 0.0012,
+      roughness: 0.78,
+      metalness: 0.01,
     });
     const edgeMat = new THREE.LineBasicMaterial({
       color: palette?.stroke ?? "#5c4226",
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.15,
     });
     const screwMat = new THREE.MeshStandardMaterial({
-      color: 0xe67e22,
-      roughness: 0.35,
-      metalness: 0.55,
-      emissive: 0x7a3300,
-      emissiveIntensity: 0.25,
+      color: 0xe0a958,
+      roughness: 0.22,
+      metalness: 0.88,
+    });
+    const slotMat = new THREE.MeshStandardMaterial({
+      color: 0x261d14,
+      roughness: 0.85,
+      metalness: 0.2,
+    });
+    const holeMat = new THREE.MeshStandardMaterial({
+      color: 0x433223,
+      roughness: 0.92,
+      metalness: 0.05,
     });
     const glueMat = new THREE.MeshStandardMaterial({
       color: 0x06b6d4,
@@ -188,17 +243,33 @@ export default function AssemblyViewer3D({
       emissiveIntensity: 0.6,
       transparent: true,
       opacity: 0.82,
-      roughness: 0.25,
+      roughness: 0.22,
     });
     const metalMat = new THREE.MeshStandardMaterial({
       color: 0x374151,
-      roughness: 0.4,
-      metalness: 0.72,
+      roughness: 0.36,
+      metalness: 0.78,
+    });
+    const steelLightMat = new THREE.MeshStandardMaterial({
+      color: 0xb4bcc8,
+      roughness: 0.24,
+      metalness: 0.88,
+    });
+    const chromeBallMat = new THREE.MeshStandardMaterial({
+      color: 0xeff3f8,
+      roughness: 0.1,
+      metalness: 0.96,
+    });
+    const plugMat = new THREE.MeshStandardMaterial({
+      color: 0xe5e7eb,
+      roughness: 0.85,
+      metalness: 0.04,
     });
 
     const animatedParts: AnimatedPart3D[] = [];
     const animatedFasteners: AnimatedFastener3D[] = [];
     const animatedGlue: AnimatedGlue3D[] = [];
+    const animatedCallouts: AnimatedCallout3D[] = [];
     const allWoodMats: THREE.MeshStandardMaterial[] = [woodMainMat, woodSideMat, woodBackMat];
     let disposed = false;
 
@@ -215,7 +286,20 @@ export default function AssemblyViewer3D({
         backThickMm: backThicknessMm,
         screwsPerEdge,
       };
-      const mats = { woodMainMat, woodSideMat, woodBackMat, edgeMat, screwMat, glueMat, metalMat };
+      const mats = {
+        woodMainMat,
+        woodSideMat,
+        woodBackMat,
+        edgeMat,
+        screwMat,
+        slotMat,
+        holeMat,
+        glueMat,
+        metalMat,
+        steelLightMat,
+        chromeBallMat,
+        plugMat,
+      };
       const built = isOpenCabinet
         ? buildOpenCabinet3D(rootGroup, dims, mats)
         : item.category === "storage"
@@ -228,6 +312,7 @@ export default function AssemblyViewer3D({
       animatedParts.push(...built.parts);
       animatedFasteners.push(...built.fasteners);
       animatedGlue.push(...built.glue);
+      animatedCallouts.push(...built.callouts);
     };
 
     if (modelAsset?.url) {
@@ -268,7 +353,7 @@ export default function AssemblyViewer3D({
 
           rootGroup.add(obj);
           const m = Math.max(size.x, size.y, size.z, 0.4);
-          camera.position.set(m * 1.45, m * 1.15, m * 1.65);
+          camera.position.set(m * 1.48, m * 1.12, m * 1.68);
           controls.target.set(0, size.y / 2, 0);
           controls.update();
           setGlbLoaded(true);
@@ -299,45 +384,108 @@ export default function AssemblyViewer3D({
     const animate = () => {
       rafId = window.requestAnimationFrame(animate);
       const elapsed = (performance.now() - stepStartRef.current) / 1000;
-      const progress = Math.min(1, elapsed / 0.9);
-      const eased = 1 - Math.pow(1 - progress, 3);
       const curStage = stageRef.current;
 
+      // Sequential easing helper (default: parts 0 -> 0.78s, fasteners 0.58 -> 1.32s)
+      const easeOutCubic = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+
+      const isXray = xrayRef.current;
+      edgeMat.opacity = isXray ? 0.55 : 0.15;
       for (const m of allWoodMats) {
-        const targetTransparent = xrayRef.current;
-        if (m.transparent !== targetTransparent) {
-          m.transparent = targetTransparent;
-          m.depthWrite = !targetTransparent;
+        if (m.transparent !== isXray) {
+          m.transparent = isXray;
+          m.depthWrite = !isXray;
           m.needsUpdate = true;
         }
-        m.opacity = xrayRef.current ? 0.35 : 1;
+        m.opacity = isXray ? 0.34 : 1;
       }
 
       for (const p of animatedParts) {
         const hiddenNow = p.hiddenInStages?.includes(curStage) ?? false;
         const visible = curStage === 0 ? true : !hiddenNow && curStage >= p.appearAtStage;
-        p.group.visible = visible;
-        if (!visible) continue;
+        if (!visible) {
+          p.group.visible = false;
+          continue;
+        }
+
+        const entryStage = p.enterAtStage ?? p.appearAtStage;
+        const pDelay = p.animDelaySec ?? 0;
+        const pDur = p.animDurationSec ?? 0.78;
+        if (curStage === entryStage && pDelay > 0 && elapsed < pDelay) {
+          p.group.visible = false;
+          continue;
+        }
+        p.group.visible = true;
+
+        const pEased = easeOutCubic((elapsed - pDelay) / pDur);
+        const closeEased = easeOutCubic(elapsed / (p.closeDurationSec ?? 0.78));
 
         const target = p.restPos.clone();
         if (curStage === 0) {
           target.addScaledVector(p.laminateOffset, 1);
-        } else if (curStage === p.appearAtStage) {
-          target.addScaledVector(p.entryOffset, 1 - eased);
+        } else {
+          if (p.openOffset) {
+            if (p.closeAtStage !== undefined && curStage === p.closeAtStage) {
+              target.addScaledVector(p.openOffset, 1 - closeEased);
+            } else if (p.closeAtStage === undefined || curStage < p.closeAtStage) {
+              target.addScaledVector(p.openOffset, 1);
+            }
+          }
+          if (curStage === entryStage) {
+            target.addScaledVector(p.entryOffset, 1 - pEased);
+          }
         }
         p.group.position.copy(target);
+
+        if (p.openAngleY !== undefined) {
+          if (curStage === 0) {
+            p.group.rotation.y = 0;
+          } else if (p.closeAtStage !== undefined && curStage === p.closeAtStage) {
+            p.group.rotation.y = p.openAngleY * (1 - closeEased);
+          } else if (p.closeAtStage !== undefined && curStage > p.closeAtStage) {
+            p.group.rotation.y = 0;
+          } else {
+            p.group.rotation.y = p.openAngleY;
+          }
+        }
       }
 
       for (const f of animatedFasteners) {
-        const shouldShow = curStage >= f.stage && curStage > 0;
-        f.mesh.visible = shouldShow;
-        if (shouldShow) {
-          const pos = f.restPos.clone();
-          if (curStage === f.stage) {
-            pos.addScaledVector(f.driveOffset, 1 - eased);
+        if (f.onlyInStage !== undefined) {
+          // Phase 1 animated drill bit: bore in (0..0.42s) then retract (0.42..0.72s) while spinning rapidly
+          const active = curStage === f.onlyInStage && elapsed < 0.72;
+          f.mesh.visible = active;
+          if (!active) continue;
+          const tBore = elapsed < 0.42 ? elapsed / 0.42 : 1 - (elapsed - 0.42) / 0.3;
+          const easedBore = Math.max(0, Math.min(1, tBore));
+          f.mesh.position.copy(f.restPos).addScaledVector(f.driveOffset, 1 - easedBore);
+          if (f.spinTarget) {
+            f.spinTarget.rotation.y = elapsed * 24;
           }
-          f.mesh.position.copy(pos);
+          continue;
         }
+
+        const fDelay = f.animDelaySec ?? 0.58;
+        const fDur = f.animDurationSec ?? 0.74;
+        const fShowAt = f.animDelaySec !== undefined ? fDelay : 0.5;
+        const fEased = easeOutCubic((elapsed - fDelay) / fDur);
+
+        const isCurrent = curStage === f.stage;
+        const shouldShow =
+          curStage > 0 && (curStage > f.stage || (isCurrent && elapsed >= fShowAt));
+        f.mesh.visible = shouldShow;
+        if (!shouldShow) continue;
+
+        const pos = f.restPos.clone();
+        if (isCurrent) {
+          pos.addScaledVector(f.driveOffset, 1 - fEased);
+          if (f.spinTarget) {
+            f.spinTarget.rotation.y = fEased * Math.PI * 4;
+          }
+        } else if (f.spinTarget) {
+          f.spinTarget.rotation.y = 0;
+        }
+        f.mesh.position.copy(pos);
       }
 
       const pulse = 0.5 + 0.4 * Math.sin(performance.now() * 0.006);
@@ -347,6 +495,14 @@ export default function AssemblyViewer3D({
         if (show && g.mesh.material instanceof THREE.MeshStandardMaterial) {
           g.mesh.material.opacity = pulse;
         }
+      }
+
+      for (const c of animatedCallouts) {
+        const inRange =
+          curStage > 0 &&
+          curStage >= c.minStage &&
+          (c.maxStage === undefined || curStage <= c.maxStage);
+        c.sprite.visible = inRange;
       }
 
       controls.update();
@@ -368,14 +524,27 @@ export default function AssemblyViewer3D({
           } else {
             obj.material.dispose();
           }
+        } else if (obj instanceof THREE.Sprite) {
+          obj.material.map?.dispose();
+          obj.material.dispose();
         }
       });
-      renderer.dispose();
+      mainWoodTex.dispose();
+      sideWoodTex.dispose();
+      backWoodTex.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
       edgeMat.dispose();
       screwMat.dispose();
+      slotMat.dispose();
+      holeMat.dispose();
       glueMat.dispose();
       metalMat.dispose();
+      steelLightMat.dispose();
+      chromeBallMat.dispose();
+      plugMat.dispose();
       allWoodMats.forEach((m) => m.dispose());
+      renderer.dispose();
     };
   }, [
     item.overallSizeMm.widthMm,
@@ -384,6 +553,7 @@ export default function AssemblyViewer3D({
     item.category,
     sideThicknessMm,
     backThicknessMm,
+    materialCode,
     palette?.front,
     palette?.side,
     palette?.accent,

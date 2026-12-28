@@ -43,6 +43,7 @@ interface ActionableTabsProps {
   palette?: SvgColorPalette;
   modelAsset?: FurnitureAsset;
   screwsPerEdge?: number;
+  materialCode?: string | null;
 }
 
 const AssemblyViewer3D = lazy(() => import("./AssemblyViewer3D"));
@@ -62,6 +63,7 @@ export function ActionableTabs({
   palette,
   modelAsset,
   screwsPerEdge,
+  materialCode,
 }: ActionableTabsProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("cutlist");
   const [exportingExcel, setExportingExcel] = useState(false);
@@ -312,6 +314,7 @@ export function ActionableTabs({
                 palette={palette}
                 modelAsset={modelAsset}
                 screwsPerEdge={screwsPerEdge ?? 2}
+                materialCode={materialCode}
                 hideStepControls
               />
             </Suspense>

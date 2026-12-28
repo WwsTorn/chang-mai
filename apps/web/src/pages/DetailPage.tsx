@@ -328,6 +328,7 @@ export function DetailPage({
         palette={customized.palette}
         modelAsset={model3dAsset}
         screwsPerEdge={customized.screwsPerEdge}
+        materialCode={customized.selectedMaterial?.code ?? null}
       />
     </div>
   );

@@ -5,7 +5,7 @@
   "nameEn": "Two-Door Storage Cabinet",
   "category": "cabinet",
   "complexity": "medium",
-  "defaultUnit": "mm",
+  "defaultUnit": "cm",
   "overallSizeMm": {
     "widthMm": 800,
     "depthMm": 400,
@@ -33,53 +33,58 @@
       "cutList": [
         {
           "id": "sc-b-side",
-          "partName": "แผงข้างซ้าย-ขวา",
+          "partName": "แผงข้างซ้าย–ขวา",
           "material": "ไม้อัดยาง",
-          "widthMm": 394,
-          "lengthMm": 870,
+          "widthMm": 383,
+          "lengthMm": 900,
           "thicknessMm": 15,
           "qty": 2,
-          "role": "panel"
+          "role": "panel",
+          "notes": "ครอบแผ่นบน–ล่าง · เจาะรูนำห่างขอบหน้า–หลัง 60 mm และจุดติดฐานบานพับลึก 37 mm"
         },
         {
           "id": "sc-b-top",
-          "partName": "แผ่นบน-ล่าง",
+          "partName": "แผ่นบน–แผ่นล่าง",
           "material": "ไม้อัดยาง",
-          "widthMm": 394,
-          "lengthMm": 800,
+          "widthMm": 383,
+          "lengthMm": 770,
           "thicknessMm": 15,
           "qty": 2,
-          "role": "panel"
+          "role": "panel",
+          "notes": "W - (2 × 15mm) = 770 mm"
         },
         {
           "id": "sc-b-shelf",
           "partName": "แผ่นชั้นภายใน",
           "material": "ไม้อัดยาง",
-          "widthMm": 370,
+          "widthMm": 365,
           "lengthMm": 768,
           "thicknessMm": 15,
           "qty": 1,
-          "role": "shelf"
-        },
-        {
-          "id": "sc-b-door",
-          "partName": "หน้าบานตู้ซ้าย-ขวา",
-          "material": "ไม้อัดยาง",
-          "widthMm": 396,
-          "lengthMm": 894,
-          "thicknessMm": 15,
-          "qty": 2,
-          "role": "door"
+          "role": "shelf",
+          "notes": "เว้นหลบบานพับด้านหน้า 12 mm · วางบนปุ่มรับชั้นที่ความสูง 450 mm"
         },
         {
           "id": "sc-b-back",
           "partName": "แผ่นหลังตู้",
           "material": "ไม้อัดยาง",
-          "widthMm": 794,
-          "lengthMm": 894,
+          "widthMm": 796,
+          "lengthMm": 896,
           "thicknessMm": 6,
           "qty": 1,
-          "role": "panel"
+          "role": "panel",
+          "notes": "เว้นถอยจากขอบนอกรอบด้าน 2 mm เพื่อไม่ให้เห็นขอบแผ่นหลังจากด้านหน้า"
+        },
+        {
+          "id": "sc-b-door",
+          "partName": "หน้าบานตู้ซ้าย–ขวา",
+          "material": "ไม้อัดยาง",
+          "widthMm": 396,
+          "lengthMm": 896,
+          "thicknessMm": 15,
+          "qty": 2,
+          "role": "door",
+          "notes": "บานทับขอบเต็ม · ขอบนอกรอบด้าน 2 mm ช่องไฟกลาง 4 mm · หลุมถ้วย Ø35mm ห่างบน–ล่าง 100 mm"
         }
       ],
       "shoppingList": [
@@ -97,7 +102,7 @@
           "id": "sc-b-ply6",
           "name": "ไม้อัดยาง 6mm (แผ่นหลัง)",
           "category": "wood",
-          "spec": "ตัดขนาด 794×894mm",
+          "spec": "ตัดขนาด 796×896mm",
           "qty": 1,
           "unit": "แผ่น",
           "priceMinThb": 180,
@@ -138,42 +143,68 @@
         {
           "id": "sc-b-s1",
           "phase": "prep",
-          "title": "ตรวจสอบชิ้นส่วนจากรายการ Cut List",
-          "detail": "ตรวจจำนวนชิ้นส่วนทั้งหมด 8 ชิ้น และวางเรียงตามตำแหน่งซ้าย-ขวา-บน-ล่าง",
-          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-shelf"]
+          "title": "ทากาวสันแผ่นบน–ล่างและมาร์กรูเจาะนำ",
+          "detail": "ทากาวลาเท็กซ์ที่สันซ้าย–ขวาของแผ่นบน–ล่าง (770 mm) และมาร์กตำแหน่งเจาะนำบนแผงข้างซ้าย–ขวาห่างขอบหน้า–หลัง 60 mm",
+          "highlightPartIds": ["sc-b-top", "sc-b-side"],
+          "assembly3d": {
+            "stage": "glue_frame",
+            "glueInstruction": "ทากาวลาเท็กซ์ที่สันซ้าย–ขวาของแผ่นบน–ล่าง"
+          }
         },
         {
           "id": "sc-b-s2",
           "phase": "join",
-          "title": "ประกอบกล่องตู้และตอกแผ่นหลัง",
-          "detail": "ยึดแผงข้างเข้ากับแผ่นบน-ล่าง วัดเส้นทแยงมุมให้เท่ากันแล้วยึดแผ่นหลัง 6mm เพื่อล็อกฉาก",
-          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-back"],
+          "title": "ประกอบโครงกล่องตู้ 4 ด้านและขันสกรู",
+          "detail": "นำแผงข้างซ้าย–ขวา (900 mm) เข้าประกบครอบแผ่นบน–ล่าง วัดเส้นทแยงมุมให้เท่ากันเพื่อล็อกฉาก 90° แล้วยิงสกรู M4×40mm ด้านละ 3 ตัว",
+          "highlightPartIds": ["sc-b-side", "sc-b-top"],
           "assembly3d": {
-            "glueInstruction": "ทากาวลาเท็กซ์ที่สันแผ่นข้างและแผ่นบน–ล่าง",
-            "fastenerSpec": "สกรูยึดกล่องตู้ + ตะปู/สกรูยึดแผ่นหลัง 6mm"
+            "stage": "assemble_frame",
+            "fastenerSpec": "สกรูเกลียวปล่อย M4×40mm — ด้านละ 3 ตัว (รวม 12 ตัว)"
           }
         },
         {
           "id": "sc-b-s3",
           "phase": "join",
-          "title": "วางแผ่นชั้นและติดตั้งบานพับถ้วย",
-          "detail": "เจาะหลุมบานพับถ้วย 35mm ห่างขอบบน-ล่างบาน 100mm แล้วขันปรับช่องไฟหน้าบาน",
-          "highlightPartIds": ["sc-b-door", "sc-b-shelf"],
+          "title": "ยึดแผ่นหลังไม้อัด 6 mm ล็อกฉากตู้",
+          "detail": "วางแผ่นหลัง (796×896 mm) เว้นถอยจากขอบนอกรอบด้าน 2 mm แล้วยิงสกรูหรือตะปูลมยึดรอบกรอบหลังทุก 200 mm",
+          "highlightPartIds": ["sc-b-back"],
           "assembly3d": {
-            "fastenerSpec": "บานพับถ้วย 35mm (4 ตัว) + ปุ่มรับชั้น (4 ตัว)"
+            "stage": "install_back",
+            "fastenerSpec": "สกรู/ตะปูลมยึดแผ่นหลัง 6 mm รอบกรอบ"
           }
         },
         {
           "id": "sc-b-s4",
-          "phase": "sand",
-          "title": "ขัดลบเสี้ยนขอบไม้อัด",
-          "detail": "ไล่กระดาษทราย #120 → #240 ให้เรียบเนียน"
+          "phase": "join",
+          "title": "เจาะรูใส่ปุ่มรับชั้นและวางแผ่นชั้นกลาง",
+          "detail": "เจาะรู Ø5 mm ลึก 10 mm ด้านในแผงข้างที่ความสูง 450 mm (ห่างขอบหน้า–หลัง 50 mm) เสียบปุ่มรับชั้น 4 ตัว แล้ววางแผ่นชั้น (365×768 mm)",
+          "highlightPartIds": ["sc-b-shelf"],
+          "assembly3d": {
+            "stage": "install_shelf",
+            "fastenerSpec": "ปุ่มรับชั้นโลหะ 4 ตัว (ความสูง 450 mm)"
+          }
         },
         {
           "id": "sc-b-s5",
+          "phase": "join",
+          "title": "เจาะหลุมบานพับถ้วยและติดตั้งหน้าบานคู่",
+          "detail": "เจาะหลุมถ้วย Ø35 mm ลึก 12 mm ห่างขอบบน–ล่างบาน 100 mm และห่างขอบข้าง 21.5 mm ยึดฐานบานพับด้านในตู้ลึก 37 mm จากขอบหน้า แขวนบานคู่ (396×896 mm) แล้วปรับสกรูบานพับให้ได้ขอบนอก 2 mm และช่องไฟกลาง 4 mm พร้อมติดมือจับ",
+          "tip": "หมุนสกรูปรับซ้าย–ขวาบนตัวบานพับเพื่อตั้งช่องไฟกลางให้เสมอกันตลอดแนว",
+          "highlightPartIds": ["sc-b-door"],
+          "assembly3d": {
+            "stage": "install_doors",
+            "fastenerSpec": "บานพับถ้วย 35mm (4 ตัว) · ขอบนอก 2 mm · ช่องไฟกลาง 4 mm"
+          }
+        },
+        {
+          "id": "sc-b-s6",
           "phase": "finish",
-          "title": "ทาสีหรือเคลือบแลคเกอร์ 2 รอบ",
-          "detail": "ทาทั้งด้านนอกและด้านในตู้เพื่อกันความชื้น"
+          "title": "ขัดลบเสี้ยนและทำสีเคลือบผิว",
+          "detail": "ขัดลบเสี้ยนขอบไม้อัด #120 → #240 ให้เรียบเนียน แล้วทาสีหรือเคลือบแลคเกอร์ 2 รอบทั้งด้านนอกและด้านในตู้เพื่อกันความชื้น",
+          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-door"],
+          "assembly3d": {
+            "stage": "complete"
+          }
         }
       ],
       "workshopAdaptations": {

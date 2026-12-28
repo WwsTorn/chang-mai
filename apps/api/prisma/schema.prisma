@@ -57,7 +57,7 @@ model FurnitureItem {
   nameEn            String           @map("name_en")
   category          String
   complexity        String
-  defaultUnit       String           @default("mm") @map("default_unit")
+  defaultUnit       String           @default("cm") @map("default_unit")
   widthMm           Int              @map("width_mm")
   depthMm           Int              @map("depth_mm")
   heightMm          Int              @map("height_mm")

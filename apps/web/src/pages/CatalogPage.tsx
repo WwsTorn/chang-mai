@@ -70,11 +70,12 @@ function CategoryIcon({ category }: { category: "all" | FurnitureCategory }) {
         </g>
       )}
       {category === "desk" && (
-        <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
           <line x1="2" y1="6" x2="18" y2="6" />
-          <rect x="11" y="6" width="5" height="4" rx="0.5" />
-          <line x1="4" y1="6" x2="4" y2="17" />
-          <line x1="16" y1="6" x2="16" y2="17" />
+          <rect x="3" y="6" width="7" height="4" rx="0.5" />
+          <rect x="10" y="6" width="7" height="4" rx="0.5" />
+          <line x1="4" y1="10" x2="4" y2="17" />
+          <line x1="16" y1="10" x2="16" y2="17" />
         </g>
       )}
       {category === "cabinet" && (
@@ -99,10 +100,9 @@ function FurnitureThumb({ item }: { item: FurnitureItem }) {
       <ellipse cx="90" cy="96" rx="62" ry="6" fill="#e5d8c6" />
       {category === "storage" && (
         <g>
-          <rect x="35" y="48" width="110" height="10" rx="2" fill="#dfc097" stroke="#6c431d" strokeWidth="1.5" />
-          <rect x="46" y="34" width="88" height="14" rx="2" fill="#d5b58f" stroke="#6c431d" strokeWidth="1.2" />
-          <rect x="52" y="58" width="8" height="24" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.2" />
-          <rect x="120" y="58" width="8" height="24" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.2" />
+          <rect x="36" y="48" width="108" height="10" rx="2" fill="#dfc097" stroke="#6c431d" strokeWidth="1.5" />
+          <rect x="52" y="58" width="7" height="22" rx="1" fill="#4b5563" />
+          <rect x="121" y="58" width="7" height="22" rx="1" fill="#4b5563" />
         </g>
       )}
       {category === "seating" && (
@@ -116,11 +116,15 @@ function FurnitureThumb({ item }: { item: FurnitureItem }) {
       )}
       {category === "desk" && (
         <g>
-          <rect x="26" y="30" width="128" height="9" rx="2" fill="#dfc097" stroke="#6c431d" strokeWidth="1.5" />
-          <rect x="34" y="39" width="112" height="18" rx="1" fill="#d5b084" stroke="#6c431d" strokeWidth="1.2" />
-          <rect x="96" y="42" width="44" height="12" rx="1.5" fill="#f2e1ca" stroke="#6c431d" strokeWidth="1.2" />
-          <rect x="34" y="39" width="8" height="54" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.2" />
-          <rect x="138" y="39" width="8" height="54" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.2" />
+          <rect x="26" y="29" width="128" height="8" rx="1.5" fill="#ebd3b3" stroke="#6c431d" strokeWidth="1.4" />
+          <rect x="26" y="37" width="128" height="19" rx="1" fill="#cfa97e" stroke="#6c431d" strokeWidth="1.2" />
+          <rect x="30" y="40" width="58" height="13" rx="1" fill="#f2e1ca" stroke="#6c431d" strokeWidth="1.1" />
+          <rect x="52" y="40" width="14" height="3.2" rx="0.6" fill="#6c431d" opacity="0.7" />
+          <rect x="92" y="40" width="58" height="13" rx="1" fill="#f2e1ca" stroke="#6c431d" strokeWidth="1.1" />
+          <rect x="114" y="40" width="14" height="3.2" rx="0.6" fill="#6c431d" opacity="0.7" />
+          <rect x="32" y="56" width="7" height="37" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.1" />
+          <rect x="141" y="56" width="7" height="37" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.1" />
+          <rect x="39" y="80" width="102" height="5" rx="0.8" fill="#d5b084" stroke="#6c431d" strokeWidth="0.9" opacity="0.85" />
         </g>
       )}
       {category === "cabinet" && isOpenBox && (
