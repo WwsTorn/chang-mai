@@ -13,7 +13,7 @@ export function WorkshopFilter({
   value,
   onChange,
   compact = false,
-  label = "เครื่องมือช่างที่คุณมี (My Workshop)",
+  label = "เครื่องมือช่าง",
 }: WorkshopFilterProps) {
   return (
     <section
@@ -28,7 +28,7 @@ export function WorkshopFilter({
           <span>{label}</span>
         </div>
         <span className="text-xs text-wood-muted">
-          เลือกตามเครื่องมือที่มีจริง เพื่อรับคำแนะนำขั้นตอนที่เหมาะสม
+          เลือกตามเครื่องมือที่มีเพื่อปรับคำแนะนำให้เหมาะสม
         </span>
       </div>
 

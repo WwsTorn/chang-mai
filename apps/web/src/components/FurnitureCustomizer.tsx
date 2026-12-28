@@ -82,10 +82,10 @@ export function FurnitureCustomizer({
         <div>
           <h2 className="flex items-center gap-2 text-base font-bold text-wood-text">
             <SlidersHorizontal className="h-4.5 w-4.5 text-wood-accent" aria-hidden="true" />
-            ปรับขนาดและเลือกวัสดุ (Custom Size &amp; Material)
+            ปรับขนาดและวัสดุ
           </h2>
           <p className="text-xs text-wood-muted">
-            กรอกขนาดและเลือกประเภทไม้ที่ต้องการ ระบบจะอัปเดตมุมมอง 3D รายการตัดไม้ แผนผังการตัด และ BOQ ให้อัตโนมัติ
+            กรอกขนาดและเลือกประเภทไม้ ระบบจะอัปเดตแบบ 2D, 3D, รายการตัดไม้ แผนผังตัดแผ่น และ BOQ ให้อัตโนมัติ
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export function FurnitureCustomizer({
         <div className="space-y-2.5">
           <p className="flex items-center gap-1.5 text-xs font-bold text-wood-text">
             <Ruler className="h-3.5 w-3.5 text-wood-accent" aria-hidden="true" />
-            ขนาดรวม ({unit})
+            ขนาดรวม
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {dims.map((d) => (
@@ -152,7 +152,7 @@ export function FurnitureCustomizer({
         <div className="space-y-2">
           <p className="flex items-center gap-1.5 text-xs font-bold text-wood-text">
             <Trees className="h-3.5 w-3.5 text-wood-accent" aria-hidden="true" />
-            ประเภทไม้และวัสดุ (รวมตัวเลือกปิดลามิเนต)
+            ประเภทไม้
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <button

@@ -291,13 +291,14 @@ export function ActionableTabs({
         </div>
       )}
 
-      {/* Checklist Tab — Synchronized 3D + Step Slide Panel */}
+      {/* Checklist Tab — Synchronized 3D + Fixed-Height Step Slide Panel */}
       {activeTab === "checklist" && activeStep && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-start">
-          <div className="no-print lg:sticky lg:top-20">
+          {/* Left Column: 3D Viewer + Fixed-Position Slide Controls */}
+          <div className="no-print space-y-3 lg:sticky lg:top-20">
             <Suspense
               fallback={
-                <div className="flex h-[340px] items-center justify-center rounded-xl border border-wood-border bg-wood-bg text-xs text-wood-muted">
+                <div className="flex h-[340px] items-center justify-center rounded-xl border border-wood-border bg-wood-bg text-xs text-wood-muted sm:h-[420px]">
                   กำลังโหลดมุมมอง 3D...
                 </div>
               }
@@ -314,9 +315,60 @@ export function ActionableTabs({
                 hideStepControls
               />
             </Suspense>
+
+            {/* Fixed-position slide navigation directly below 3D canvas */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-wood-border bg-wood-bg/60 px-3 py-2.5">
+              <button
+                type="button"
+                disabled={!canPrev}
+                onClick={() => onSelectStep?.(tierPlan.checklist[stepIndex - 1])}
+                className="inline-flex items-center gap-1 rounded-xl border border-wood-border bg-wood-surface px-3 py-1.5 text-xs font-semibold text-wood-text transition hover:bg-wood-soft disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                ก่อนหน้า
+              </button>
+
+              <div
+                className="flex flex-wrap items-center justify-center gap-1.5"
+                role="group"
+                aria-label="เลือกขั้นตอน"
+              >
+                {tierPlan.checklist.map((step, idx) => {
+                  const isCurrent = idx === stepIndex;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      title={step.title}
+                      aria-label={`ขั้นที่ ${idx + 1}: ${step.title}`}
+                      aria-current={isCurrent ? "step" : undefined}
+                      onClick={() => onSelectStep?.(step)}
+                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
+                        isCurrent
+                          ? "bg-wood-accent text-white shadow-xs"
+                          : "border border-wood-border bg-wood-surface text-wood-muted hover:border-wood-accent/60 hover:text-wood-text"
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                disabled={!canNext}
+                onClick={() => onSelectStep?.(tierPlan.checklist[stepIndex + 1])}
+                className="inline-flex items-center gap-1 rounded-xl bg-wood-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-wood-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ถัดไป
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-wood-border bg-wood-bg/50 p-4 sm:p-5">
+          {/* Right Column: Fixed-Height Step Description Card */}
+          <div className="min-h-[280px] rounded-2xl border border-wood-border bg-wood-bg/50 p-4 sm:p-5 lg:h-[488px] lg:overflow-y-auto">
             <div className="space-y-4">
               {/* Slide Progress Header */}
               <div className="flex flex-wrap items-center gap-2">
@@ -390,52 +442,6 @@ export function ActionableTabs({
                   <strong>คำแนะนำ:</strong> {activeStep.tip}
                 </p>
               )}
-            </div>
-
-            {/* Bottom Slide Navigation */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-wood-border pt-3.5">
-              <button
-                type="button"
-                disabled={!canPrev}
-                onClick={() => onSelectStep?.(tierPlan.checklist[stepIndex - 1])}
-                className="inline-flex items-center gap-1 rounded-xl border border-wood-border bg-wood-surface px-3 py-1.5 text-xs font-semibold text-wood-text transition hover:bg-wood-soft disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                ก่อนหน้า
-              </button>
-
-              <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="เลือกขั้นตอน">
-                {tierPlan.checklist.map((step, idx) => {
-                  const isCurrent = idx === stepIndex;
-                  return (
-                    <button
-                      key={step.id}
-                      type="button"
-                      title={step.title}
-                      aria-label={`ขั้นที่ ${idx + 1}: ${step.title}`}
-                      aria-current={isCurrent ? "step" : undefined}
-                      onClick={() => onSelectStep?.(step)}
-                      className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
-                        isCurrent
-                          ? "bg-wood-accent text-white shadow-xs"
-                          : "border border-wood-border bg-wood-surface text-wood-muted hover:border-wood-accent/60 hover:text-wood-text"
-                      }`}
-                    >
-                      {idx + 1}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                disabled={!canNext}
-                onClick={() => onSelectStep?.(tierPlan.checklist[stepIndex + 1])}
-                className="inline-flex items-center gap-1 rounded-xl bg-wood-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-wood-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                ถัดไป
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
             </div>
           </div>
         </div>

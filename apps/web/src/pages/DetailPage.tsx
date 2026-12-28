@@ -113,7 +113,7 @@ export function DetailPage({
         className="no-print inline-flex items-center gap-1.5 text-sm font-medium text-wood-muted hover:text-wood-text"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        กลับไปคลังแบบเฟอร์นิเจอร์
+        กลับไปคลังแบบ
       </button>
 
       {/* Header */}
@@ -179,13 +179,16 @@ export function DetailPage({
       {/* Skill Tier Section (Beginner-only mode for now) */}
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-wood-text">
-            {SHOW_ADVANCED_TIERS
-              ? "เลือกระดับงาน / ความประณีต (Skill Tier)"
-              : "ระดับงาน: เริ่มต้น (Beginner)"}
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-wood-text">
+            <span>ระดับงาน</span>
+            {!SHOW_ADVANCED_TIERS && (
+              <span className="rounded-full bg-wood-soft px-2.5 py-0.5 text-[11px] font-semibold text-wood-accent-dark">
+                เริ่มต้น
+              </span>
+            )}
           </h2>
           <span className="text-xs text-wood-muted">
-            ประเมินแยกจากเครื่องมือช่างที่คุณมี
+            ประเมินแยกจากเครื่องมือช่างที่มี
           </span>
         </div>
 

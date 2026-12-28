@@ -449,7 +449,7 @@ export function AdminUploadPage({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-wood-muted hover:text-wood-text"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          กลับไปคลังแบบเฟอร์นิเจอร์
+          กลับไปคลังแบบ
         </button>
 
         {authenticated && (
@@ -466,10 +466,10 @@ export function AdminUploadPage({
 
       <header className="rounded-2xl border border-wood-border bg-wood-surface p-5 sm:p-6">
         <h1 className="text-2xl font-bold text-wood-text">
-          จัดการแบบเฟอร์นิเจอร์และอัปโหลดแปลน (Admin)
+          จัดการแบบเฟอร์นิเจอร์
         </h1>
         <p className="mt-1.5 text-sm text-wood-muted">
-          เชื่อมต่อฐานข้อมูล PostgreSQL และคลังไฟล์แปลนจริง (JPG / PNG / WebP / PDF / GLB)
+          จัดการข้อมูลแบบเฟอร์นิเจอร์ ประเภทไม้ และอัปโหลดไฟล์แปลน (JPG, PNG, WebP, PDF, GLB)
         </p>
       </header>
 

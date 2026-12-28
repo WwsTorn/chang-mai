@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, Clock, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Search, Sparkles } from "lucide-react";
 import type {
   ComplexityLevel,
   FurnitureCategory,
@@ -267,20 +267,14 @@ export function CatalogPage({
         <div className="max-w-3xl">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-wood-soft px-3 py-1 text-xs font-semibold text-wood-accent-dark">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            คลังแบบงานไม้และปรับแต่งขนาด
+            Chang Mai
           </p>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-wood-text sm:text-3xl">
-            คลังแบบเฟอร์นิเจอร์ไม้ ปรับขนาดและเลือกวัสดุได้
+            คลังแบบเฟอร์นิเจอร์ไม้
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-wood-muted">
-            เลือกแบบเฟอร์นิเจอร์มาตรฐาน แล้วปรับ{" "}
-            <strong className="text-wood-text">ขนาด (กว้าง×ลึก×สูง)</strong> และเลือก{" "}
-            <strong className="text-wood-text">ประเภทไม้</strong> ที่ต้องการ
-            ระบบจะคำนวณรายการตัดไม้ แผนผังการตัดแผ่นมาตรฐาน 1220×2440 mm และประมาณการงบประมาณให้อัตโนมัติ
-          </p>
-          <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-wood-accent-dark">
-            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            เลือกแบบเฟอร์นิเจอร์ด้านล่างเพื่อดูรายละเอียดและปรับแต่ง
+            เลือกแบบเฟอร์นิเจอร์ ปรับขนาดและประเภทไม้ได้ตามต้องการ
+            พร้อมคำนวณรายการตัดไม้ แผนผังตัดแผ่นมาตรฐาน 1220×2440 mm และประมาณการงบประมาณให้อัตโนมัติ
           </p>
         </div>
       </section>

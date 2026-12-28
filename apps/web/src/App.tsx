@@ -154,7 +154,7 @@ export function App() {
             <span className="leading-tight">
               <span className="block text-sm font-bold text-wood-text">Chang Mai</span>
               <span className="block text-[11px] text-wood-muted">
-                คลังแบบเฟอร์นิเจอร์ไม้และคู่มือประกอบ
+                แบบเฟอร์นิเจอร์ไม้
               </span>
             </span>
           </button>
@@ -170,7 +170,7 @@ export function App() {
               }`}
             >
               <Home className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">คลังแบบเฟอร์นิเจอร์</span>
+              <span className="hidden sm:inline">คลังแบบ</span>
             </button>
             <button
               type="button"
@@ -182,7 +182,7 @@ export function App() {
               }`}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>จัดการแบบแปลน</span>
+              <span>จัดการแบบ</span>
             </button>
           </nav>
         </div>

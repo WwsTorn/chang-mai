@@ -674,13 +674,13 @@ export default function AssemblyViewer3D({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Box className="h-4.5 w-4.5 text-wood-accent" aria-hidden="true" />
-          <h3 className="text-base font-bold text-wood-text">
-            มุมมองการประกอบ 3D{" "}
-            <span className="text-xs font-normal text-wood-muted">
-              {modelAsset && glbLoaded
-                ? "(โมเดลจาก Blender .glb)"
-                : "(จำลองจากขนาดจริง 1:1)"}
-            </span>
+          <h3 className="flex items-center gap-2 text-base font-bold text-wood-text">
+            <span>มุมมอง 3D</span>
+            {modelAsset && glbLoaded && (
+              <span className="rounded-full bg-wood-soft px-2 py-0.5 text-[10px] font-semibold text-wood-accent-dark">
+                โมเดล .glb
+              </span>
+            )}
           </h3>
         </div>
 
