@@ -26,6 +26,8 @@ export class S3StorageAdapter implements StorageAdapter {
         secretAccessKey: config.secretAccessKey,
       },
       forcePathStyle: Boolean(config.endpoint),
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
     });
   }
 

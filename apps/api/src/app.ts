@@ -45,16 +45,16 @@ export function createApp(deps: AppDependencies): Hono {
   const app = new Hono();
   const adminGuard = requireAdmin(deps.adminToken);
 
-  app.use(
-    "/api/*",
-    cors({
-      origin: deps.corsOrigin
-        ? deps.corsOrigin.split(",").map((s) => s.trim())
-        : "*",
-      allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-      allowHeaders: ["Content-Type", "Authorization"],
-    })
-  );
+  const corsMiddleware = cors({
+    origin: deps.corsOrigin
+      ? deps.corsOrigin.split(",").map((s) => s.trim())
+      : "*",
+    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+  });
+
+  app.use("/api/*", corsMiddleware);
+  app.use("/uploads/*", corsMiddleware);
 
   app.onError((err, c) => {
     if (err instanceof UploadValidationError) {
