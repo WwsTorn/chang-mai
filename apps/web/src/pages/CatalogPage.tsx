@@ -25,6 +25,18 @@ interface CatalogPageProps {
   onOpenItem: (slug: string) => void;
   onOpenImport: () => void;
   onRemoveImported: (slug: string) => void;
+  loading?: boolean;
+  offlineFallback?: boolean;
+  onRetryLoad?: () => void;
+}
+
+function getCoverImageAsset(item: FurnitureItem) {
+  const assets = item.assets ?? [];
+  const sorted = [...assets].sort((a, b) => a.sortOrder - b.sortOrder);
+  return (
+    sorted.find((a) => a.kind === "cover" && a.mimeType.startsWith("image/")) ??
+    sorted.find((a) => a.mimeType.startsWith("image/"))
+  );
 }
 
 const CATEGORY_OPTIONS: Array<{ value: "all" | FurnitureCategory; label: string }> = [
@@ -98,6 +110,9 @@ export function CatalogPage({
   onOpenItem,
   onOpenImport,
   onRemoveImported,
+  loading = false,
+  offlineFallback = false,
+  onRetryLoad,
 }: CatalogPageProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | FurnitureCategory>("all");
@@ -130,10 +145,28 @@ export function CatalogPage({
         className="group flex flex-col rounded-2xl border border-wood-border bg-wood-surface p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-wood-accent/60 hover:shadow-sm"
       >
         <div className="relative">
-          <CategoryThumb category={item.category} />
+          {(() => {
+            const cover = getCoverImageAsset(item);
+            if (cover) {
+              return (
+                <img
+                  src={cover.url}
+                  alt={item.nameTh}
+                  loading="lazy"
+                  className="h-28 w-full rounded-xl bg-wood-bg/80 object-cover"
+                />
+              );
+            }
+            return <CategoryThumb category={item.category} />;
+          })()}
           <span className="absolute top-2 left-2 rounded-full border border-wood-border bg-wood-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-wood-text">
             {isImported ? "นำเข้าจากไฟล์" : COMPLEXITY_LABELS[item.complexity]}
           </span>
+          {(item.assets?.length ?? 0) > 0 && !isImported && (
+            <span className="absolute right-2 bottom-2 rounded-full border border-wood-border bg-wood-surface/90 px-2 py-0.5 text-[10px] font-semibold text-wood-accent-dark">
+              แปลนจริง {item.assets?.length}
+            </span>
+          )}
           {isImported && (
             <button
               type="button"
@@ -229,6 +262,23 @@ export function CatalogPage({
       {/* Independent Workshop Filter */}
       <WorkshopFilter value={workshop} onChange={onWorkshopChange} compact />
 
+      {offlineFallback && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          <span>
+            ไม่สามารถเชื่อมต่อ API ได้ในขณะนี้ — กำลังแสดงข้อมูลต้นแบบในเครื่องชั่วคราว
+          </span>
+          {onRetryLoad && (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              เชื่อมต่อใหม่
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Search & Filters */}
       <section className="flex flex-col gap-3 rounded-2xl border border-wood-border bg-wood-surface p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-xs">
@@ -283,7 +333,11 @@ export function CatalogPage({
           </h2>
         </div>
 
-        {filteredCatalog.length === 0 ? (
+        {loading ? (
+          <div className="rounded-2xl border border-wood-border bg-wood-surface p-8 text-center text-sm text-wood-muted">
+            กำลังโหลดแคตตาล็อกจากฐานข้อมูล...
+          </div>
+        ) : filteredCatalog.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-wood-border bg-wood-surface p-8 text-center text-sm text-wood-muted">
             ไม่พบแบบเฟอร์นิเจอร์ที่ตรงกับเงื่อนไข ลองเปลี่ยนคำค้นหรือหมวดหมู่
           </div>

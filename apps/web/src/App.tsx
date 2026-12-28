@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import { FileUp, Hammer, Home } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FileUp, Hammer, Home, ShieldCheck } from "lucide-react";
 import type { FurnitureItem, WorkshopLevel } from "@chang-mai/shared";
 import {
   CATALOG_ITEMS,
   findSeededItemBySlug,
   SAMPLE_SKETCHUP_ITEM,
 } from "./data";
+import { getFurnitureBySlug, listFurniture } from "./api/client";
 import { CatalogPage } from "./pages/CatalogPage";
 import { ImportPage } from "./pages/ImportPage";
 import { DetailPage } from "./pages/DetailPage";
+import { AdminUploadPage } from "./pages/AdminUploadPage";
 
 const WORKSHOP_STORAGE_KEY = "chang-mai:workshop-level";
 const IMPORTS_STORAGE_KEY = "chang-mai:imported-items";
@@ -16,12 +18,16 @@ const IMPORTS_STORAGE_KEY = "chang-mai:imported-items";
 type Route =
   | { kind: "catalog" }
   | { kind: "import" }
+  | { kind: "admin" }
   | { kind: "detail"; slug: string };
 
 function parseHashRoute(): Route {
   const hash = window.location.hash.replace(/^#/, "");
   if (hash === "/import" || hash === "import") {
     return { kind: "import" };
+  }
+  if (hash === "/admin" || hash === "admin") {
+    return { kind: "admin" };
   }
   const detailMatch = hash.match(/^\/?furniture\/([^/?#]+)/);
   if (detailMatch) {
@@ -68,7 +74,52 @@ export function App() {
   const [importedItems, setImportedItems] = useState<FurnitureItem[]>(() =>
     loadStoredImports()
   );
+  const [catalogItems, setCatalogItems] = useState<FurnitureItem[]>(CATALOG_ITEMS);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [offlineFallback, setOfflineFallback] = useState(false);
+  const [remoteDetailItem, setRemoteDetailItem] = useState<FurnitureItem | null>(null);
   const [warningsBySlug, setWarningsBySlug] = useState<Record<string, string[]>>({});
+
+  const refreshCatalog = useCallback(async () => {
+    setCatalogLoading(true);
+    try {
+      const items = await listFurniture({ status: "published" });
+      setCatalogItems(items);
+      setOfflineFallback(false);
+    } catch {
+      setCatalogItems(CATALOG_ITEMS);
+      setOfflineFallback(true);
+    } finally {
+      setCatalogLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCatalog();
+  }, [refreshCatalog]);
+
+  useEffect(() => {
+    if (route.kind !== "detail") {
+      setRemoteDetailItem(null);
+      return;
+    }
+    const isLocalImport = importedItems.some((i) => i.slug === route.slug);
+    if (isLocalImport) {
+      setRemoteDetailItem(null);
+      return;
+    }
+    let cancelled = false;
+    getFurnitureBySlug(route.slug)
+      .then((item) => {
+        if (!cancelled) setRemoteDetailItem(item);
+      })
+      .catch(() => {
+        if (!cancelled) setRemoteDetailItem(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [route, importedItems]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -100,11 +151,15 @@ export function App() {
 
   const activeItem = useMemo(() => {
     if (route.kind !== "detail") return undefined;
+    if (remoteDetailItem && remoteDetailItem.slug === route.slug) {
+      return remoteDetailItem;
+    }
     return (
       importedItems.find((i) => i.slug === route.slug) ??
+      catalogItems.find((i) => i.slug === route.slug) ??
       findSeededItemBySlug(route.slug)
     );
-  }, [route, importedItems]);
+  }, [route, remoteDetailItem, importedItems, catalogItems]);
 
   function handleImportSuccess(item: FurnitureItem, warnings: string[]) {
     setImportedItems((prev) => {
@@ -170,6 +225,18 @@ export function App() {
               <FileUp className="h-4 w-4" aria-hidden="true" />
               <span>วางไฟล์ SketchUp</span>
             </button>
+            <button
+              type="button"
+              onClick={() => navigate("/admin")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+                route.kind === "admin"
+                  ? "bg-wood-soft text-wood-accent-dark"
+                  : "text-wood-muted hover:bg-wood-bg hover:text-wood-text"
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">จัดการแปลน</span>
+            </button>
           </nav>
         </div>
       </header>
@@ -178,13 +245,16 @@ export function App() {
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         {route.kind === "catalog" && (
           <CatalogPage
-            catalogItems={CATALOG_ITEMS}
+            catalogItems={catalogItems}
             importedItems={importedItems}
             workshop={workshop}
             onWorkshopChange={setWorkshop}
             onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
             onOpenImport={() => navigate("/import")}
             onRemoveImported={handleRemoveImported}
+            loading={catalogLoading}
+            offlineFallback={offlineFallback}
+            onRetryLoad={() => void refreshCatalog()}
           />
         )}
 
@@ -193,6 +263,15 @@ export function App() {
             demoItem={SAMPLE_SKETCHUP_ITEM}
             onBack={() => navigate("/")}
             onImportSuccess={handleImportSuccess}
+          />
+        )}
+
+        {route.kind === "admin" && (
+          <AdminUploadPage
+            demoItem={SAMPLE_SKETCHUP_ITEM}
+            onBack={() => navigate("/")}
+            onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
+            onCatalogMutated={refreshCatalog}
           />
         )}
 
