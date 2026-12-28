@@ -83,46 +83,39 @@ export function AssemblyDiagramSvg({
     ? tierPlan.cutList.filter((c) => highlightedIds.includes(c.id))
     : [];
 
-  // Shared proportional geometry for 2-view open cabinet (Front + Side section)
-  const openGap = 38;
-  const openAvailW = 290;
-  const openAvailH = 165;
-  const openScale = Math.min(
-    openAvailW / Math.max(1, wMm + dMm),
-    openAvailH / Math.max(1, hMm)
-  );
-  const openW = Math.max(52, wMm * openScale);
-  const openD = Math.max(42, dMm * openScale);
-  const openH = Math.max(54, hMm * openScale);
-  const tPx = Math.max(5, Math.min(14, sideThickMm * openScale));
-  const backTPx = Math.max(3, Math.min(8, backThickMm * openScale));
-  const recessPx = Math.max(3, Math.min(10, 10 * openScale));
-  const openBottomY = 224;
-  const openY0 = openBottomY - openH;
-  const openTotalW = openW + openGap + openD;
-  const frontX = 222 - openTotalW / 2;
-  const sideX = frontX + openW + openGap;
-  const shelfY = openY0 + openH / 2 - tPx / 2;
+  // Shared 2-view orthographic layout (Front + Side) for ALL furniture types
+  const gap = 38;
+  const availW = 290;
+  const availH = 165;
+  const scale = Math.min(availW / Math.max(1, wMm + dMm), availH / Math.max(1, hMm));
+  const drawW = Math.max(52, wMm * scale);
+  const drawD = Math.max(40, dMm * scale);
+  const drawH = Math.max(50, hMm * scale);
+  const tPx = Math.max(5, Math.min(14, sideThickMm * scale));
+  const backTPx = Math.max(3, Math.min(8, backThickMm * scale));
+  const recessPx = Math.max(3, Math.min(10, 10 * scale));
+  const bottomY = 224;
+  const y0 = bottomY - drawH;
+  const totalW = drawW + gap + drawD;
+  const frontX = 222 - totalW / 2;
+  const sideX = frontX + drawW + gap;
+
+  const shelfY = y0 + drawH / 2 - tPx / 2;
   const sideBackX = sideX + recessPx;
   const sideShelfStart = sideBackX + backTPx;
-  const sideShelfW = Math.max(10, sideX + openD - sideShelfStart);
+  const sideShelfW = Math.max(10, sideX + drawD - sideShelfStart);
 
-  // Proportional geometry for other categories (storage, seating, desk, cabinet)
-  const genAvailW = 260;
-  const genAvailH = 152;
-  const genScale = Math.min(
-    genAvailW / Math.max(1, wMm),
-    genAvailH / Math.max(1, hMm)
-  );
-  const genW = Math.max(64, wMm * genScale);
-  const genH = Math.max(46, hMm * genScale);
-  const depthDx = Math.max(10, Math.min(36, dMm * genScale * 0.25));
-  const depthDy = Math.round(depthDx * 0.65);
-  const genBottomY = 222;
-  const genY0 = genBottomY - genH;
-  const genX0 = 215 - (genW + depthDx) / 2;
-  const legW = Math.max(8, Math.min(16, genW * 0.065));
-  const boardT = Math.max(8, Math.min(14, genH * 0.12));
+  const sideLabelText =
+    isOpenBox || item.category === "cabinet" ? "ด้านข้าง (ตัดขวาง)" : "ด้านข้าง";
+  const footerNote = isOpenBox
+    ? "สัดส่วนปรับตามขนาดจริง · แผ่นหลัง 9 mm เว้นถอย 1 cm จากขอบหลังตู้"
+    : item.category === "storage"
+      ? "สัดส่วนปรับตามขนาดจริง · ติดตั้งฉากเหล็ก L-Bracket ยึดผนัง 2 ชั้น"
+      : item.category === "seating"
+        ? "สัดส่วนปรับตามขนาดจริง · แผงขาคู่พร้อมคานกลางเสริมแรง"
+        : item.category === "desk"
+          ? "สัดส่วนปรับตามขนาดจริง · แผ่นบังหลังพร้อมกล่องลิ้นชักด้านขวา"
+          : "สัดส่วนปรับตามขนาดจริง · บานคู่ทับขอบพร้อมชั้นกลางภายใน";
 
   return (
     <div className="space-y-3 print-break-inside-avoid">
@@ -150,640 +143,197 @@ export function AssemblyDiagramSvg({
           role="img"
           aria-label={`แบบร่าง 2D ${item.nameTh}`}
         >
+          {/* Ground shadows */}
+          <ellipse cx={frontX + drawW / 2} cy={bottomY + 4} rx={drawW * 0.56} ry="6" fill="#e5d8c6" opacity="0.7" />
+          <ellipse cx={sideX + drawD / 2} cy={bottomY + 4} rx={drawD * 0.58} ry="6" fill="#e5d8c6" opacity="0.7" />
+
+          {/* === 1. OPEN STORAGE CABINET === */}
           {isOpenBox && (
             <g>
-              {/* Ground shadows */}
-              <ellipse
-                cx={frontX + openW / 2}
-                cy={openBottomY + 4}
-                rx={openW * 0.56}
-                ry="6"
-                fill="#e5d8c6"
-                opacity="0.7"
-              />
-              <ellipse
-                cx={sideX + openD / 2}
-                cy={openBottomY + 4}
-                rx={openD * 0.58}
-                ry="6"
-                fill="#e5d8c6"
-                opacity="0.7"
-              />
+              {/* Front View */}
+              <rect x={frontX + tPx} y={y0 + tPx} width={Math.max(4, drawW - 2 * tPx)} height={Math.max(4, drawH - 2 * tPx)} rx="1" {...partStyle(isIdActive("part_back"), "#efe3d0", strokeColor)} strokeDasharray={isIdActive("part_back") ? undefined : "4 3"} />
+              <rect x={frontX + tPx} y={y0} width={Math.max(4, drawW - 2 * tPx)} height={tPx} rx="1" {...partStyle(isIdActive("part_top_bottom"), topColor, strokeColor)} />
+              <rect x={frontX + tPx} y={bottomY - tPx} width={Math.max(4, drawW - 2 * tPx)} height={tPx} rx="1" {...partStyle(isIdActive("part_top_bottom"), frontColor, strokeColor)} />
+              <rect x={frontX + tPx} y={shelfY} width={Math.max(4, drawW - 2 * tPx)} height={tPx} rx="1" {...partStyle(isIdActive("part_shelf"), frontColor, strokeColor)} />
+              <rect x={frontX} y={y0} width={tPx} height={drawH} rx="1" {...partStyle(isIdActive("part_side"), sideColor, strokeColor)} />
+              <rect x={frontX + drawW - tPx} y={y0} width={tPx} height={drawH} rx="1" {...partStyle(isIdActive("part_side"), sideColor, strokeColor)} />
+              {[y0 + tPx / 2, y0 + drawH / 2, bottomY - tPx / 2].map((sy, i) => (
+                <g key={i}>
+                  <circle cx={frontX - 5} cy={sy} r="2.6" fill="#d97706" />
+                  <circle cx={frontX + drawW + 5} cy={sy} r="2.6" fill="#d97706" />
+                </g>
+              ))}
+              <line x1={frontX - 24} y1={y0 + drawH / 2} x2={frontX - 10} y2={y0 + drawH / 2} stroke="#6f5e4d" strokeWidth="1" strokeDasharray="3 2" />
+              <text x={frontX - 27} y={y0 + drawH / 2 + 3.5} textAnchor="end" fontSize="9.5" fill="#6f5e4d">H/2</text>
 
-              {/* FRONT VIEW */}
-              <g>
-                {/* Inner recessed back panel */}
-                <rect
-                  x={frontX + tPx}
-                  y={openY0 + tPx}
-                  width={Math.max(4, openW - 2 * tPx)}
-                  height={Math.max(4, openH - 2 * tPx)}
-                  rx="1"
-                  {...partStyle(isIdActive("part_back"), "#efe3d0", strokeColor)}
-                  strokeDasharray={isIdActive("part_back") ? undefined : "4 3"}
-                />
-                {/* Top board */}
-                <rect
-                  x={frontX + tPx}
-                  y={openY0}
-                  width={Math.max(4, openW - 2 * tPx)}
-                  height={tPx}
-                  rx="1"
-                  {...partStyle(isIdActive("part_top_bottom"), topColor, strokeColor)}
-                />
-                {/* Bottom board */}
-                <rect
-                  x={frontX + tPx}
-                  y={openBottomY - tPx}
-                  width={Math.max(4, openW - 2 * tPx)}
-                  height={tPx}
-                  rx="1"
-                  {...partStyle(isIdActive("part_top_bottom"), frontColor, strokeColor)}
-                />
-                {/* Middle shelf at H/2 */}
-                <rect
-                  x={frontX + tPx}
-                  y={shelfY}
-                  width={Math.max(4, openW - 2 * tPx)}
-                  height={tPx}
-                  rx="1"
-                  {...partStyle(isIdActive("part_shelf"), frontColor, strokeColor)}
-                />
-                {/* Left & Right side boards */}
-                <rect
-                  x={frontX}
-                  y={openY0}
-                  width={tPx}
-                  height={openH}
-                  rx="1"
-                  {...partStyle(isIdActive("part_side"), sideColor, strokeColor)}
-                />
-                <rect
-                  x={frontX + openW - tPx}
-                  y={openY0}
-                  width={tPx}
-                  height={openH}
-                  rx="1"
-                  {...partStyle(isIdActive("part_side"), sideColor, strokeColor)}
-                />
-
-                {/* Screw markers */}
-                {[openY0 + tPx / 2, openY0 + openH / 2, openBottomY - tPx / 2].map(
-                  (sy, i) => (
-                    <g key={i}>
-                      <circle cx={frontX - 5} cy={sy} r="2.6" fill="#d97706" />
-                      <circle cx={frontX + openW + 5} cy={sy} r="2.6" fill="#d97706" />
-                    </g>
-                  )
-                )}
-
-                {/* H/2 guide */}
-                <line
-                  x1={frontX - 24}
-                  y1={openY0 + openH / 2}
-                  x2={frontX - 10}
-                  y2={openY0 + openH / 2}
-                  stroke="#6f5e4d"
-                  strokeWidth="1"
-                  strokeDasharray="3 2"
-                />
-                <text
-                  x={frontX - 27}
-                  y={openY0 + openH / 2 + 3.5}
-                  textAnchor="end"
-                  fontSize="9.5"
-                  fill="#6f5e4d"
-                >
-                  H/2
-                </text>
-
-                {/* Top width dimension */}
-                <line
-                  x1={frontX}
-                  y1={openY0 - 14}
-                  x2={frontX + openW}
-                  y2={openY0 - 14}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1={frontX}
-                  y1={openY0 - 19}
-                  x2={frontX}
-                  y2={openY0 - 9}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1={frontX + openW}
-                  y1={openY0 - 19}
-                  x2={frontX + openW}
-                  y2={openY0 - 9}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <text
-                  x={frontX + openW / 2}
-                  y={openY0 - 22}
-                  textAnchor="middle"
-                  fontSize="10.5"
-                  fontWeight="600"
-                  fill="#3b2714"
-                >
-                  W = {wLabel}
-                </text>
-
-                <text
-                  x={frontX + openW / 2}
-                  y={openBottomY + 22}
-                  textAnchor="middle"
-                  fontSize="10.5"
-                  fontWeight="600"
-                  fill="#6f5e4d"
-                >
-                  ด้านหน้า
-                </text>
-              </g>
-
-              {/* SIDE SECTION VIEW (Depth + 1 cm back recess) */}
-              <g>
-                {/* Outer side board outline */}
-                <rect
-                  x={sideX}
-                  y={openY0}
-                  width={openD}
-                  height={openH}
-                  rx="1"
-                  {...partStyle(isIdActive("part_side"), "#f6ede0", strokeColor)}
-                />
-                {/* Top & bottom cross-sections */}
-                <rect
-                  x={sideX}
-                  y={openY0}
-                  width={openD}
-                  height={tPx}
-                  {...partStyle(isIdActive("part_top_bottom"), topColor, strokeColor)}
-                  opacity="0.9"
-                />
-                <rect
-                  x={sideX}
-                  y={openBottomY - tPx}
-                  width={openD}
-                  height={tPx}
-                  {...partStyle(isIdActive("part_top_bottom"), frontColor, strokeColor)}
-                  opacity="0.9"
-                />
-                {/* Recessed 9mm back panel (inset 1 cm from rear left edge) */}
-                <rect
-                  x={sideBackX}
-                  y={openY0 + tPx}
-                  width={backTPx}
-                  height={Math.max(4, openH - 2 * tPx)}
-                  {...partStyle(isIdActive("part_back"), sideColor, strokeColor)}
-                />
-                {/* Middle shelf (front edge to recessed back panel) */}
-                <rect
-                  x={sideShelfStart}
-                  y={shelfY}
-                  width={sideShelfW}
-                  height={tPx}
-                  {...partStyle(isIdActive("part_shelf"), frontColor, strokeColor)}
-                />
-
-                {/* Top depth dimension */}
-                <line
-                  x1={sideX}
-                  y1={openY0 - 14}
-                  x2={sideX + openD}
-                  y2={openY0 - 14}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1={sideX}
-                  y1={openY0 - 19}
-                  x2={sideX}
-                  y2={openY0 - 9}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1={sideX + openD}
-                  y1={openY0 - 19}
-                  x2={sideX + openD}
-                  y2={openY0 - 9}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <text
-                  x={sideX + openD / 2}
-                  y={openY0 - 22}
-                  textAnchor="middle"
-                  fontSize="10.5"
-                  fontWeight="600"
-                  fill="#3b2714"
-                >
-                  D = {dLabel}
-                </text>
-
-                {/* Right height dimension */}
-                <line
-                  x1={sideX + openD + 14}
-                  y1={openY0}
-                  x2={sideX + openD + 14}
-                  y2={openBottomY}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1={sideX + openD + 9}
-                  y1={openY0}
-                  x2={sideX + openD + 19}
-                  y2={openY0}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1={sideX + openD + 9}
-                  y1={openBottomY}
-                  x2={sideX + openD + 19}
-                  y2={openBottomY}
-                  stroke="#6f5e4d"
-                  strokeWidth="1.2"
-                />
-                <text
-                  x={sideX + openD + 22}
-                  y={openY0 + openH / 2 + 4}
-                  fontSize="10.5"
-                  fontWeight="600"
-                  fill="#3b2714"
-                >
-                  H = {hLabel}
-                </text>
-
-                <text
-                  x={sideX + openD / 2}
-                  y={openBottomY + 22}
-                  textAnchor="middle"
-                  fontSize="10.5"
-                  fontWeight="600"
-                  fill="#6f5e4d"
-                >
-                  ด้านข้าง (ตัดขวาง)
-                </text>
-              </g>
-
-              <text x="230" y="262" textAnchor="middle" fontSize="10" fill="#6f5e4d">
-                สัดส่วนปรับตามขนาดจริง · แผ่นหลัง 9 mm เว้นถอย 1 cm จากขอบหลังตู้
-              </text>
+              {/* Side Section View */}
+              <rect x={sideX} y={y0} width={drawD} height={drawH} rx="1" {...partStyle(isIdActive("part_side"), "#f6ede0", strokeColor)} />
+              <rect x={sideX} y={y0} width={drawD} height={tPx} {...partStyle(isIdActive("part_top_bottom"), topColor, strokeColor)} opacity="0.9" />
+              <rect x={sideX} y={bottomY - tPx} width={drawD} height={tPx} {...partStyle(isIdActive("part_top_bottom"), frontColor, strokeColor)} opacity="0.9" />
+              <rect x={sideBackX} y={y0 + tPx} width={backTPx} height={Math.max(4, drawH - 2 * tPx)} {...partStyle(isIdActive("part_back"), sideColor, strokeColor)} />
+              <rect x={sideShelfStart} y={shelfY} width={sideShelfW} height={tPx} {...partStyle(isIdActive("part_shelf"), frontColor, strokeColor)} />
             </g>
           )}
 
-          {!isOpenBox && (
-            <g>
-              <ellipse
-                cx={genX0 + genW / 2 + depthDx / 2}
-                cy={genBottomY + 4}
-                rx={genW * 0.56}
-                ry="7"
-                fill="#e5d8c6"
-                opacity="0.7"
-              />
+          {/* === 2. WALL SHELF (storage) === */}
+          {!isOpenBox && item.category === "storage" && (() => {
+            const topY = y0;
+            const botY = Math.min(bottomY - tPx - 18, y0 + drawH * 0.62);
+            const arm = Math.max(12, Math.min(28, drawD * 0.62));
+            const b1X = frontX + drawW * 0.16;
+            const b2X = frontX + drawW * 0.84 - 6;
+            return (
+              <g>
+                {/* Front View */}
+                <rect x={frontX - 8} y={y0 - 6} width={drawW + 16} height={drawH + 12} rx="2" fill="#efe6d8" opacity="0.45" />
+                {[topY, botY].map((sy, i) => (
+                  <g key={i}>
+                    <rect x={frontX} y={sy} width={drawW} height={tPx} rx="1" {...partStyle(isRoleActive("shelf") || isRoleActive("panel"), frontColor, strokeColor)} />
+                    <rect x={b1X} y={sy + tPx} width="6" height={Math.max(10, arm * 0.85)} rx="1" fill="#4b5563" />
+                    <rect x={b2X} y={sy + tPx} width="6" height={Math.max(10, arm * 0.85)} rx="1" fill="#4b5563" />
+                  </g>
+                ))}
+                {/* Side View (wall line on left) */}
+                <line x1={sideX} y1={y0 - 8} x2={sideX} y2={bottomY + 2} stroke="#8c7a66" strokeWidth="2.5" />
+                {[topY, botY].map((sy, i) => (
+                  <g key={i}>
+                    <rect x={sideX} y={sy} width={drawD} height={tPx} rx="1" {...partStyle(isRoleActive("shelf") || isRoleActive("panel"), sideColor, strokeColor)} />
+                    <polygon points={`${sideX},${sy + tPx} ${sideX + arm},${sy + tPx} ${sideX},${sy + tPx + arm}`} fill="#4b5563" opacity="0.88" />
+                    <circle cx={sideX - 4} cy={sy + tPx + arm * 0.55} r="2.4" fill="#d97706" />
+                  </g>
+                ))}
+              </g>
+            );
+          })()}
 
-              {item.category === "storage" && (
-                <g>
-                  {/* Back mounting strip */}
-                  <rect
-                    x={genX0 + depthDx}
-                    y={genY0}
-                    width={genW}
-                    height={Math.max(12, genH * 0.22)}
-                    rx="2"
-                    {...partStyle(isRoleActive("frame"), sideColor, strokeColor)}
-                  />
-                  {/* Top perspective face */}
-                  <polygon
-                    points={`${genX0},${genY0 + genH * 0.42} ${genX0 + genW},${genY0 + genH * 0.42} ${genX0 + genW + depthDx},${genY0 + genH * 0.42 - depthDy} ${genX0 + depthDx},${genY0 + genH * 0.42 - depthDy}`}
-                    {...partStyle(isRoleActive("shelf") || isRoleActive("panel"), topColor, strokeColor)}
-                  />
-                  {/* Front shelf thickness */}
-                  <rect
-                    x={genX0}
-                    y={genY0 + genH * 0.42}
-                    width={genW}
-                    height={boardT}
-                    rx="2"
-                    {...partStyle(isRoleActive("shelf") || isRoleActive("panel"), frontColor, strokeColor)}
-                  />
-                  {/* Brackets */}
-                  <rect
-                    x={genX0 + genW * 0.16}
-                    y={genY0 + genH * 0.42 + boardT}
-                    width={legW}
-                    height={Math.max(10, genH * 0.44)}
-                    rx="1"
-                    {...partStyle(isRoleActive("frame") || isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW * 0.84 - legW}
-                    y={genY0 + genH * 0.42 + boardT}
-                    width={legW}
-                    height={Math.max(10, genH * 0.44)}
-                    rx="1"
-                    {...partStyle(isRoleActive("frame") || isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                </g>
-              )}
+          {/* === 3. SOLID WOOD BENCH (seating) === */}
+          {!isOpenBox && item.category === "seating" && (() => {
+            const seatT = Math.max(6, Math.min(12, tPx));
+            const legH = Math.max(20, drawH - seatT);
+            const legInset = Math.max(10, drawW * 0.12);
+            const legW = Math.max(6, Math.min(11, tPx));
+            const strH = Math.max(8, Math.min(18, legH * 0.24));
+            const strY = y0 + seatT + legH * 0.45 - strH / 2;
+            const sideLegW = drawD * 0.88;
+            const sideLegX = sideX + (drawD - sideLegW) / 2;
+            return (
+              <g>
+                {/* Front View */}
+                <rect x={frontX + legInset} y={y0 + seatT} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={frontX + drawW - legInset - legW} y={y0 + seatT} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={frontX + legInset + legW} y={strY} width={Math.max(12, drawW - 2 * legInset - 2 * legW)} height={strH} rx="1" {...partStyle(isRoleActive("frame"), accentColor, strokeColor)} />
+                <rect x={frontX} y={y0} width={drawW} height={seatT} rx="1" {...partStyle(isRoleActive("panel"), frontColor, strokeColor)} />
+                <circle cx={frontX + legInset - 4} cy={strY + strH / 2} r="2.5" fill="#d97706" />
+                <circle cx={frontX + drawW - legInset + 4} cy={strY + strH / 2} r="2.5" fill="#d97706" />
 
-              {item.category === "seating" && (
-                <g>
-                  {/* Rear legs */}
-                  <rect
-                    x={genX0 + depthDx + legW * 0.5}
-                    y={genY0 + boardT}
-                    width={legW * 0.85}
-                    height={Math.max(18, genH - boardT)}
-                    rx="2"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW + depthDx - legW * 1.35}
-                    y={genY0 + boardT}
-                    width={legW * 0.85}
-                    height={Math.max(18, genH - boardT)}
-                    rx="2"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  {/* Stretcher */}
-                  <rect
-                    x={genX0 + legW}
-                    y={genBottomY - genH * 0.25}
-                    width={Math.max(20, genW - legW * 2)}
-                    height={Math.max(6, boardT * 0.7)}
-                    rx="1"
-                    {...partStyle(isRoleActive("frame"), sideColor, strokeColor)}
-                  />
-                  {/* Apron */}
-                  <rect
-                    x={genX0 + legW * 0.5}
-                    y={genY0 + boardT}
-                    width={Math.max(20, genW - legW)}
-                    height={Math.max(8, genH * 0.16)}
-                    rx="1"
-                    {...partStyle(isRoleActive("frame"), sideColor, strokeColor)}
-                  />
-                  {/* Front legs */}
-                  <rect
-                    x={genX0 + legW * 0.3}
-                    y={genY0 + boardT}
-                    width={legW}
-                    height={Math.max(18, genH - boardT)}
-                    rx="2"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW - legW * 1.3}
-                    y={genY0 + boardT}
-                    width={legW}
-                    height={Math.max(18, genH - boardT)}
-                    rx="2"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  {/* Seat top */}
-                  <polygon
-                    points={`${genX0},${genY0} ${genX0 + genW},${genY0} ${genX0 + genW + depthDx},${genY0 - depthDy} ${genX0 + depthDx},${genY0 - depthDy}`}
-                    {...partStyle(isRoleActive("panel") || isRoleActive("shelf"), topColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0}
-                    y={genY0}
-                    width={genW}
-                    height={boardT}
-                    rx="2"
-                    {...partStyle(isRoleActive("panel") || isRoleActive("shelf"), frontColor, strokeColor)}
-                  />
-                </g>
-              )}
+                {/* Side View */}
+                <rect x={sideLegX} y={y0 + seatT} width={sideLegW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={sideX + drawD / 2 - legW / 2} y={strY} width={legW} height={strH} rx="1" {...partStyle(isRoleActive("frame"), "#f3e5d0", strokeColor)} strokeDasharray="3 2" />
+                <rect x={sideX} y={y0} width={drawD} height={seatT} rx="1" {...partStyle(isRoleActive("panel"), topColor, strokeColor)} />
+                <circle cx={sideLegX + 6} cy={y0 + seatT + 5} r="2.3" fill="#d97706" />
+                <circle cx={sideLegX + sideLegW - 6} cy={y0 + seatT + 5} r="2.3" fill="#d97706" />
+              </g>
+            );
+          })()}
 
-              {item.category === "desk" && (
-                <g>
-                  {/* Back crossbar */}
-                  <rect
-                    x={genX0 + legW}
-                    y={genBottomY - genH * 0.28}
-                    width={Math.max(20, genW - legW * 2)}
-                    height={Math.max(6, genH * 0.08)}
-                    rx="1"
-                    {...partStyle(isRoleActive("frame"), sideColor, strokeColor)}
-                  />
-                  {/* Apron + Drawer */}
-                  <rect
-                    x={genX0 + legW * 0.4}
-                    y={genY0 + boardT}
-                    width={Math.max(20, genW - legW * 0.8)}
-                    height={Math.max(14, genH * 0.24)}
-                    rx="2"
-                    {...partStyle(isRoleActive("frame"), sideColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW * 0.56}
-                    y={genY0 + boardT + 4}
-                    width={Math.max(16, genW * 0.36)}
-                    height={Math.max(10, genH * 0.24 - 8)}
-                    rx="2"
-                    {...partStyle(isRoleActive("drawer"), topColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW * 0.7}
-                    y={genY0 + boardT + genH * 0.11}
-                    width={Math.max(10, genW * 0.08)}
-                    height="3.5"
-                    rx="1.5"
-                    fill={strokeColor}
-                  />
-                  {/* Left & Right legs */}
-                  <rect
-                    x={genX0 + legW * 0.25}
-                    y={genY0 + boardT}
-                    width={legW}
-                    height={Math.max(20, genH - boardT)}
-                    rx="2"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW - legW * 1.25}
-                    y={genY0 + boardT}
-                    width={legW}
-                    height={Math.max(20, genH - boardT)}
-                    rx="2"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  {/* Tabletop */}
-                  <polygon
-                    points={`${genX0},${genY0} ${genX0 + genW},${genY0} ${genX0 + genW + depthDx},${genY0 - depthDy} ${genX0 + depthDx},${genY0 - depthDy}`}
-                    {...partStyle(isRoleActive("panel"), topColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0}
-                    y={genY0}
-                    width={genW}
-                    height={boardT}
-                    rx="2"
-                    {...partStyle(isRoleActive("panel"), frontColor, strokeColor)}
-                  />
-                </g>
-              )}
+          {/* === 4. WORK DESK WITH DRAWER (desk) === */}
+          {!isOpenBox && item.category === "desk" && (() => {
+            const topT = Math.max(6, Math.min(11, tPx));
+            const legH = Math.max(28, drawH - topT);
+            const legW = Math.max(5, Math.min(10, tPx * 0.85));
+            const modestyH = legH * 0.44;
+            const drW = Math.max(22, drawW * 0.37);
+            const drH = Math.max(12, legH * 0.2);
+            const drX = frontX + drawW - legW - drW - 4;
+            const drY = y0 + topT + 4;
+            const sideLegW = drawD * 0.93;
+            const sideLegX = sideX + (drawD - sideLegW) / 2;
+            const drSideW = sideLegW * 0.72;
+            return (
+              <g>
+                {/* Front View */}
+                <rect x={frontX + legW} y={y0 + topT} width={Math.max(12, drawW - 2 * legW)} height={modestyH} rx="1" {...partStyle(isRoleActive("panel"), "#efe3d0", strokeColor)} strokeDasharray={isRoleActive("panel") ? undefined : "4 3"} />
+                <rect x={frontX} y={y0 + topT} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={frontX + drawW - legW} y={y0 + topT} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={drX} y={drY} width={drW} height={drH} rx="1.5" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} />
+                <rect x={drX + drW * 0.35} y={drY + drH / 2 - 1.5} width={drW * 0.3} height="3" rx="1.5" fill={strokeColor} />
+                <rect x={frontX} y={y0} width={drawW} height={topT} rx="1" {...partStyle(isRoleActive("panel"), topColor, strokeColor)} />
 
-              {item.category === "cabinet" && (
-                <g>
-                  {/* Top face */}
-                  <polygon
-                    points={`${genX0},${genY0} ${genX0 + genW},${genY0} ${genX0 + genW + depthDx},${genY0 - depthDy} ${genX0 + depthDx},${genY0 - depthDy}`}
-                    {...partStyle(isRoleActive("panel"), topColor, strokeColor)}
-                  />
-                  {/* Right side depth face */}
-                  <polygon
-                    points={`${genX0 + genW},${genY0} ${genX0 + genW + depthDx},${genY0 - depthDy} ${genX0 + genW + depthDx},${genBottomY - 10 - depthDy} ${genX0 + genW},${genBottomY - 10}`}
-                    {...partStyle(isRoleActive("panel"), accentColor, strokeColor)}
-                  />
-                  {/* Carcass front */}
-                  <rect
-                    x={genX0}
-                    y={genY0}
-                    width={genW}
-                    height={Math.max(26, genH - 10)}
-                    rx="2"
-                    {...partStyle(isRoleActive("panel"), sideColor, strokeColor)}
-                  />
-                  {/* Doors */}
-                  <rect
-                    x={genX0 + 6}
-                    y={genY0 + 6}
-                    width={Math.max(12, genW / 2 - 8)}
-                    height={Math.max(14, genH - 22)}
-                    rx="2"
-                    {...partStyle(isRoleActive("door"), frontColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW / 2 + 2}
-                    y={genY0 + 6}
-                    width={Math.max(12, genW / 2 - 8)}
-                    height={Math.max(14, genH - 22)}
-                    rx="2"
-                    {...partStyle(isRoleActive("door"), frontColor, strokeColor)}
-                  />
-                  {/* Handles */}
-                  <rect
-                    x={genX0 + genW / 2 - 7}
-                    y={genY0 + (genH - 10) * 0.44}
-                    width="3.5"
-                    height="16"
-                    rx="1.5"
-                    fill={strokeColor}
-                  />
-                  <rect
-                    x={genX0 + genW / 2 + 3.5}
-                    y={genY0 + (genH - 10) * 0.44}
-                    width="3.5"
-                    height="16"
-                    rx="1.5"
-                    fill={strokeColor}
-                  />
-                  {/* Feet */}
-                  <rect
-                    x={genX0 + 8}
-                    y={genBottomY - 10}
-                    width={legW}
-                    height="10"
-                    rx="1.5"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                  <rect
-                    x={genX0 + genW - 8 - legW}
-                    y={genBottomY - 10}
-                    width={legW}
-                    height="10"
-                    rx="1.5"
-                    {...partStyle(isRoleActive("leg"), accentColor, strokeColor)}
-                  />
-                </g>
-              )}
+                {/* Side View */}
+                <rect x={sideLegX} y={y0 + topT} width={sideLegW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={sideLegX + 4} y={y0 + topT} width={Math.max(4, legW * 0.75)} height={modestyH} {...partStyle(isRoleActive("panel"), "#efe3d0", strokeColor)} strokeDasharray="3 2" />
+                <rect x={sideLegX + sideLegW - drSideW} y={drY} width={drSideW} height={drH} rx="1" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} strokeDasharray={isRoleActive("drawer") ? undefined : "3 2"} />
+                <line x1={sideLegX + sideLegW - drSideW + 2} y1={drY + drH * 0.55} x2={sideLegX + sideLegW - 2} y2={drY + drH * 0.55} stroke="#4b5563" strokeWidth="1.8" />
+                <rect x={sideX} y={y0} width={drawD} height={topT} rx="1" {...partStyle(isRoleActive("panel"), topColor, strokeColor)} />
+              </g>
+            );
+          })()}
 
-              {/* Shared dimension lines (W, D, H) */}
-              <line
-                x1={genX0}
-                y1={genY0 - depthDy - 12}
-                x2={genX0 + genW}
-                y2={genY0 - depthDy - 12}
-                stroke="#6f5e4d"
-                strokeWidth="1.2"
-              />
-              <line
-                x1={genX0}
-                y1={genY0 - depthDy - 17}
-                x2={genX0}
-                y2={genY0 - depthDy - 7}
-                stroke="#6f5e4d"
-                strokeWidth="1.2"
-              />
-              <line
-                x1={genX0 + genW}
-                y1={genY0 - depthDy - 17}
-                x2={genX0 + genW}
-                y2={genY0 - depthDy - 7}
-                stroke="#6f5e4d"
-                strokeWidth="1.2"
-              />
-              <text
-                x={genX0 + genW / 2}
-                y={genY0 - depthDy - 20}
-                textAnchor="middle"
-                fontSize="10.5"
-                fontWeight="600"
-                fill="#3b2714"
-              >
-                W = {wLabel}
-              </text>
+          {/* === 5. TWO-DOOR STORAGE CABINET (cabinet) === */}
+          {!isOpenBox && item.category === "cabinet" && (() => {
+            const doorT = Math.max(4, Math.min(9, tPx * 0.85));
+            const backW = Math.max(3, Math.min(6, backTPx));
+            const halfW = Math.max(12, (drawW - 6) / 2);
+            return (
+              <g>
+                {/* Front View */}
+                <rect x={frontX} y={y0} width={drawW} height={drawH} rx="1.5" {...partStyle(isRoleActive("panel"), sideColor, strokeColor)} />
+                <rect x={frontX + 2} y={y0 + 2} width={halfW} height={Math.max(14, drawH - 4)} rx="1" {...partStyle(isRoleActive("door"), frontColor, strokeColor)} />
+                <rect x={frontX + 4 + halfW} y={y0 + 2} width={halfW} height={Math.max(14, drawH - 4)} rx="1" {...partStyle(isRoleActive("door"), frontColor, strokeColor)} />
+                <line x1={frontX + 4} y1={y0 + drawH / 2} x2={frontX + drawW - 4} y2={y0 + drawH / 2} stroke={strokeColor} strokeWidth="1.5" strokeDasharray="4 3" />
+                <rect x={frontX + drawW / 2 - 6} y={y0 + drawH * 0.43} width="3" height={Math.max(10, drawH * 0.14)} rx="1.5" fill={strokeColor} />
+                <rect x={frontX + drawW / 2 + 3} y={y0 + drawH * 0.43} width="3" height={Math.max(10, drawH * 0.14)} rx="1.5" fill={strokeColor} />
+                {[y0 + drawH * 0.16, y0 + drawH * 0.84].map((hy, i) => (
+                  <g key={i}>
+                    <circle cx={frontX + 5} cy={hy} r="2.2" fill="#4b5563" />
+                    <circle cx={frontX + drawW - 5} cy={hy} r="2.2" fill="#4b5563" />
+                  </g>
+                ))}
 
-              <line
-                x1={genX0 + genW + depthDx + 14}
-                y1={genY0}
-                x2={genX0 + genW + depthDx + 14}
-                y2={genBottomY}
-                stroke="#6f5e4d"
-                strokeWidth="1.2"
-              />
-              <line
-                x1={genX0 + genW + depthDx + 9}
-                y1={genY0}
-                x2={genX0 + genW + depthDx + 19}
-                y2={genY0}
-                stroke="#6f5e4d"
-                strokeWidth="1.2"
-              />
-              <line
-                x1={genX0 + genW + depthDx + 9}
-                y1={genBottomY}
-                x2={genX0 + genW + depthDx + 19}
-                y2={genBottomY}
-                stroke="#6f5e4d"
-                strokeWidth="1.2"
-              />
-              <text
-                x={genX0 + genW + depthDx + 22}
-                y={genY0 + genH / 2 + 4}
-                fontSize="10.5"
-                fontWeight="600"
-                fill="#3b2714"
-              >
-                H = {hLabel}
-              </text>
+                {/* Side Section View */}
+                <rect x={sideX} y={y0} width={drawD - doorT} height={drawH} rx="1" {...partStyle(isRoleActive("panel"), "#f6ede0", strokeColor)} />
+                <rect x={sideX} y={y0} width={drawD - doorT} height={doorT} {...partStyle(isRoleActive("panel"), topColor, strokeColor)} />
+                <rect x={sideX} y={bottomY - doorT} width={drawD - doorT} height={doorT} {...partStyle(isRoleActive("panel"), frontColor, strokeColor)} />
+                <rect x={sideX} y={y0 + doorT} width={backW} height={Math.max(6, drawH - 2 * doorT)} {...partStyle(isRoleActive("panel"), accentColor, strokeColor)} />
+                <rect x={sideX + backW} y={y0 + drawH / 2 - doorT / 2} width={Math.max(8, drawD - doorT - backW - 2)} height={doorT} {...partStyle(isRoleActive("shelf"), frontColor, strokeColor)} />
+                <rect x={sideX + drawD - doorT} y={y0} width={doorT} height={drawH} rx="1" {...partStyle(isRoleActive("door"), sideColor, strokeColor)} />
+                <rect x={sideX + drawD} y={y0 + drawH * 0.43} width="4" height={Math.max(10, drawH * 0.14)} rx="1" fill={strokeColor} />
+              </g>
+            );
+          })()}
 
-              <text x="230" y="252" textAnchor="middle" fontSize="10.5" fill="#6f5e4d">
-                สัดส่วนปรับตามขนาดจริง · ลึก D = {dLabel}
-              </text>
-            </g>
-          )}
+          {/* === SHARED DIMENSION BARS (ALL FURNITURE) === */}
+          <line x1={frontX} y1={y0 - 14} x2={frontX + drawW} y2={y0 - 14} stroke="#6f5e4d" strokeWidth="1.2" />
+          <line x1={frontX} y1={y0 - 19} x2={frontX} y2={y0 - 9} stroke="#6f5e4d" strokeWidth="1.2" />
+          <line x1={frontX + drawW} y1={y0 - 19} x2={frontX + drawW} y2={y0 - 9} stroke="#6f5e4d" strokeWidth="1.2" />
+          <text x={frontX + drawW / 2} y={y0 - 22} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#3b2714">
+            W = {wLabel}
+          </text>
+
+          <line x1={sideX} y1={y0 - 14} x2={sideX + drawD} y2={y0 - 14} stroke="#6f5e4d" strokeWidth="1.2" />
+          <line x1={sideX} y1={y0 - 19} x2={sideX} y2={y0 - 9} stroke="#6f5e4d" strokeWidth="1.2" />
+          <line x1={sideX + drawD} y1={y0 - 19} x2={sideX + drawD} y2={y0 - 9} stroke="#6f5e4d" strokeWidth="1.2" />
+          <text x={sideX + drawD / 2} y={y0 - 22} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#3b2714">
+            D = {dLabel}
+          </text>
+
+          <line x1={sideX + drawD + 14} y1={y0} x2={sideX + drawD + 14} y2={bottomY} stroke="#6f5e4d" strokeWidth="1.2" />
+          <line x1={sideX + drawD + 9} y1={y0} x2={sideX + drawD + 19} y2={y0} stroke="#6f5e4d" strokeWidth="1.2" />
+          <line x1={sideX + drawD + 9} y1={bottomY} x2={sideX + drawD + 19} y2={bottomY} stroke="#6f5e4d" strokeWidth="1.2" />
+          <text x={sideX + drawD + 22} y={y0 + drawH / 2 + 4} fontSize="10.5" fontWeight="600" fill="#3b2714">
+            H = {hLabel}
+          </text>
+
+          <text x={frontX + drawW / 2} y={bottomY + 22} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#6f5e4d">
+            ด้านหน้า
+          </text>
+          <text x={sideX + drawD / 2} y={bottomY + 22} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#6f5e4d">
+            {sideLabelText}
+          </text>
+
+          <text x="230" y="262" textAnchor="middle" fontSize="10" fill="#6f5e4d">
+            {footerNote}
+          </text>
         </svg>
 
         {activeStep ? (

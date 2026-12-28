@@ -147,14 +147,21 @@
           "phase": "join",
           "title": "ประกอบกล่องตู้และตอกแผ่นหลัง",
           "detail": "ยึดแผงข้างเข้ากับแผ่นบน-ล่าง วัดเส้นทแยงมุมให้เท่ากันแล้วยึดแผ่นหลัง 6mm เพื่อล็อกฉาก",
-          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-back"]
+          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-back"],
+          "assembly3d": {
+            "glueInstruction": "ทากาวลาเท็กซ์ที่สันแผ่นข้างและแผ่นบน–ล่าง",
+            "fastenerSpec": "สกรูยึดกล่องตู้ + ตะปู/สกรูยึดแผ่นหลัง 6mm"
+          }
         },
         {
           "id": "sc-b-s3",
           "phase": "join",
           "title": "วางแผ่นชั้นและติดตั้งบานพับถ้วย",
           "detail": "เจาะหลุมบานพับถ้วย 35mm ห่างขอบบน-ล่างบาน 100mm แล้วขันปรับช่องไฟหน้าบาน",
-          "highlightPartIds": ["sc-b-door", "sc-b-shelf"]
+          "highlightPartIds": ["sc-b-door", "sc-b-shelf"],
+          "assembly3d": {
+            "fastenerSpec": "บานพับถ้วย 35mm (4 ตัว) + ปุ่มรับชั้น (4 ตัว)"
+          }
         },
         {
           "id": "sc-b-s4",
