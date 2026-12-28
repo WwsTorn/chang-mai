@@ -374,11 +374,8 @@ export default function AssemblyViewer3D({
       const elapsed = (performance.now() - stepStartRef.current) / 1000;
       const curStage = stageRef.current;
 
-      // Two-phase animation: parts slide in first (0 -> 0.78s), then fasteners drive + spin (0.58 -> 1.32s)
-      const partProgress = Math.min(1, elapsed / 0.78);
-      const partEased = 1 - Math.pow(1 - partProgress, 3);
-      const fastProgress = Math.max(0, Math.min(1, (elapsed - 0.58) / 0.74));
-      const fastEased = 1 - Math.pow(1 - fastProgress, 3);
+      // Sequential easing helper (default: parts 0 -> 0.78s, fasteners 0.58 -> 1.32s)
+      const easeOutCubic = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
       const isXray = xrayRef.current;
       edgeMat.opacity = isXray ? 0.55 : 0.15;
@@ -394,23 +391,36 @@ export default function AssemblyViewer3D({
       for (const p of animatedParts) {
         const hiddenNow = p.hiddenInStages?.includes(curStage) ?? false;
         const visible = curStage === 0 ? true : !hiddenNow && curStage >= p.appearAtStage;
-        p.group.visible = visible;
-        if (!visible) continue;
+        if (!visible) {
+          p.group.visible = false;
+          continue;
+        }
+
+        const entryStage = p.enterAtStage ?? p.appearAtStage;
+        const pDelay = p.animDelaySec ?? 0;
+        const pDur = p.animDurationSec ?? 0.78;
+        if (curStage === entryStage && pDelay > 0 && elapsed < pDelay) {
+          p.group.visible = false;
+          continue;
+        }
+        p.group.visible = true;
+
+        const pEased = easeOutCubic((elapsed - pDelay) / pDur);
+        const closeEased = easeOutCubic(elapsed / (p.closeDurationSec ?? 0.78));
 
         const target = p.restPos.clone();
-        const entryStage = p.enterAtStage ?? p.appearAtStage;
         if (curStage === 0) {
           target.addScaledVector(p.laminateOffset, 1);
         } else {
           if (p.openOffset) {
             if (p.closeAtStage !== undefined && curStage === p.closeAtStage) {
-              target.addScaledVector(p.openOffset, 1 - partEased);
+              target.addScaledVector(p.openOffset, 1 - closeEased);
             } else if (p.closeAtStage === undefined || curStage < p.closeAtStage) {
               target.addScaledVector(p.openOffset, 1);
             }
           }
           if (curStage === entryStage) {
-            target.addScaledVector(p.entryOffset, 1 - partEased);
+            target.addScaledVector(p.entryOffset, 1 - pEased);
           }
         }
         p.group.position.copy(target);
@@ -419,7 +429,7 @@ export default function AssemblyViewer3D({
           if (curStage === 0) {
             p.group.rotation.y = 0;
           } else if (p.closeAtStage !== undefined && curStage === p.closeAtStage) {
-            p.group.rotation.y = p.openAngleY * (1 - partEased);
+            p.group.rotation.y = p.openAngleY * (1 - closeEased);
           } else if (p.closeAtStage !== undefined && curStage > p.closeAtStage) {
             p.group.rotation.y = 0;
           } else {
@@ -443,17 +453,22 @@ export default function AssemblyViewer3D({
           continue;
         }
 
+        const fDelay = f.animDelaySec ?? 0.58;
+        const fDur = f.animDurationSec ?? 0.74;
+        const fShowAt = f.animDelaySec !== undefined ? fDelay : 0.5;
+        const fEased = easeOutCubic((elapsed - fDelay) / fDur);
+
         const isCurrent = curStage === f.stage;
         const shouldShow =
-          curStage > 0 && (curStage > f.stage || (isCurrent && elapsed >= 0.5));
+          curStage > 0 && (curStage > f.stage || (isCurrent && elapsed >= fShowAt));
         f.mesh.visible = shouldShow;
         if (!shouldShow) continue;
 
         const pos = f.restPos.clone();
         if (isCurrent) {
-          pos.addScaledVector(f.driveOffset, 1 - fastEased);
+          pos.addScaledVector(f.driveOffset, 1 - fEased);
           if (f.spinTarget) {
-            f.spinTarget.rotation.y = fastEased * Math.PI * 4;
+            f.spinTarget.rotation.y = fEased * Math.PI * 4;
           }
         } else if (f.spinTarget) {
           f.spinTarget.rotation.y = 0;
