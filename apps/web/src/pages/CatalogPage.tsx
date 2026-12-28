@@ -11,18 +11,6 @@ import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/fo
 interface CatalogPageProps {
   catalogItems: FurnitureItem[];
   onOpenItem: (slug: string) => void;
-  loading?: boolean;
-  offlineFallback?: boolean;
-  onRetryLoad?: () => void;
-}
-
-function getCoverImageAsset(item: FurnitureItem) {
-  const assets = item.assets ?? [];
-  const sorted = [...assets].sort((a, b) => a.sortOrder - b.sortOrder);
-  return (
-    sorted.find((a) => a.kind === "cover" && a.mimeType.startsWith("image/")) ??
-    sorted.find((a) => a.mimeType.startsWith("image/"))
-  );
 }
 
 const CATEGORY_OPTIONS: Array<{ value: "all" | FurnitureCategory; label: string }> = [
@@ -167,9 +155,6 @@ function FurnitureThumb({ item }: { item: FurnitureItem }) {
 export function CatalogPage({
   catalogItems,
   onOpenItem,
-  loading = false,
-  offlineFallback = false,
-  onRetryLoad,
 }: CatalogPageProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | FurnitureCategory>("all");
@@ -189,7 +174,6 @@ export function CatalogPage({
 
   function renderCard(item: FurnitureItem) {
     const beginnerBudget = calculateBudget(item.tiers.beginner.shoppingList);
-    const cover = getCoverImageAsset(item);
 
     return (
       <article
@@ -197,24 +181,10 @@ export function CatalogPage({
         className="group flex flex-col rounded-2xl border border-wood-border bg-wood-surface p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-wood-accent/60 hover:shadow-sm"
       >
         <div className="relative">
-          {cover ? (
-            <img
-              src={cover.url}
-              alt={item.nameTh}
-              loading="lazy"
-              className="h-28 w-full rounded-xl bg-wood-bg/80 object-cover"
-            />
-          ) : (
-            <FurnitureThumb item={item} />
-          )}
+          <FurnitureThumb item={item} />
           <span className="absolute top-2 left-2 rounded-full border border-wood-border bg-wood-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-wood-text">
             {COMPLEXITY_LABELS[item.complexity]}
           </span>
-          {(item.assets?.length ?? 0) > 0 && (
-            <span className="absolute right-2 bottom-2 rounded-full border border-wood-border bg-wood-surface/90 px-2 py-0.5 text-[10px] font-semibold text-wood-accent-dark">
-              แปลนจริง {item.assets?.length}
-            </span>
-          )}
         </div>
 
         <div className="mt-3 flex-1">
@@ -279,23 +249,6 @@ export function CatalogPage({
         </div>
       </section>
 
-      {offlineFallback && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
-          <span>
-            ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ในขณะนี้ — กำลังแสดงข้อมูลต้นแบบในเครื่องชั่วคราว
-          </span>
-          {onRetryLoad && (
-            <button
-              type="button"
-              onClick={onRetryLoad}
-              className="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
-            >
-              เชื่อมต่อใหม่
-            </button>
-          )}
-        </div>
-      )}
-
       {/* Unified Catalog Container (Search, Filters & Grid) */}
       <section className="overflow-hidden rounded-2xl border border-wood-border bg-wood-surface shadow-xs">
         {/* Header & Search/Filter Toolbar */}
@@ -308,11 +261,6 @@ export function CatalogPage({
               <span className="rounded-full bg-wood-soft px-2.5 py-0.5 text-xs font-semibold text-wood-accent-dark">
                 {filteredCatalog.length} แบบ
               </span>
-              {loading && !offlineFallback && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-wood-border bg-wood-bg px-3 py-1 text-[11px] font-medium text-wood-muted">
-                  กำลังซิงค์ข้อมูลล่าสุดจากเซิร์ฟเวอร์ (หากเซิร์ฟเวอร์เพิ่งตื่นอาจใช้เวลา ~30 วินาที)...
-                </span>
-              )}
             </div>
 
             <div className="relative w-full sm:max-w-sm">

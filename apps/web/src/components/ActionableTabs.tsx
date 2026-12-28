@@ -5,6 +5,7 @@ import {
   Droplets,
   FileSpreadsheet,
   ListOrdered,
+  Ruler,
   Scissors,
   ShoppingCart,
   Wrench,
@@ -14,6 +15,7 @@ import type {
   DisplayUnit,
   FurnitureAsset,
   FurnitureItem,
+  LoadDuty,
   SvgColorPalette,
   TierPlan,
   WorkshopLevel,
@@ -28,6 +30,7 @@ import {
 } from "../lib/format";
 import { getPartCode } from "../lib/customizer";
 import { exportBoqExcel } from "../lib/exportBoqExcel";
+import type { LoadCapacitySummary } from "../lib/loadCapacity";
 import { getWorkshopRank } from "../lib/workshop";
 
 interface ActionableTabsProps {
@@ -44,6 +47,8 @@ interface ActionableTabsProps {
   modelAsset?: FurnitureAsset;
   screwsPerEdge?: number;
   materialCode?: string | null;
+  loadDuty?: LoadDuty;
+  loadCapacity?: LoadCapacitySummary;
 }
 
 const AssemblyViewer3D = lazy(() => import("./AssemblyViewer3D"));
@@ -64,6 +69,8 @@ export function ActionableTabs({
   modelAsset,
   screwsPerEdge,
   materialCode,
+  loadDuty = "normal",
+  loadCapacity,
 }: ActionableTabsProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("cutlist");
   const [exportingExcel, setExportingExcel] = useState(false);
@@ -90,7 +97,7 @@ export function ActionableTabs({
   async function handleExportBoqExcel() {
     setExportingExcel(true);
     try {
-      await exportBoqExcel(item, tierPlan, unit);
+      await exportBoqExcel(item, tierPlan, unit, loadCapacity);
     } finally {
       setExportingExcel(false);
     }
@@ -321,6 +328,7 @@ export function ActionableTabs({
                 modelAsset={modelAsset}
                 screwsPerEdge={screwsPerEdge ?? 2}
                 materialCode={materialCode}
+                loadDuty={loadDuty}
                 hideStepControls
               />
             </Suspense>
@@ -422,6 +430,36 @@ export function ActionableTabs({
                   )}
                 </div>
               )}
+
+              {/* Edge-Based Drilling / Screw Distance Guides */}
+              {activeStep.assembly3d?.drillingGuides &&
+                activeStep.assembly3d.drillingGuides.length > 0 && (
+                  <div className="space-y-2 rounded-xl border border-sky-200 bg-sky-50/75 p-3">
+                    <p className="flex items-center gap-1.5 text-xs font-bold text-sky-950">
+                      <Ruler className="h-3.5 w-3.5 text-sky-700" aria-hidden="true" />
+                      ระยะวัดเจาะ/ขันสกรู (วัดจากฉากขอบไม้)
+                    </p>
+                    <div className="space-y-2">
+                      {activeStep.assembly3d.drillingGuides.map((g, i) => (
+                        <div
+                          key={`${g.boardName}-${i}`}
+                          className="rounded-lg border border-sky-200/80 bg-white/85 px-2.5 py-2 text-[11px] leading-snug text-sky-950"
+                        >
+                          <p className="font-bold text-sky-900">{g.boardName}</p>
+                          <ul className="mt-1 space-y-0.5 text-sky-900/90">
+                            <li>• แนวที่ 1: {g.fromEdgeX}</li>
+                            <li>• แนวที่ 2: {g.fromEdgeY}</li>
+                            {(g.holeCount || g.drillSpec) && (
+                              <li className="text-sky-800">
+                                • {[g.holeCount, g.drillSpec].filter(Boolean).join(" · ")}
+                              </li>
+                            )}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
               {/* Highlighted Parts */}
               {highlightedParts.length > 0 && (

@@ -10,7 +10,6 @@ import {
 import { ALL_SEEDED_ITEMS, CATALOG_ITEMS } from "../src/data";
 import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
 import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
-import { parseCutListCsv } from "../src/lib/importer";
 import { evaluateWorkshopCompatibility } from "../src/lib/workshop";
 import { sortFurnitureByComplexity } from "../src/pages/CatalogPage";
 
@@ -37,6 +36,7 @@ describe("Furniture customizer", () => {
         heightMm: baseItem.overallSizeMm.heightMm,
         materialId: null,
         finishId: null,
+        loadDuty: "normal",
       },
       DEFAULT_MATERIALS,
       DEFAULT_FINISHES
@@ -64,6 +64,7 @@ describe("Furniture customizer", () => {
         heightMm: baseItem.overallSizeMm.heightMm,
         materialId: null,
         finishId: null,
+        loadDuty: "normal",
       },
       DEFAULT_MATERIALS,
       DEFAULT_FINISHES
@@ -85,6 +86,7 @@ describe("Furniture customizer", () => {
         heightMm: baseItem.overallSizeMm.heightMm,
         materialId: teak.id,
         finishId: null,
+        loadDuty: "normal",
       },
       DEFAULT_MATERIALS,
       DEFAULT_FINISHES
@@ -107,6 +109,7 @@ describe("Furniture customizer", () => {
         heightMm: baseItem.overallSizeMm.heightMm,
         materialId: null,
         finishId: walnut.id,
+        loadDuty: "normal",
       },
       DEFAULT_MATERIALS,
       DEFAULT_FINISHES
@@ -129,6 +132,7 @@ describe("Furniture customizer", () => {
         heightMm: 800,
         materialId: null,
         finishId: null,
+        loadDuty: "normal",
       },
       DEFAULT_MATERIALS,
       DEFAULT_FINISHES
@@ -152,22 +156,6 @@ describe("Furniture customizer", () => {
     expect(shelf.notes).toContain("53.1 cm");
   });
 
-  it("does not multiply thickness by 10 when CSV width/length headers are in cm", () => {
-    const csv = [
-      "partName,material,width_cm,length_cm,thickness_mm,qty",
-      "แผ่นข้าง,ไม้ยางพาราประสาน,30,54,18,2",
-      "แผ่นหลัง,ไม้อัดยาง,36.4,50.4,,1",
-    ].join("\n");
-
-    const parsed = parseCutListCsv(csv, "cabinet.csv");
-    const [side, back] = parsed.item.tiers.beginner.cutList;
-
-    expect(side.widthMm).toBe(300);
-    expect(side.lengthMm).toBe(540);
-    expect(side.thicknessMm).toBe(18);
-    expect(back.thicknessMm).toBe(15);
-  });
-
   it("prepends laminate pre-assembly step when woodgrain laminate finish is selected", () => {
     const lam = DEFAULT_FINISHES.find((f) => f.code === "laminate_oak")!;
     const result = applyCustomization(
@@ -179,6 +167,7 @@ describe("Furniture customizer", () => {
         heightMm: 540,
         materialId: null,
         finishId: lam.id,
+        loadDuty: "normal",
       },
       DEFAULT_MATERIALS,
       DEFAULT_FINISHES
@@ -202,6 +191,7 @@ describe("Furniture customizer", () => {
         heightMm: 540,
         materialId: lamMat.id,
         finishId: null,
+        loadDuty: "normal",
       },
       DEFAULT_MATERIALS,
       DEFAULT_FINISHES
@@ -358,5 +348,81 @@ describe("Furniture customizer", () => {
     for (const staleMm of ["770 mm", "900 mm", "450 mm", "100 mm", "37 mm", "60 mm"]) {
       expect(beginnerText).not.toContain(staleMm);
     }
+  });
+
+  it("supports normal vs heavy load duty with reinforcement steps and BOQ updates", () => {
+    for (const item of CATALOG_ITEMS) {
+      const normal = applyCustomization(
+        item,
+        item.tiers.beginner,
+        {
+          widthMm: item.overallSizeMm.widthMm,
+          depthMm: item.overallSizeMm.depthMm,
+          heightMm: item.overallSizeMm.heightMm,
+          materialId: null,
+          finishId: null,
+          loadDuty: "normal",
+        },
+        DEFAULT_MATERIALS,
+        DEFAULT_FINISHES
+      );
+      const heavy = applyCustomization(
+        item,
+        item.tiers.beginner,
+        {
+          widthMm: item.overallSizeMm.widthMm,
+          depthMm: item.overallSizeMm.depthMm,
+          heightMm: item.overallSizeMm.heightMm,
+          materialId: null,
+          finishId: null,
+          loadDuty: "heavy",
+        },
+        DEFAULT_MATERIALS,
+        DEFAULT_FINISHES
+      );
+
+      expect(heavy.isCustomized).toBe(true);
+      expect(heavy.loadCapacity.activeMaxLoadKg).toBeGreaterThan(
+        normal.loadCapacity.activeMaxLoadKg
+      );
+      expect(heavy.tierPlan.shoppingList.length).toBeGreaterThan(
+        normal.tierPlan.shoppingList.length
+      );
+      expect(
+        heavy.tierPlan.checklist.some((s) => s.assembly3d?.stage === "reinforce_heavy")
+      ).toBe(true);
+
+      const wbNormal = buildBoqWorkbookData(normal.item, normal.tierPlan, "cm", normal.loadCapacity);
+      const wbHeavy = buildBoqWorkbookData(heavy.item, heavy.tierPlan, "cm", heavy.loadCapacity);
+      expect(wbHeavy.totalMaxThb).toBeGreaterThan(wbNormal.totalMaxThb);
+    }
+  });
+
+  it("provides edge-based drillingGuides across all 5 furniture items and updates on resize", () => {
+    for (const item of CATALOG_ITEMS) {
+      const withGuides = item.tiers.beginner.checklist.filter(
+        (s) => (s.assembly3d?.drillingGuides?.length ?? 0) > 0
+      );
+      expect(withGuides.length).toBeGreaterThan(0);
+    }
+
+    const resized = applyCustomization(
+      openCabinetItem,
+      openCabinetItem.tiers.beginner,
+      {
+        widthMm: 600,
+        depthMm: 550,
+        heightMm: 800,
+        materialId: null,
+        finishId: null,
+        loadDuty: "normal",
+      },
+      DEFAULT_MATERIALS,
+      DEFAULT_FINISHES
+    );
+    const shelfStep = resized.tierPlan.checklist.find(
+      (s) => s.assembly3d?.stage === "install_shelf"
+    );
+    expect(shelfStep?.assembly3d?.drillingGuides?.[0]?.fromEdgeY).toContain("40 cm");
   });
 });

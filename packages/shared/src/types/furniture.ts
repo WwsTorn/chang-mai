@@ -1,6 +1,7 @@
 export type SkillTier = "beginner" | "intermediate" | "pro";
 export type WorkshopLevel = "none" | "drill_basic" | "handheld_power" | "full_shop";
 export type DisplayUnit = "mm" | "cm";
+export type LoadDuty = "normal" | "heavy";
 export type FurnitureCategory = "storage" | "seating" | "desk" | "cabinet";
 export type ComplexityLevel = "low" | "medium" | "high";
 export type AssetKind =
@@ -28,7 +29,16 @@ export type Assembly3DStage =
   | "install_shelf"
   | "install_back"
   | "install_doors"
+  | "reinforce_heavy"
   | "complete";
+
+export interface DrillingGuide {
+  boardName: string;
+  fromEdgeX: string;
+  fromEdgeY: string;
+  holeCount?: string;
+  drillSpec?: string;
+}
 
 export interface AssemblyStep3D {
   stage?: Assembly3DStage;
@@ -39,6 +49,7 @@ export interface AssemblyStep3D {
   fastenerSpec?: string;
   glueMeshNames?: string[];
   glueInstruction?: string;
+  drillingGuides?: DrillingGuide[];
 }
 
 export interface DimensionsMm {
