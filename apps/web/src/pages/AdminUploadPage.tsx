@@ -12,10 +12,12 @@ import {
   Trash2,
 } from "lucide-react";
 import type {
+  ColorFinishOption,
   ComplexityLevel,
   FurnitureCategory,
   FurnitureItem,
   FurnitureStatus,
+  MaterialOption,
   SkillTier,
   TierPlan,
 } from "@chang-mai/shared";
@@ -23,7 +25,9 @@ import {
   clearAdminToken,
   createFurniture,
   deleteFurniture,
+  listFinishes,
   listFurniture,
+  listMaterials,
   loadAdminToken,
   saveAdminToken,
   updateFurniture,
@@ -31,6 +35,7 @@ import {
   verifyAdminToken,
 } from "../api/client";
 import { AssetUploader } from "../components/AssetUploader";
+import { FinishesAdminTab, MaterialsAdminTab } from "../components/MasterDataTabs";
 import { importDesignFile } from "../lib/importer";
 
 interface AdminUploadPageProps {
@@ -40,7 +45,7 @@ interface AdminUploadPageProps {
   onCatalogMutated: () => Promise<void> | void;
 }
 
-type AdminTab = "manage" | "create";
+type AdminTab = "manage" | "create" | "materials" | "finishes";
 
 function slugify(input: string): string {
   return input
@@ -152,6 +157,8 @@ export function AdminUploadPage({
 
   const [tab, setTab] = useState<AdminTab>("manage");
   const [items, setItems] = useState<FurnitureItem[]>([]);
+  const [materials, setMaterials] = useState<MaterialOption[]>([]);
+  const [finishes, setFinishes] = useState<ColorFinishOption[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [loadingItems, setLoadingItems] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
@@ -190,8 +197,14 @@ export function AdminUploadPage({
     setLoadingItems(true);
     setPageError(null);
     try {
-      const data = await listFurniture();
+      const [data, mats, fins] = await Promise.all([
+        listFurniture(),
+        listMaterials(),
+        listFinishes(),
+      ]);
       setItems(data);
+      setMaterials(mats);
+      setFinishes(fins);
       setSelectedId((prev) => {
         const candidate = preferId ?? prev;
         if (candidate && data.some((i) => i.id === candidate)) return candidate;
@@ -520,6 +533,28 @@ export function AdminUploadPage({
               <Plus className="h-4 w-4" aria-hidden="true" />
               สร้างแบบใหม่
             </button>
+            <button
+              type="button"
+              onClick={() => setTab("materials")}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                tab === "materials"
+                  ? "bg-wood-accent text-white"
+                  : "border border-wood-border bg-wood-surface text-wood-text hover:bg-wood-soft"
+              }`}
+            >
+              ประเภทไม้ ({materials.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("finishes")}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+                tab === "finishes"
+                  ? "bg-wood-accent text-white"
+                  : "border border-wood-border bg-wood-surface text-wood-text hover:bg-wood-soft"
+              }`}
+            >
+              สี/เคลือบผิว ({finishes.length})
+            </button>
           </div>
 
           {pageError && (
@@ -700,6 +735,7 @@ export function AdminUploadPage({
                       <AssetUploader
                         furnitureId={selectedItem.id}
                         assets={selectedItem.assets ?? []}
+                        finishes={finishes}
                         adminToken={adminToken}
                         onAssetsChanged={async () => {
                           await loadAllItems(selectedItem.id);
@@ -899,6 +935,32 @@ export function AdminUploadPage({
                 </button>
               </div>
             </form>
+          )}
+
+          {tab === "materials" && (
+            <MaterialsAdminTab
+              adminToken={adminToken}
+              materials={materials}
+              onMutated={async () => {
+                await loadAllItems();
+                await onCatalogMutated();
+              }}
+              onError={setPageError}
+              onNotice={setPageNotice}
+            />
+          )}
+
+          {tab === "finishes" && (
+            <FinishesAdminTab
+              adminToken={adminToken}
+              finishes={finishes}
+              onMutated={async () => {
+                await loadAllItems();
+                await onCatalogMutated();
+              }}
+              onError={setPageError}
+              onNotice={setPageNotice}
+            />
           )}
         </div>
       )}

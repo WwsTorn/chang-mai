@@ -10,7 +10,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import type { AssetKind, FurnitureAsset } from "@chang-mai/shared";
+import type { AssetKind, ColorFinishOption, FurnitureAsset } from "@chang-mai/shared";
 import {
   deleteFurnitureAsset,
   updateFurnitureAsset,
@@ -20,6 +20,7 @@ import {
 interface AssetUploaderProps {
   furnitureId: string;
   assets: FurnitureAsset[];
+  finishes?: ColorFinishOption[];
   adminToken: string;
   onAssetsChanged: () => Promise<void> | void;
 }
@@ -47,6 +48,7 @@ function formatFileSize(bytes: number): string {
 export function AssetUploader({
   furnitureId,
   assets,
+  finishes = [],
   adminToken,
   onAssetsChanged,
 }: AssetUploaderProps) {
@@ -54,6 +56,7 @@ export function AssetUploader({
   const [dragging, setDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [kind, setKind] = useState<AssetKind>("blueprint_2d");
+  const [finishId, setFinishId] = useState<string>("");
   const [title, setTitle] = useState("");
   const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
@@ -87,10 +90,12 @@ export function AssetUploader({
         title: title.trim() || selectedFile.name,
         caption: caption.trim() || undefined,
         sortOrder: kind === "cover" ? 0 : sortedAssets.length,
+        finishId: finishId || null,
       });
       setSelectedFile(null);
       setTitle("");
       setCaption("");
+      setFinishId("");
       if (inputRef.current) inputRef.current.value = "";
       setNotice("อัปโหลดไฟล์แปลนเรียบร้อยแล้ว");
       await onAssetsChanged();
@@ -201,7 +206,7 @@ export function AssetUploader({
           </p>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block text-xs">
             <span className="mb-1 block font-semibold text-wood-text">ประเภทไฟล์</span>
             <select
@@ -212,6 +217,22 @@ export function AssetUploader({
               {KIND_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block text-xs">
+            <span className="mb-1 block font-semibold text-wood-text">สีที่เกี่ยวข้อง (ถ้ามี)</span>
+            <select
+              value={finishId}
+              onChange={(e) => setFinishId(e.target.value)}
+              className="w-full rounded-lg border border-wood-border bg-wood-surface px-2.5 py-2 text-xs text-wood-text focus:border-wood-accent focus:outline-none"
+            >
+              <option value="">ไม่ระบุสี</option>
+              {finishes.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.nameTh}
                 </option>
               ))}
             </select>

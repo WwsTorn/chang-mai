@@ -1,16 +1,11 @@
-import { useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  Info,
-  ShieldAlert,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, CheckCircle2, Clock, Info, ShieldAlert } from "lucide-react";
 import type {
   ChecklistStep,
+  ColorFinishOption,
   DisplayUnit,
   FurnitureItem,
+  MaterialOption,
   SkillTier,
   WorkshopLevel,
 } from "@chang-mai/shared";
@@ -19,46 +14,38 @@ import { CutLayoutSvg } from "../components/CutLayoutSvg";
 import { AssemblyDiagramSvg } from "../components/AssemblyDiagramSvg";
 import { ActionableTabs } from "../components/ActionableTabs";
 import { BlueprintGallery } from "../components/BlueprintGallery";
-import {
-  evaluateWorkshopCompatibility,
-  SKILL_TIER_LABELS,
-} from "../lib/workshop";
+import { FurnitureCustomizer } from "../components/FurnitureCustomizer";
+import { applyCustomization, type CustomizationState } from "../lib/customizer";
+import { evaluateWorkshopCompatibility, SKILL_TIER_LABELS } from "../lib/workshop";
 import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/format";
 
 interface DetailPageProps {
   item: FurnitureItem;
+  materials: MaterialOption[];
+  finishes: ColorFinishOption[];
   workshop: WorkshopLevel;
   onWorkshopChange: (next: WorkshopLevel) => void;
-  importWarnings?: string[];
   onBack: () => void;
 }
 
-const SOURCE_BADGES: Record<NonNullable<FurnitureItem["source"]>["kind"], { label: string; className: string }> = {
-  catalog: {
-    label: "Catalog",
-    className: "bg-wood-soft text-wood-accent-dark border-wood-border",
-  },
-  sketchup_demo: {
-    label: "SketchUp Demo (.skp)",
-    className: "bg-amber-50 text-amber-800 border-amber-200",
-  },
-  csv_import: {
-    label: "CSV Import",
-    className: "bg-sky-50 text-sky-800 border-sky-200",
-  },
-  json_import: {
-    label: "JSON Import",
-    className: "bg-indigo-50 text-indigo-800 border-indigo-200",
-  },
-};
-
 const TIER_ORDER: SkillTier[] = ["beginner", "intermediate", "pro"];
+
+function makeInitialCustomization(item: FurnitureItem): CustomizationState {
+  return {
+    widthMm: item.overallSizeMm.widthMm,
+    depthMm: item.overallSizeMm.depthMm,
+    heightMm: item.overallSizeMm.heightMm,
+    materialId: item.defaultMaterialId ?? null,
+    finishId: item.defaultFinishId ?? null,
+  };
+}
 
 export function DetailPage({
   item,
+  materials,
+  finishes,
   workshop,
   onWorkshopChange,
-  importWarnings = [],
   onBack,
 }: DetailPageProps) {
   const [activeTier, setActiveTier] = useState<SkillTier>("beginner");
@@ -67,9 +54,33 @@ export function DetailPage({
   const [activeStepId, setActiveStepId] = useState<string | null>(
     item.tiers.beginner.checklist[0]?.id ?? null
   );
+  const [customization, setCustomization] = useState<CustomizationState>(() =>
+    makeInitialCustomization(item)
+  );
 
-  const tierPlan = item.tiers[activeTier];
-  const budget = useMemo(() => calculateBudget(tierPlan.shoppingList), [tierPlan.shoppingList]);
+  useEffect(() => {
+    setCustomization(makeInitialCustomization(item));
+    setUnit(item.defaultUnit);
+    setSelectedPartId(null);
+    setActiveStepId(item.tiers[activeTier].checklist[0]?.id ?? null);
+    // Reset only when switching to a different furniture item
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id]);
+
+  const baseTierPlan = item.tiers[activeTier];
+  const customized = useMemo(
+    () =>
+      applyCustomization(item, baseTierPlan, customization, materials, finishes),
+    [item, baseTierPlan, customization, materials, finishes]
+  );
+
+  const displayItem = customized.item;
+  const tierPlan = customized.tierPlan;
+
+  const budget = useMemo(
+    () => calculateBudget(tierPlan.shoppingList),
+    [tierPlan.shoppingList]
+  );
   const compatibility = useMemo(
     () => evaluateWorkshopCompatibility(tierPlan, workshop),
     [tierPlan, workshop]
@@ -78,8 +89,12 @@ export function DetailPage({
   const activeStep: ChecklistStep | undefined =
     tierPlan.checklist.find((s) => s.id === activeStepId) ?? tierPlan.checklist[0];
 
-  const sourceKind = item.source?.kind ?? "catalog";
-  const sourceBadge = SOURCE_BADGES[sourceKind];
+  const customBadge = [
+    customized.selectedMaterial?.nameTh,
+    customized.selectedFinish?.nameTh,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   function handleTierChange(tier: SkillTier) {
     setActiveTier(tier);
@@ -98,51 +113,37 @@ export function DetailPage({
         กลับไปหน้าแคตตาล็อก
       </button>
 
-      {/* Import warnings */}
-      {importWarnings.length > 0 && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-            <ul className="list-inside list-disc space-y-1">
-              {importWarnings.map((w, i) => (
-                <li key={i}>{w}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-
       {/* Header */}
       <header className="print-break-inside-avoid rounded-2xl border border-wood-border bg-wood-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${sourceBadge.className}`}>
-            {sourceBadge.label}
+          <span className="rounded-full border border-wood-border bg-wood-soft px-2.5 py-0.5 font-semibold text-wood-accent-dark">
+            Catalog
           </span>
-          {item.source?.originalFileName && (
-            <span className="font-mono text-[11px] text-wood-muted">
-              {item.source.originalFileName}
+          {customized.isCustomized && (
+            <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-semibold text-sky-800">
+              ปรับแต่งสเปกแล้ว
             </span>
           )}
           <span className="rounded-full border border-wood-border bg-wood-bg px-2.5 py-0.5 font-medium text-wood-muted">
-            ราคา: {item.reviewMeta.status === "draft" ? "Draft / ประมาณการ" : "Reviewed"}
+            ราคา: {displayItem.reviewMeta.status === "draft" ? "Draft / ประมาณการ" : "Reviewed"}
           </span>
         </div>
 
         <h1 className="mt-3 text-2xl font-bold text-wood-text sm:text-3xl">
-          {item.nameTh}
+          {displayItem.nameTh}
         </h1>
-        <p className="text-sm text-wood-muted">{item.nameEn}</p>
+        <p className="text-sm text-wood-muted">{displayItem.nameEn}</p>
         <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-wood-muted">
-          {item.summary}
+          {displayItem.summary}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
           <span className="rounded-lg bg-wood-bg px-3 py-1.5 font-mono font-medium text-wood-text">
             ขนาดรวม{" "}
             {formatOverallSize(
-              item.overallSizeMm.widthMm,
-              item.overallSizeMm.depthMm,
-              item.overallSizeMm.heightMm,
+              displayItem.overallSizeMm.widthMm,
+              displayItem.overallSizeMm.depthMm,
+              displayItem.overallSizeMm.heightMm,
               unit
             )}
           </span>
@@ -155,6 +156,23 @@ export function DetailPage({
           </span>
         </div>
       </header>
+
+      {/* User Customizer */}
+      <FurnitureCustomizer
+        value={{
+          ...customization,
+          widthMm: displayItem.overallSizeMm.widthMm,
+          depthMm: displayItem.overallSizeMm.depthMm,
+          heightMm: displayItem.overallSizeMm.heightMm,
+        }}
+        bounds={customized.bounds}
+        unit={unit}
+        materials={materials}
+        finishes={finishes}
+        isCustomized={customized.isCustomized}
+        onChange={setCustomization}
+        onReset={() => setCustomization(makeInitialCustomization(item))}
+      />
 
       {/* Skill Tier Tabs (3 levels) */}
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
@@ -269,10 +287,12 @@ export function DetailPage({
       {/* Visual Diagrams */}
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
         <AssemblyDiagramSvg
-          item={item}
+          item={displayItem}
           tierPlan={tierPlan}
           activeStep={activeStep}
           unit={unit}
+          palette={customized.palette}
+          customBadge={customBadge || undefined}
         />
       </section>
 
@@ -287,7 +307,7 @@ export function DetailPage({
 
       {/* Actionable Tabs */}
       <ActionableTabs
-        item={item}
+        item={displayItem}
         tierPlan={tierPlan}
         unit={unit}
         onUnitChange={setUnit}

@@ -7,29 +7,77 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Material {
+  id              String          @id @default(uuid())
+  code            String          @unique
+  nameTh          String          @map("name_th")
+  nameEn          String          @map("name_en")
+  thicknessMm     Int             @default(18) @map("thickness_mm")
+  sheetWidthMm    Int             @default(1220) @map("sheet_width_mm")
+  sheetHeightMm   Int             @default(2440) @map("sheet_height_mm")
+  priceMinThb     Int             @map("price_min_thb")
+  priceMaxThb     Int             @map("price_max_thb")
+  priceMultiplier Float           @default(1) @map("price_multiplier")
+  supplierNote    String?         @map("supplier_note")
+  isActive        Boolean         @default(true) @map("is_active")
+  sortOrder       Int             @default(0) @map("sort_order")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  furnitureItems  FurnitureItem[]
+
+  @@index([isActive, sortOrder])
+  @@map("materials")
+}
+
+model ColorFinish {
+  id              String           @id @default(uuid())
+  code            String           @unique
+  nameTh          String           @map("name_th")
+  nameEn          String           @map("name_en")
+  finishType      String           @map("finish_type")
+  swatchHex       String           @map("swatch_hex")
+  svgPalette      Json             @map("svg_palette")
+  extraCostMinThb Int              @default(0) @map("extra_cost_min_thb")
+  extraCostMaxThb Int              @default(0) @map("extra_cost_max_thb")
+  isActive        Boolean          @default(true) @map("is_active")
+  sortOrder       Int              @default(0) @map("sort_order")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  furnitureItems  FurnitureItem[]
+  assets          FurnitureAsset[]
+
+  @@index([isActive, sortOrder])
+  @@map("color_finishes")
+}
+
 model FurnitureItem {
-  id               String           @id @default(uuid())
-  slug             String           @unique
-  nameTh           String           @map("name_th")
-  nameEn           String           @map("name_en")
-  category         String
-  complexity       String
-  defaultUnit      String           @default("mm") @map("default_unit")
-  widthMm          Int              @map("width_mm")
-  depthMm          Int              @map("depth_mm")
-  heightMm         Int              @map("height_mm")
-  summary          String
-  tags             String[]         @default([])
-  status           String           @default("published")
-  reviewStatus     String           @default("draft") @map("review_status")
-  priceDisclaimer  String           @map("price_disclaimer")
-  lastReviewedAt   DateTime?        @map("last_reviewed_at")
-  sourceKind       String           @default("catalog") @map("source_kind")
-  originalFileName String?          @map("original_file_name")
-  tiers            Json
-  createdAt        DateTime         @default(now()) @map("created_at")
-  updatedAt        DateTime         @updatedAt @map("updated_at")
-  assets           FurnitureAsset[]
+  id                String           @id @default(uuid())
+  slug              String           @unique
+  nameTh            String           @map("name_th")
+  nameEn            String           @map("name_en")
+  category          String
+  complexity        String
+  defaultUnit       String           @default("mm") @map("default_unit")
+  widthMm           Int              @map("width_mm")
+  depthMm           Int              @map("depth_mm")
+  heightMm          Int              @map("height_mm")
+  sizeConstraints   Json?            @map("size_constraints")
+  defaultMaterialId String?          @map("default_material_id")
+  defaultMaterial   Material?        @relation(fields: [defaultMaterialId], references: [id], onDelete: SetNull)
+  defaultFinishId   String?          @map("default_finish_id")
+  defaultFinish     ColorFinish?     @relation(fields: [defaultFinishId], references: [id], onDelete: SetNull)
+  summary           String
+  tags              String[]         @default([])
+  status            String           @default("published")
+  reviewStatus      String           @default("draft") @map("review_status")
+  priceDisclaimer   String           @map("price_disclaimer")
+  lastReviewedAt    DateTime?        @map("last_reviewed_at")
+  sourceKind        String           @default("catalog") @map("source_kind")
+  originalFileName  String?          @map("original_file_name")
+  tiers             Json
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  assets            FurnitureAsset[]
 
   @@index([category, complexity, status])
   @@map("furniture_items")
@@ -39,6 +87,8 @@ model FurnitureAsset {
   id          String        @id @default(uuid())
   furnitureId String        @map("furniture_id")
   furniture   FurnitureItem @relation(fields: [furnitureId], references: [id], onDelete: Cascade)
+  finishId    String?       @map("finish_id")
+  finish      ColorFinish?  @relation(fields: [finishId], references: [id], onDelete: SetNull)
   kind        String
   title       String
   caption     String?

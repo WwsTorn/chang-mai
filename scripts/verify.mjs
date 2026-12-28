@@ -113,6 +113,10 @@ if (!DATA_ONLY) {
   if (runNodeScript(VITE_BIN, ["build"], WEB_DIR) !== 0) {
     process.exit(1);
   }
+  console.log("Running tests for @chang-mai/web...");
+  if (runNodeScript(VITEST_BIN, ["run"], WEB_DIR) !== 0) {
+    process.exit(1);
+  }
 
   if (existsSync(path.join(API_DIR, "package.json"))) {
     console.log("Validating Prisma schema for @chang-mai/api...");

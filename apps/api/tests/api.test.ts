@@ -4,18 +4,27 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { FurnitureAsset, FurnitureItem } from "@chang-mai/shared";
+import type {
+  ColorFinishOption,
+  FurnitureAsset,
+  FurnitureItem,
+  MaterialOption,
+} from "@chang-mai/shared";
 import { createApp } from "../src/app.js";
 import { LocalStorageAdapter } from "../src/storage/local.js";
 import type {
   CreateAssetInput,
+  CreateFinishInput,
   CreateFurnitureInput,
+  CreateMaterialInput,
   FurnitureListFilter,
   FurnitureRepository,
   FurnitureWithStoredAssets,
   StoredAssetRecord,
   UpdateAssetInput,
+  UpdateFinishInput,
   UpdateFurnitureInput,
+  UpdateMaterialInput,
 } from "../src/repositories/furnitureRepo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -27,6 +36,8 @@ const SEED_WALL_SHELF_PATH = path.resolve(
 class InMemoryFurnitureRepository implements FurnitureRepository {
   private items = new Map<string, FurnitureItem>();
   private assets = new Map<string, StoredAssetRecord>();
+  private materials = new Map<string, MaterialOption>();
+  private finishes = new Map<string, ColorFinishOption>();
 
   constructor(private readonly storage: LocalStorageAdapter) {}
 
@@ -104,6 +115,7 @@ class InMemoryFurnitureRepository implements FurnitureRepository {
     const record: StoredAssetRecord = {
       id,
       furnitureId: input.furnitureId,
+      finishId: input.finishId ?? null,
       kind: input.kind,
       title: input.title,
       caption: input.caption ?? null,
@@ -149,6 +161,62 @@ class InMemoryFurnitureRepository implements FurnitureRepository {
     if (existing && existing.furnitureId === furnitureId) {
       this.assets.delete(assetId);
     }
+  }
+
+  async listMaterials(activeOnly = false): Promise<MaterialOption[]> {
+    return [...this.materials.values()]
+      .filter((m) => (activeOnly ? m.isActive : true))
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async createMaterial(input: CreateMaterialInput): Promise<MaterialOption> {
+    const id = randomUUID();
+    const record: MaterialOption = { ...input, id };
+    this.materials.set(id, record);
+    return record;
+  }
+
+  async updateMaterial(
+    id: string,
+    input: UpdateMaterialInput
+  ): Promise<MaterialOption | null> {
+    const existing = this.materials.get(id);
+    if (!existing) return null;
+    const updated: MaterialOption = { ...existing, ...input, id };
+    this.materials.set(id, updated);
+    return updated;
+  }
+
+  async deleteMaterial(id: string): Promise<void> {
+    this.materials.delete(id);
+  }
+
+  async listFinishes(activeOnly = false): Promise<ColorFinishOption[]> {
+    return [...this.finishes.values()]
+      .filter((f) => (activeOnly ? f.isActive : true))
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+  async createFinish(input: CreateFinishInput): Promise<ColorFinishOption> {
+    const id = randomUUID();
+    const record: ColorFinishOption = { ...input, id };
+    this.finishes.set(id, record);
+    return record;
+  }
+
+  async updateFinish(
+    id: string,
+    input: UpdateFinishInput
+  ): Promise<ColorFinishOption | null> {
+    const existing = this.finishes.get(id);
+    if (!existing) return null;
+    const updated: ColorFinishOption = { ...existing, ...input, id };
+    this.finishes.set(id, updated);
+    return updated;
+  }
+
+  async deleteFinish(id: string): Promise<void> {
+    this.finishes.delete(id);
   }
 }
 
@@ -208,7 +276,140 @@ describe("Chang Mai API", () => {
     expect(await ok.json()).toEqual({ ok: true });
   });
 
-  it("POST /api/furniture validates auth and Zod schema, then creates and queries item", async () => {
+  it("supports full CRUD for /api/materials with auth and activeOnly filtering", async () => {
+    const unauth = await app.request("/api/materials", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: "teak" }),
+    });
+    expect(unauth.status).toBe(401);
+
+    const bad = await app.request("/api/materials", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ADMIN_TOKEN}`,
+      },
+      body: JSON.stringify({ code: "bad", nameTh: "x", nameEn: "x", priceMinThb: 500, priceMaxThb: 100 }),
+    });
+    expect(bad.status).toBe(400);
+
+    const createRes = await app.request("/api/materials", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ADMIN_TOKEN}`,
+      },
+      body: JSON.stringify({
+        code: "teak_test",
+        nameTh: "ไม้สักทดสอบ",
+        nameEn: "Teak Test",
+        thicknessMm: 20,
+        sheetWidthMm: 1220,
+        sheetHeightMm: 2440,
+        priceMinThb: 1800,
+        priceMaxThb: 2400,
+        priceMultiplier: 1.8,
+        isActive: true,
+        sortOrder: 0,
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const { item: mat } = (await createRes.json()) as { item: MaterialOption };
+
+    const patchRes = await app.request(`/api/materials/${mat.id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ADMIN_TOKEN}`,
+      },
+      body: JSON.stringify({ isActive: false, priceMaxThb: 2600 }),
+    });
+    expect(patchRes.status).toBe(200);
+
+    const activeList = (await (await app.request("/api/materials?activeOnly=true")).json()) as {
+      items: MaterialOption[];
+    };
+    expect(activeList.items).toHaveLength(0);
+
+    const allList = (await (await app.request("/api/materials")).json()) as {
+      items: MaterialOption[];
+    };
+    expect(allList.items).toHaveLength(1);
+    expect(allList.items[0].priceMaxThb).toBe(2600);
+
+    const delRes = await app.request(`/api/materials/${mat.id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${ADMIN_TOKEN}` },
+    });
+    expect(delRes.status).toBe(200);
+  });
+
+  it("supports full CRUD for /api/finishes with hex validation", async () => {
+    const badHex = await app.request("/api/finishes", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ADMIN_TOKEN}`,
+      },
+      body: JSON.stringify({
+        code: "bad",
+        nameTh: "สีผิด",
+        nameEn: "Bad",
+        finishType: "opaque_paint",
+        swatchHex: "not-a-hex",
+        svgPalette: {
+          top: "#ffffff",
+          front: "#ffffff",
+          side: "#ffffff",
+          accent: "#ffffff",
+          stroke: "#000000",
+        },
+      }),
+    });
+    expect(badHex.status).toBe(400);
+
+    const createRes = await app.request("/api/finishes", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ADMIN_TOKEN}`,
+      },
+      body: JSON.stringify({
+        code: "walnut_test",
+        nameTh: "วอลนัททดสอบ",
+        nameEn: "Walnut Test",
+        finishType: "wood_stain",
+        swatchHex: "#6f4a2e",
+        svgPalette: {
+          top: "#8a6040",
+          front: "#6f4a2e",
+          side: "#593922",
+          accent: "#472c1a",
+          stroke: "#2d1a0e",
+        },
+        extraCostMinThb: 150,
+        extraCostMaxThb: 300,
+        isActive: true,
+        sortOrder: 0,
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const { item: fin } = (await createRes.json()) as { item: ColorFinishOption };
+
+    const listRes = await app.request("/api/finishes?activeOnly=true");
+    expect(listRes.status).toBe(200);
+    const listJson = (await listRes.json()) as { items: ColorFinishOption[] };
+    expect(listJson.items).toHaveLength(1);
+
+    const delRes = await app.request(`/api/finishes/${fin.id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${ADMIN_TOKEN}` },
+    });
+    expect(delRes.status).toBe(200);
+  });
+
+  it("POST /api/furniture validates auth, Zod schema, and sizeConstraints, then queries item", async () => {
     const noAuth = await app.request("/api/furniture", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -232,12 +433,16 @@ describe("Chang Mai API", () => {
         "Content-Type": "application/json",
         Authorization: `Bearer ${ADMIN_TOKEN}`,
       },
-      body: JSON.stringify(seedItem),
+      body: JSON.stringify({
+        ...seedItem,
+        sizeConstraints: { minWidthMm: 400, maxWidthMm: 1600 },
+      }),
     });
     expect(createdRes.status).toBe(201);
     const createdJson = (await createdRes.json()) as { item: FurnitureItem };
     createdId = createdJson.item.id;
     expect(createdJson.item.slug).toBe(seedItem.slug);
+    expect(createdJson.item.sizeConstraints?.maxWidthMm).toBe(1600);
 
     const listRes = await app.request(`/api/furniture?category=${seedItem.category}&q=wall`);
     expect(listRes.status).toBe(200);
@@ -250,10 +455,11 @@ describe("Chang Mai API", () => {
     expect(detailJson.item.id).toBe(createdId);
   });
 
-  it("POST /api/furniture/:id/assets uploads valid PNG/PDF and rejects invalid/oversized files", async () => {
+  it("POST /api/furniture/:id/assets uploads valid PNG/PDF with finishId and rejects invalid/oversized files", async () => {
     const pngForm = new FormData();
     pngForm.set("kind", "cover");
     pngForm.set("title", "ภาพปกตัวอย่าง");
+    pngForm.set("finishId", "fin-walnut");
     pngForm.set("file", new File([VALID_PNG_BYTES], "cover.png", { type: "image/png" }));
 
     const pngRes = await app.request(`/api/furniture/${createdId}/assets`, {
@@ -265,6 +471,7 @@ describe("Chang Mai API", () => {
     const pngJson = (await pngRes.json()) as { asset: FurnitureAsset };
     uploadedPngAssetId = pngJson.asset.id;
     uploadedPngUrl = pngJson.asset.url;
+    expect(pngJson.asset.finishId).toBe("fin-walnut");
     expect(uploadedPngUrl).toMatch(/^\/uploads\/furniture\/.+\.png$/);
 
     const servedPng = await app.request(uploadedPngUrl);
