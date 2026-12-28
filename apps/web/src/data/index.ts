@@ -13,8 +13,6 @@ export const CATALOG_ITEMS: FurnitureItem[] = [
   deskWithDrawer as FurnitureItem,
 ];
 
-export const SAMPLE_SKETCHUP_ITEM: FurnitureItem = sampleCabinet as FurnitureItem;
-
 export const ALL_SEEDED_ITEMS: FurnitureItem[] = CATALOG_ITEMS;
 
 export function findSeededItemBySlug(slug: string): FurnitureItem | undefined {

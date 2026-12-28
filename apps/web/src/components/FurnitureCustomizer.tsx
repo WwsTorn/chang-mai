@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RotateCcw, Ruler, ShieldPlus, SlidersHorizontal, Trees } from "lucide-react";
+import { RotateCcw, Ruler, ShieldPlus, SlidersHorizontal, Trees, Calculator } from "lucide-react";
 import type { DisplayUnit, LoadDuty, MaterialOption } from "@chang-mai/shared";
 import type { CustomizationState, EffectiveSizeBounds } from "../lib/customizer";
 import type { LoadCapacitySummary } from "../lib/loadCapacity";
@@ -14,6 +14,7 @@ interface FurnitureCustomizerProps {
   isCustomized: boolean;
   onChange: (next: CustomizationState) => void;
   onReset: () => void;
+  onOpenPhysics?: () => void;
 }
 
 function fromDisplayVal(raw: number, unit: DisplayUnit): number {
@@ -29,6 +30,7 @@ export function FurnitureCustomizer({
   isCustomized,
   onChange,
   onReset,
+  onOpenPhysics,
 }: FurnitureCustomizerProps) {
   const [drafts, setDrafts] = useState({
     widthMm: formatUnitValue(value.widthMm, unit),
@@ -218,9 +220,21 @@ export function FurnitureCustomizer({
               <ShieldPlus className="h-3.5 w-3.5 text-wood-accent" aria-hidden="true" />
               ระดับการรับน้ำหนัก
             </p>
-            <span className="text-[11px] font-medium text-wood-muted">
-              {loadCapacity.breakdownTh}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-medium text-wood-muted">
+                {loadCapacity.breakdownTh}
+              </span>
+              {onOpenPhysics && (
+                <button
+                  type="button"
+                  onClick={onOpenPhysics}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-900 transition hover:bg-sky-100"
+                >
+                  <Calculator className="h-3.5 w-3.5 text-sky-700" aria-hidden="true" />
+                  คำนวณฟิสิกส์โครงสร้าง
+                </button>
+              )}
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(["normal", "heavy"] as LoadDuty[]).map((duty) => {
