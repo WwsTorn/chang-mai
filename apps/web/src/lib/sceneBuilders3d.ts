@@ -11,6 +11,10 @@ export interface AnimatedPart3D {
   appearAtStage: number;
   hiddenInStages?: number[];
   enterAtStage?: number;
+  /** Optional Y-axis angle (radians) held open before closeAtStage. */
+  openAngleY?: number;
+  /** Optional stage at which the part swings smoothly from openAngleY to 0. */
+  closeAtStage?: number;
 }
 
 export interface AnimatedFastener3D {
@@ -925,28 +929,48 @@ export function buildDoubleDoorCabinet3D(
       addScrew(fasteners, rootGroup, 0.022, new THREE.Vector3(side * (innerW / 2 - 0.01), hy, hingePlateZ), new THREE.Vector3(side, 0, 0), 0.06, 5, mats.screwMat, mats.slotMat);
     }
 
-    const door = new THREE.Group();
+    // Door pivot placed at outer hinge edge so door swings outward cleanly
+    const doorPivot = new THREE.Group();
     const panel = makeBoard(doorW, doorH, t, mats.woodMainMat, mats.edgeMat);
+    panel.position.set(-side * (doorW / 2), 0, t / 2);
     const handle = new THREE.Mesh(
       new THREE.BoxGeometry(0.012, Math.min(0.11, H * 0.14), 0.018),
       mats.metalMat
     );
-    handle.position.set(-side * (doorW / 2 - 0.042), 0, t / 2 + 0.012);
-    door.add(panel, handle);
+    handle.position.set(-side * (doorW - 0.042), 0, t + 0.012);
+    doorPivot.add(panel, handle);
 
-    // 35 mm cup hinges on inside face of doors
+    // 35 mm cup hinges + metallic arms on inside face of doors
     for (const hy of hingeYs) {
       const cup = new THREE.Mesh(
         new THREE.CylinderGeometry(0.0175, 0.0175, 0.011, 16),
         mats.metalMat
       );
       cup.rotation.x = Math.PI / 2;
-      cup.position.set(side * (doorW / 2 - 0.0215), hy - H / 2, -t / 2 - 0.004);
-      door.add(cup);
+      cup.position.set(-side * 0.0215, hy - H / 2, -0.002);
+      doorPivot.add(cup);
+
+      const arm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.022, 0.014, 0.018),
+        mats.metalMat
+      );
+      arm.position.set(-side * 0.01, hy - H / 2, -0.011);
+      doorPivot.add(arm);
     }
 
-    door.position.set(side * (centerGap / 2 + doorW / 2), H / 2, doorZ);
-    addPart(parts, door, rootGroup, new THREE.Vector3(side * 0.24, 0, 0.3), new THREE.Vector3(side * 0.18, 0, 0.24), 5, [1, 2, 3, 4], 5);
+    doorPivot.position.set(side * (W / 2 - outerGap), H / 2, doorZ - t / 2);
+    rootGroup.add(doorPivot);
+    parts.push({
+      group: doorPivot,
+      restPos: doorPivot.position.clone(),
+      entryOffset: new THREE.Vector3(side * 0.16, 0, 0.24),
+      laminateOffset: new THREE.Vector3(side * 0.18, 0, 0.24),
+      appearAtStage: 5,
+      hiddenInStages: [1, 2, 3, 4],
+      enterAtStage: 5,
+      openAngleY: side * Math.PI * 0.42,
+      closeAtStage: 6,
+    });
   }
 
   const shelfCallout = createCalloutSprite("ชั้นกลาง H/2");
@@ -954,10 +978,15 @@ export function buildDoubleDoorCabinet3D(
   rootGroup.add(shelfCallout);
   callouts.push({ sprite: shelfCallout, minStage: 4, maxStage: 4 });
 
+  const hingeCallout = createCalloutSprite("บานพับถ้วย Ø35mm · ฐานลึก 37 mm");
+  hingeCallout.position.set(W / 2 + 0.08, H * 0.88, doorZ + 0.04);
+  rootGroup.add(hingeCallout);
+  callouts.push({ sprite: hingeCallout, minStage: 5, maxStage: 5 });
+
   const gapCallout = createCalloutSprite("ช่องไฟกลาง 4 mm · ขอบนอก 2 mm");
   gapCallout.position.set(0, H + 0.09, doorZ + 0.02);
   rootGroup.add(gapCallout);
-  callouts.push({ sprite: gapCallout, minStage: 5, maxStage: 5 });
+  callouts.push({ sprite: gapCallout, minStage: 6, maxStage: 6 });
 
   return { parts, fasteners, glue, callouts };
 }

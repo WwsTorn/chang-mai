@@ -405,6 +405,18 @@ export default function AssemblyViewer3D({
           target.addScaledVector(p.entryOffset, 1 - partEased);
         }
         p.group.position.copy(target);
+
+        if (p.openAngleY !== undefined) {
+          if (curStage === 0) {
+            p.group.rotation.y = 0;
+          } else if (p.closeAtStage !== undefined && curStage === p.closeAtStage) {
+            p.group.rotation.y = p.openAngleY * (1 - partEased);
+          } else if (p.closeAtStage !== undefined && curStage > p.closeAtStage) {
+            p.group.rotation.y = 0;
+          } else {
+            p.group.rotation.y = p.openAngleY;
+          }
+        }
       }
 
       for (const f of animatedFasteners) {
