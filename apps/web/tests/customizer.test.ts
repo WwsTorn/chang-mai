@@ -11,6 +11,7 @@ import { ALL_SEEDED_ITEMS, CATALOG_ITEMS } from "../src/data";
 import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
 import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
 import { parseCutListCsv } from "../src/lib/importer";
+import { sortFurnitureByComplexity } from "../src/pages/CatalogPage";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WALL_SHELF_PATH = path.resolve(
@@ -275,5 +276,25 @@ describe("Furniture customizer", () => {
     expect([...new Set(catalogSlugs)].length).toBe(catalogSlugs.length);
     expect([...catalogSlugs].sort()).toEqual(fileSlugs);
     expect(ALL_SEEDED_ITEMS.length).toBe(CATALOG_ITEMS.length);
+  });
+
+  it("sorts catalog furniture from easy to hard complexity and beginner estimated hours", () => {
+    const reversed = [...CATALOG_ITEMS].reverse();
+    const sorted = sortFurnitureByComplexity(reversed);
+
+    expect(sorted.map((i) => i.complexity)).toEqual([
+      "low",
+      "low",
+      "medium",
+      "medium",
+      "high",
+    ]);
+    expect(sorted.map((i) => i.slug)).toEqual([
+      "wall-shelf",
+      "open-cabinet-40x30x54",
+      "wood-bench",
+      "sample-cabinet",
+      "desk-with-drawer",
+    ]);
   });
 });

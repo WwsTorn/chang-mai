@@ -44,6 +44,22 @@ const COMPLEXITY_LABELS: Record<ComplexityLevel, string> = {
   high: "ซับซ้อน",
 };
 
+const COMPLEXITY_ORDER: Record<ComplexityLevel, number> = {
+  low: 0,
+  medium: 1,
+  high: 2,
+};
+
+export function sortFurnitureByComplexity(items: FurnitureItem[]): FurnitureItem[] {
+  return [...items].sort((a, b) => {
+    const byComplexity = COMPLEXITY_ORDER[a.complexity] - COMPLEXITY_ORDER[b.complexity];
+    if (byComplexity !== 0) return byComplexity;
+    const byHours = a.tiers.beginner.estimatedHours - b.tiers.beginner.estimatedHours;
+    if (byHours !== 0) return byHours;
+    return a.nameTh.localeCompare(b.nameTh, "th");
+  });
+}
+
 function CategoryIcon({ category }: { category: "all" | FurnitureCategory }) {
   return (
     <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
@@ -168,13 +184,14 @@ export function CatalogPage({
 
   const filteredCatalog = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return catalogItems.filter((item) => {
+    const filtered = catalogItems.filter((item) => {
       if (category !== "all" && item.category !== category) return false;
       if (complexity !== "all" && item.complexity !== complexity) return false;
       if (!q) return true;
       const haystack = `${item.nameTh} ${item.nameEn} ${item.summary} ${item.tags.join(" ")}`.toLowerCase();
       return haystack.includes(q);
     });
+    return sortFurnitureByComplexity(filtered);
   }, [catalogItems, query, category, complexity]);
 
   function renderCard(item: FurnitureItem) {

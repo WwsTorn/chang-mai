@@ -6,10 +6,10 @@ import deskWithDrawer from "./furniture/desk-with-drawer.json";
 import sampleCabinet from "./furniture/sample-cabinet.json";
 
 export const CATALOG_ITEMS: FurnitureItem[] = [
-  openCabinet as FurnitureItem,
-  sampleCabinet as FurnitureItem,
   wallShelf as FurnitureItem,
+  openCabinet as FurnitureItem,
   woodBench as FurnitureItem,
+  sampleCabinet as FurnitureItem,
   deskWithDrawer as FurnitureItem,
 ];
 
