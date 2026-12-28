@@ -7,6 +7,7 @@ import {
   DEFAULT_MATERIALS,
   type FurnitureItem,
 } from "@chang-mai/shared";
+import { ALL_SEEDED_ITEMS, CATALOG_ITEMS } from "../src/data";
 import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
 import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
 import { parseCutListCsv } from "../src/lib/importer";
@@ -260,5 +261,19 @@ describe("Furniture customizer", () => {
       "assemble_drawers",
       "complete",
     ]);
+  });
+
+  it("includes every furniture JSON (including sample-cabinet) in static CATALOG_ITEMS with no duplicates", () => {
+    const dir = path.resolve(__dirname, "../src/data/furniture");
+    const fileSlugs = readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => (JSON.parse(readFileSync(path.join(dir, f), "utf8")) as FurnitureItem).slug)
+      .sort();
+
+    const catalogSlugs = CATALOG_ITEMS.map((i) => i.slug);
+    expect(catalogSlugs).toContain("sample-cabinet");
+    expect([...new Set(catalogSlugs)].length).toBe(catalogSlugs.length);
+    expect([...catalogSlugs].sort()).toEqual(fileSlugs);
+    expect(ALL_SEEDED_ITEMS.length).toBe(CATALOG_ITEMS.length);
   });
 });
