@@ -209,7 +209,7 @@ function buildGeneratedItem(
     nameEn: baseName,
     category: "cabinet",
     complexity: cutList.length > 8 ? "high" : cutList.length > 4 ? "medium" : "low",
-    defaultUnit: "mm",
+    defaultUnit: "cm",
     overallSizeMm: {
       widthMm: Math.round(maxW),
       depthMm: Math.round(Math.min(maxW, Math.max(300, totalThickness * 4))),

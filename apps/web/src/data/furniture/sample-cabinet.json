@@ -5,7 +5,7 @@
   "nameEn": "Two-Door Storage Cabinet",
   "category": "cabinet",
   "complexity": "medium",
-  "defaultUnit": "mm",
+  "defaultUnit": "cm",
   "overallSizeMm": {
     "widthMm": 800,
     "depthMm": 400,

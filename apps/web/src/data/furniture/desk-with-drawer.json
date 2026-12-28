@@ -5,7 +5,7 @@
   "nameEn": "Work Desk with Drawer",
   "category": "desk",
   "complexity": "high",
-  "defaultUnit": "mm",
+  "defaultUnit": "cm",
   "overallSizeMm": {
     "widthMm": 1200,
     "depthMm": 600,

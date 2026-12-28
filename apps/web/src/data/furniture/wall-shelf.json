@@ -5,7 +5,7 @@
   "nameEn": "Wall Shelf",
   "category": "storage",
   "complexity": "low",
-  "defaultUnit": "mm",
+  "defaultUnit": "cm",
   "overallSizeMm": {
     "widthMm": 800,
     "depthMm": 220,

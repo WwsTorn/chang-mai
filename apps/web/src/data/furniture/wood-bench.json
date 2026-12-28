@@ -5,7 +5,7 @@
   "nameEn": "Solid Wood Bench",
   "category": "seating",
   "complexity": "medium",
-  "defaultUnit": "mm",
+  "defaultUnit": "cm",
   "overallSizeMm": {
     "widthMm": 1200,
     "depthMm": 350,
