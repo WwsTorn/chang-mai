@@ -223,9 +223,9 @@ export default function AssemblyViewer3D({
       opacity: 0.15,
     });
     const screwMat = new THREE.MeshStandardMaterial({
-      color: 0xd99b52,
-      roughness: 0.28,
-      metalness: 0.82,
+      color: 0xe0a958,
+      roughness: 0.22,
+      metalness: 0.88,
     });
     const slotMat = new THREE.MeshStandardMaterial({
       color: 0x261d14,
@@ -249,6 +249,16 @@ export default function AssemblyViewer3D({
       color: 0x374151,
       roughness: 0.36,
       metalness: 0.78,
+    });
+    const steelLightMat = new THREE.MeshStandardMaterial({
+      color: 0xb4bcc8,
+      roughness: 0.24,
+      metalness: 0.88,
+    });
+    const chromeBallMat = new THREE.MeshStandardMaterial({
+      color: 0xeff3f8,
+      roughness: 0.1,
+      metalness: 0.96,
     });
     const plugMat = new THREE.MeshStandardMaterial({
       color: 0xe5e7eb,
@@ -286,6 +296,8 @@ export default function AssemblyViewer3D({
         holeMat,
         glueMat,
         metalMat,
+        steelLightMat,
+        chromeBallMat,
         plugMat,
       };
       const built = isOpenCabinet
@@ -528,6 +540,8 @@ export default function AssemblyViewer3D({
       holeMat.dispose();
       glueMat.dispose();
       metalMat.dispose();
+      steelLightMat.dispose();
+      chromeBallMat.dispose();
       plugMat.dispose();
       allWoodMats.forEach((m) => m.dispose());
       renderer.dispose();

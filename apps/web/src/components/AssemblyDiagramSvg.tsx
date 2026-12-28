@@ -244,7 +244,7 @@ export function AssemblyDiagramSvg({
             );
           })()}
 
-          {/* === 4. IKEA-STYLE FULL-WIDTH TWO-DRAWER WORK DESK (desk) === */}
+          {/* === 4. MINIMAL FULL-WIDTH TWO-DRAWER WORK DESK (desk) === */}
           {!isOpenBox && item.category === "desk" && (() => {
             const topT = Math.max(5, Math.min(9, tPx));
             const apronH = Math.max(16, Math.min(28, drawH * 0.175));
@@ -275,7 +275,7 @@ export function AssemblyDiagramSvg({
                 <rect x={frontX} y={y0 + topT} width={drawW} height={apronH} rx="1" {...partStyle(isRoleActive("frame"), sideColor, strokeColor)} />
                 {/* Center divider */}
                 <rect x={frontX + drawW / 2 - divW / 2} y={y0 + topT} width={divW} height={apronH - 3} {...partStyle(isRoleActive("frame"), accentColor, strokeColor)} />
-                {/* Left & Right full-width inset drawers + IKEA top-center finger-pull cutouts */}
+                {/* Left & Right full-width inset drawers + top-center finger-pull cutouts */}
                 <rect x={frontX + divW} y={drY} width={bayW} height={drH} rx="1" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} />
                 <rect x={frontX + divW + (bayW - pullW) / 2} y={drY} width={pullW} height={pullH} rx="0.8" fill={strokeColor} opacity="0.65" />
                 <rect x={frontX + divW * 2 + bayW} y={drY} width={bayW} height={drH} rx="1" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} />
@@ -289,10 +289,11 @@ export function AssemblyDiagramSvg({
                 <rect x={sideLegX + sideLegW - legW} y={y0 + topT + apronH} width={legW} height={legH} rx="0.8" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
                 <rect x={sideLegX} y={y0 + topT + apronH} width={sideLegW} height={legW * 0.85} {...partStyle(isRoleActive("frame"), accentColor, strokeColor)} />
                 <rect x={sideLegX} y={tieY} width={sideLegW} height={legW * 0.85} {...partStyle(isRoleActive("frame"), accentColor, strokeColor)} />
-                {/* Apron box + dashed drawer profile + ball-bearing slide rail line */}
+                {/* Apron box + dashed drawer profile + lower-side ball-bearing slide rail indicator */}
                 <rect x={sideApronX} y={y0 + topT} width={sideApronW} height={apronH} rx="1" {...partStyle(isRoleActive("frame"), "#f6ede0", strokeColor)} />
                 <rect x={sideApronX + sideApronW - drSideW} y={drY} width={drSideW} height={drH} rx="0.8" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} strokeDasharray={isRoleActive("drawer") ? undefined : "3 2"} />
-                <line x1={sideApronX + sideApronW - drSideW + 2} y1={drY + drH * 0.55} x2={sideApronX + sideApronW - 2} y2={drY + drH * 0.55} stroke="#4b5563" strokeWidth="2" />
+                <line x1={sideApronX + sideApronW - drSideW + 2} y1={drY + drH * 0.78} x2={sideApronX + sideApronW - 2} y2={drY + drH * 0.78} stroke="#4b5563" strokeWidth="2.4" />
+                <line x1={sideApronX + sideApronW - drSideW + 3} y1={drY + drH * 0.78} x2={sideApronX + sideApronW - 3} y2={drY + drH * 0.78} stroke="#cbd5e1" strokeWidth="0.9" strokeDasharray="2 2" />
                 {/* Tabletop with subtle rear overhang */}
                 <rect x={sideX} y={y0} width={drawD} height={topT} rx="1" {...partStyle(isRoleActive("panel"), topColor, strokeColor)} />
               </g>

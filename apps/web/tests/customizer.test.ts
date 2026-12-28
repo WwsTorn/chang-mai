@@ -237,15 +237,21 @@ describe("Furniture customizer", () => {
     }
   });
 
-  it("defines IKEA-style full-width 2-drawer desk with 6 assembly stages", () => {
+  it("defines full-width 2-drawer desk with 6 assembly stages, lower-side slides, and no brand mentions", () => {
     const deskPath = path.resolve(__dirname, "../src/data/furniture/desk-with-drawer.json");
-    const desk = JSON.parse(readFileSync(deskPath, "utf8")) as FurnitureItem;
+    const raw = readFileSync(deskPath, "utf8");
+    const desk = JSON.parse(raw) as FurnitureItem;
     const beginner = desk.tiers.beginner;
     const drFront = beginner.cutList.find((c) => c.id === "dk-b-dr-front");
     const slideItem = beginner.shoppingList.find((s) => s.id === "dk-b-slide");
+    const step4 = beginner.checklist.find((s) => s.id === "dk-b-s4");
+    const step5 = beginner.checklist.find((s) => s.id === "dk-b-s5");
 
+    expect(raw).not.toMatch(/ikea/i);
     expect(drFront?.qty).toBe(2);
     expect(slideItem?.qty).toBe(2);
+    expect(step4?.detail).toContain("ส่วนล่าง");
+    expect(step5?.detail).toContain("ส่วนล่าง");
     expect(beginner.checklist.map((s) => s.assembly3d?.stage)).toEqual([
       "glue_frame",
       "assemble_frame",
