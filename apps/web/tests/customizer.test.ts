@@ -299,20 +299,38 @@ describe("Furniture customizer", () => {
     ]);
   });
 
-  it("recommends shop pre-cutting when user lacks circular or table saw", () => {
+  it("recommends shop pre-cutting in amber format and keeps copy accurate per tool level", () => {
     const drill = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "drill_basic");
-    const none = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "none");
+    const noneOpen = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "none");
+    const noneShelf = evaluateWorkshopCompatibility(baseItem.tiers.beginner, "none");
     const handheld = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "handheld_power");
     const fullShop = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "full_shop");
 
+    expect(drill.status).toBe("adapt");
     expect(drill.requiresCutService).toBe(true);
-    expect(drill.cutServiceNote).toContain("ร้านไม้");
-    expect(drill.cutServiceNote).toContain("ตัด");
-    expect(none.requiresCutService).toBe(true);
-    expect(none.cutServiceNote).toBeTruthy();
+    expect(drill.adaptationNote).toContain("ร้านไม้");
+    expect(drill.adaptationNote).toContain("ตัด");
+    expect(drill.alternative).toBeTruthy();
+
+    expect(noneOpen.status).toBe("adapt");
+    expect(noneOpen.requiresCutService).toBe(true);
+    expect(noneOpen.message).not.toContain("สว่านและเครื่องมือพื้นฐานครอบคลุม");
+    expect(noneOpen.adaptationNote).toBeTruthy();
+    expect(noneOpen.alternative).toBeTruthy();
+
+    expect(noneShelf.status).toBe("adapt");
+    expect(noneShelf.message).not.toContain("สว่านและเครื่องมือพื้นฐานครอบคลุม");
+    expect(noneShelf.adaptationNote).toBeTruthy();
+    expect(noneShelf.alternative).toBeTruthy();
+
+    expect(handheld.status).toBe("ok");
     expect(handheld.requiresCutService).toBe(false);
-    expect(handheld.cutServiceNote).toBeUndefined();
+    expect(handheld.adaptationNote).toBeUndefined();
+    expect(handheld.alternative).toBeUndefined();
+
+    expect(fullShop.status).toBe("ok");
     expect(fullShop.requiresCutService).toBe(false);
-    expect(fullShop.cutServiceNote).toBeUndefined();
+    expect(fullShop.adaptationNote).toBeUndefined();
+    expect(fullShop.alternative).toBeUndefined();
   });
 });
