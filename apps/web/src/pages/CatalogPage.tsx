@@ -99,10 +99,9 @@ function FurnitureThumb({ item }: { item: FurnitureItem }) {
       <ellipse cx="90" cy="96" rx="62" ry="6" fill="#e5d8c6" />
       {category === "storage" && (
         <g>
-          <rect x="35" y="48" width="110" height="10" rx="2" fill="#dfc097" stroke="#6c431d" strokeWidth="1.5" />
-          <rect x="46" y="34" width="88" height="14" rx="2" fill="#d5b58f" stroke="#6c431d" strokeWidth="1.2" />
-          <rect x="52" y="58" width="8" height="24" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.2" />
-          <rect x="120" y="58" width="8" height="24" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.2" />
+          <rect x="36" y="48" width="108" height="10" rx="2" fill="#dfc097" stroke="#6c431d" strokeWidth="1.5" />
+          <rect x="52" y="58" width="7" height="22" rx="1" fill="#4b5563" />
+          <rect x="121" y="58" width="7" height="22" rx="1" fill="#4b5563" />
         </g>
       )}
       {category === "seating" && (

@@ -250,6 +250,11 @@ export default function AssemblyViewer3D({
       roughness: 0.36,
       metalness: 0.78,
     });
+    const plugMat = new THREE.MeshStandardMaterial({
+      color: 0xe5e7eb,
+      roughness: 0.85,
+      metalness: 0.04,
+    });
 
     const animatedParts: AnimatedPart3D[] = [];
     const animatedFasteners: AnimatedFastener3D[] = [];
@@ -281,6 +286,7 @@ export default function AssemblyViewer3D({
         holeMat,
         glueMat,
         metalMat,
+        plugMat,
       };
       const built = isOpenCabinet
         ? buildOpenCabinet3D(rootGroup, dims, mats)
@@ -402,6 +408,20 @@ export default function AssemblyViewer3D({
       }
 
       for (const f of animatedFasteners) {
+        if (f.onlyInStage !== undefined) {
+          // Phase 1 animated drill bit: bore in (0..0.42s) then retract (0.42..0.72s) while spinning rapidly
+          const active = curStage === f.onlyInStage && elapsed < 0.72;
+          f.mesh.visible = active;
+          if (!active) continue;
+          const tBore = elapsed < 0.42 ? elapsed / 0.42 : 1 - (elapsed - 0.42) / 0.3;
+          const easedBore = Math.max(0, Math.min(1, tBore));
+          f.mesh.position.copy(f.restPos).addScaledVector(f.driveOffset, 1 - easedBore);
+          if (f.spinTarget) {
+            f.spinTarget.rotation.y = elapsed * 24;
+          }
+          continue;
+        }
+
         const isCurrent = curStage === f.stage;
         const shouldShow =
           curStage > 0 && (curStage > f.stage || (isCurrent && elapsed >= 0.5));
@@ -430,7 +450,11 @@ export default function AssemblyViewer3D({
       }
 
       for (const c of animatedCallouts) {
-        c.sprite.visible = curStage > 0 && curStage >= c.minStage;
+        const inRange =
+          curStage > 0 &&
+          curStage >= c.minStage &&
+          (c.maxStage === undefined || curStage <= c.maxStage);
+        c.sprite.visible = inRange;
       }
 
       controls.update();
@@ -468,6 +492,7 @@ export default function AssemblyViewer3D({
       holeMat.dispose();
       glueMat.dispose();
       metalMat.dispose();
+      plugMat.dispose();
       allWoodMats.forEach((m) => m.dispose());
       renderer.dispose();
     };
