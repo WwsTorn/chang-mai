@@ -1,6 +1,6 @@
 # Chang Mai — Agent Entry Rules (Hybrid Boris × 9arm)
 
-เว็บแอปคลังแบบเฟอร์นิเจอร์ไม้ไทย ปรับขนาด/วัสดุ คำนวณแผนตัดแผ่น (`122×244 cm`), BOQ Excel และคู่มือประกอบ 3D (Monorepo: `packages/shared`, `apps/web`, `apps/api` — Hono + Prisma + PostgreSQL 16).
+เว็บแอปคลังแบบเฟอร์นิเจอร์ไม้ไทย ปรับขนาด/วัสดุ คำนวณแผนตัดแผ่น (`122×244 cm`), BOQ Excel, คู่มือประกอบ 3D และ Popup คำนวณฟิสิกส์โครงสร้าง (Static Frontend-Only Monorepo: `packages/shared`, `apps/web` — deploy บน GitHub Pages).
 
 ## Hybrid Workflow Rules
 
@@ -24,14 +24,14 @@
    - เลือกโมเดลตามความยากของงาน: ใช้ `Orchestrator (Neon)` (Neon วางแผน + Helium แก้โค้ด) และโยนงาน mechanical/search ซ้ำๆ ให้ `qwen-agent`
 
 5. **Tiered Review**
-   - รีวิว diff + unit test เข้มข้น 100% เฉพาะส่วน **Core**: `packages/shared`, `apps/api`, `apps/web/src/lib/customizer.ts`, `loadCapacity.ts`, `sceneBuilders3d.ts`
+   - รีวิว diff + unit test เข้มข้น 100% เฉพาะส่วน **Core**: `packages/shared`, `apps/web/src/lib/customizer.ts`, `loadCapacity.ts`, `structuralPhysics.ts`, `sceneBuilders3d.ts`
    - แก้โค้ดแบบ surgical ไม่เขียนดักเคสเกินจำเป็น
 
 ## Quick Project Guardrails
 
 - **Windows PowerShell 5.1:** ใช้ `;` (ห้ามใช้ `&&`) และเรียก `npm.cmd` / `npx.cmd` เสมอ
-- **Units:** ข้อความผู้ใช้และป้าย 3D ใช้ `cm` — ใช้ `mm` เฉพาะความหนาไม้, ช่องไฟเล็ก (`2/4 mm`), kerf (`3 mm`), และสเปกฮาร์ดแวร์/ดอกสว่าน (`M4×40mm`, `Ø6mm`, `Ø35mm`)
+- **Units:** ข้อความผู้ใช้และป้าย 3D ใช้ `cm` — ใช้ `mm` เฉพาะความหนาไม้, ค่าแอ่นตัว/ช่องไฟเล็ก (`2/4 mm`), kerf (`3 mm`), และสเปกฮาร์ดแวร์/ดอกสว่าน (`M4×40mm`, `Ø6mm`, `Ø35mm`)
 - **Naming & Branding:** ห้ามใส่วงเล็บใน `nameTh`/`nameEn` และห้ามเอ่ยชื่อแบรนด์ภายนอก (`IKEA`, `Shopee` ฯลฯ)
-- **Catalog Fallback:** `apps/web/src/data/index.ts` (`CATALOG_ITEMS`) ต้องมี JSON เฟอร์นิเจอร์ครบทุกไฟล์เสมอ
+- **Catalog Sync:** `apps/web/src/data/index.ts` (`CATALOG_ITEMS`) ต้องมี JSON เฟอร์นิเจอร์ครบทุกไฟล์เสมอ
 - **Lazy 3D:** import `textures3d.ts` และ `sceneBuilders3d.ts` เฉพาะใน `AssemblyViewer3D.tsx`
-- **DB Seed:** แก้ `tiers` JSONB ไม่ต้องทำ migration ใหม่ ให้ rebuild `@chang-mai/shared` แล้วรัน `npm.cmd run db:seed` (ถ้า `dev:api` ล็อก Prisma DLL ให้ใช้ `--skip-generate`)
+- **Physics Separation:** คงตัวเลขประมาณการหน้าหลักใน `loadCapacity.ts` ไว้ — การคำนวณฟิสิกส์จริงอยู่ใน `structuralPhysics.ts` + `PhysicsCalculatorModal.tsx` (เปิดเมื่อกดปุ่ม)
