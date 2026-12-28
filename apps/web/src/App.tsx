@@ -1,37 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Hammer, Home, ShieldCheck } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Hammer, Home } from "lucide-react";
 import {
   DEFAULT_MATERIALS,
   type FurnitureItem,
-  type MaterialOption,
   type WorkshopLevel,
 } from "@chang-mai/shared";
-import {
-  CATALOG_ITEMS,
-  findSeededItemBySlug,
-  SAMPLE_SKETCHUP_ITEM,
-} from "./data";
-import {
-  getFurnitureBySlug,
-  listFurniture,
-  listMaterials,
-} from "./api/client";
+import { CATALOG_ITEMS, findSeededItemBySlug } from "./data";
 import { CatalogPage } from "./pages/CatalogPage";
 import { DetailPage } from "./pages/DetailPage";
-import { AdminUploadPage } from "./pages/AdminUploadPage";
 
 const WORKSHOP_STORAGE_KEY = "chang-mai:workshop-level";
 
 type Route =
   | { kind: "catalog" }
-  | { kind: "admin" }
   | { kind: "detail"; slug: string };
 
 function parseHashRoute(): Route {
   const hash = window.location.hash.replace(/^#/, "");
-  if (hash === "/admin" || hash === "admin") {
-    return { kind: "admin" };
-  }
   const detailMatch = hash.match(/^\/?furniture\/([^/?#]+)/);
   if (detailMatch) {
     return { kind: "detail", slug: decodeURIComponent(detailMatch[1]) };
@@ -63,34 +48,6 @@ function loadStoredWorkshop(): WorkshopLevel {
 export function App() {
   const [route, setRoute] = useState<Route>(() => parseHashRoute());
   const [workshop, setWorkshop] = useState<WorkshopLevel>(() => loadStoredWorkshop());
-  const [catalogItems, setCatalogItems] = useState<FurnitureItem[]>(CATALOG_ITEMS);
-  const [materials, setMaterials] = useState<MaterialOption[]>(DEFAULT_MATERIALS);
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [offlineFallback, setOfflineFallback] = useState(false);
-  const [remoteDetailItem, setRemoteDetailItem] = useState<FurnitureItem | null>(null);
-
-  const refreshAll = useCallback(async () => {
-    setCatalogLoading(true);
-    try {
-      const [items, mats] = await Promise.all([
-        listFurniture({ status: "published" }),
-        listMaterials(true),
-      ]);
-      setCatalogItems(items);
-      setMaterials(mats.length > 0 ? mats : DEFAULT_MATERIALS);
-      setOfflineFallback(false);
-    } catch {
-      setCatalogItems(CATALOG_ITEMS);
-      setMaterials(DEFAULT_MATERIALS);
-      setOfflineFallback(true);
-    } finally {
-      setCatalogLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refreshAll();
-  }, [refreshAll]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -109,34 +66,10 @@ export function App() {
     }
   }, [workshop]);
 
-  useEffect(() => {
-    if (route.kind !== "detail") {
-      setRemoteDetailItem(null);
-      return;
-    }
-    let cancelled = false;
-    getFurnitureBySlug(route.slug)
-      .then((item) => {
-        if (!cancelled) setRemoteDetailItem(item);
-      })
-      .catch(() => {
-        if (!cancelled) setRemoteDetailItem(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [route]);
-
-  const activeItem = useMemo(() => {
+  const activeItem: FurnitureItem | undefined = useMemo(() => {
     if (route.kind !== "detail") return undefined;
-    if (remoteDetailItem && remoteDetailItem.slug === route.slug) {
-      return remoteDetailItem;
-    }
-    return (
-      catalogItems.find((i) => i.slug === route.slug) ??
-      findSeededItemBySlug(route.slug)
-    );
-  }, [route, remoteDetailItem, catalogItems]);
+    return findSeededItemBySlug(route.slug);
+  }, [route]);
 
   return (
     <div className="min-h-screen bg-wood-bg text-wood-text">
@@ -170,19 +103,7 @@ export function App() {
               }`}
             >
               <Home className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">คลังแบบ</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/admin")}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                route.kind === "admin"
-                  ? "bg-wood-accent text-white"
-                  : "border border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
-              }`}
-            >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>จัดการแบบ</span>
+              <span>คลังแบบ</span>
             </button>
           </nav>
         </div>
@@ -192,27 +113,15 @@ export function App() {
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         {route.kind === "catalog" && (
           <CatalogPage
-            catalogItems={catalogItems}
+            catalogItems={CATALOG_ITEMS}
             onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
-            loading={catalogLoading}
-            offlineFallback={offlineFallback}
-            onRetryLoad={() => void refreshAll()}
-          />
-        )}
-
-        {route.kind === "admin" && (
-          <AdminUploadPage
-            demoItem={SAMPLE_SKETCHUP_ITEM}
-            onBack={() => navigate("/")}
-            onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
-            onCatalogMutated={refreshAll}
           />
         )}
 
         {route.kind === "detail" && activeItem && (
           <DetailPage
             item={activeItem}
-            materials={materials}
+            materials={DEFAULT_MATERIALS}
             workshop={workshop}
             onWorkshopChange={setWorkshop}
             onBack={() => navigate("/")}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, Clock, Info, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Calculator, CheckCircle2, Clock, Info, ShieldAlert, ShieldPlus } from "lucide-react";
 import type {
   ChecklistStep,
   DisplayUnit,
@@ -12,8 +12,8 @@ import { WorkshopFilter } from "../components/WorkshopFilter";
 import { CutLayoutSvg } from "../components/CutLayoutSvg";
 import { AssemblyDiagramSvg } from "../components/AssemblyDiagramSvg";
 import { ActionableTabs } from "../components/ActionableTabs";
-import { BlueprintGallery } from "../components/BlueprintGallery";
 import { FurnitureCustomizer } from "../components/FurnitureCustomizer";
+import { PhysicsCalculatorModal } from "../components/PhysicsCalculatorModal";
 import { applyCustomization, type CustomizationState } from "../lib/customizer";
 import { evaluateWorkshopCompatibility, SKILL_TIER_LABELS } from "../lib/workshop";
 import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/format";
@@ -36,6 +36,7 @@ function makeInitialCustomization(item: FurnitureItem): CustomizationState {
     heightMm: item.overallSizeMm.heightMm,
     materialId: item.defaultMaterialId ?? null,
     finishId: item.defaultFinishId ?? null,
+    loadDuty: "normal",
   };
 }
 
@@ -55,6 +56,7 @@ export function DetailPage({
   const [customization, setCustomization] = useState<CustomizationState>(() =>
     makeInitialCustomization(item)
   );
+  const [physicsOpen, setPhysicsOpen] = useState(false);
 
   useEffect(() => {
     setCustomization(makeInitialCustomization(item));
@@ -84,17 +86,13 @@ export function DetailPage({
     [tierPlan, workshop]
   );
 
-  const model3dAsset = useMemo(
-    () => item.assets?.find((a) => a.kind === "model_3d"),
-    [item.assets]
-  );
-
   const activeStep: ChecklistStep | undefined =
     tierPlan.checklist.find((s) => s.id === activeStepId) ?? tierPlan.checklist[0];
 
   const customBadge = [
     customized.selectedMaterial?.nameTh,
     customized.selectedFinish?.nameTh,
+    customized.loadDuty === "heavy" ? "เสริมแรงรับน้ำหนักสูง" : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -157,6 +155,24 @@ export function DetailPage({
           <span className="rounded-lg bg-wood-soft/80 px-3 py-1.5 font-semibold text-wood-accent-dark">
             งบประมาณ {formatBudgetRange(budget.minThb, budget.maxThb)}
           </span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-semibold ${
+              customized.loadDuty === "heavy"
+                ? "border border-amber-300 bg-amber-50 text-amber-900"
+                : "bg-wood-bg text-wood-text"
+            }`}
+          >
+            <ShieldPlus className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            รับน้ำหนักสูงสุด ~{customized.loadCapacity.activeMaxLoadKg} kg
+          </span>
+          <button
+            type="button"
+            onClick={() => setPhysicsOpen(true)}
+            className="no-print inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-sky-50 px-3 py-1.5 font-semibold text-sky-900 transition hover:bg-sky-100"
+          >
+            <Calculator className="h-3.5 w-3.5 text-sky-700" aria-hidden="true" />
+            คำนวณฟิสิกส์
+          </button>
         </div>
       </header>
 
@@ -171,9 +187,11 @@ export function DetailPage({
         bounds={customized.bounds}
         unit={unit}
         materials={materials}
+        loadCapacity={customized.loadCapacity}
         isCustomized={customized.isCustomized}
         onChange={setCustomization}
         onReset={() => setCustomization(makeInitialCustomization(item))}
+        onOpenPhysics={() => setPhysicsOpen(true)}
       />
 
       {/* Skill Tier Section (Beginner-only mode for now) */}
@@ -288,11 +306,6 @@ export function DetailPage({
         </div>
       </div>
 
-      {/* Real Blueprint Images & PDFs */}
-      {item.assets && item.assets.length > 0 && (
-        <BlueprintGallery assets={item.assets} itemName={item.nameTh} />
-      )}
-
       {/* Primary 2D Schematic Diagram */}
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
         <AssemblyDiagramSvg
@@ -326,9 +339,21 @@ export function DetailPage({
         activeStepId={activeStep?.id ?? null}
         onSelectStep={(step) => setActiveStepId(step.id)}
         palette={customized.palette}
-        modelAsset={model3dAsset}
         screwsPerEdge={customized.screwsPerEdge}
         materialCode={customized.selectedMaterial?.code ?? null}
+        loadDuty={customized.loadDuty}
+        loadCapacity={customized.loadCapacity}
+      />
+
+      <PhysicsCalculatorModal
+        open={physicsOpen}
+        onClose={() => setPhysicsOpen(false)}
+        item={displayItem}
+        cutList={tierPlan.cutList}
+        dims={displayItem.overallSizeMm}
+        selectedMaterial={customized.selectedMaterial}
+        loadDuty={customized.loadDuty}
+        loadCapacity={customized.loadCapacity}
       />
     </div>
   );

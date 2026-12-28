@@ -279,15 +279,21 @@ export function createPlywoodEdgeTexture(): THREE.CanvasTexture {
 }
 
 /** Floating crisp pill label sprite for 3D dimension callouts. */
-export function createCalloutSprite(text: string): THREE.Sprite {
+export function createCalloutSprite(
+  text: string,
+  variant: "default" | "measure" = "default"
+): THREE.Sprite {
+  const isMeasure = variant === "measure";
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d")!;
-  const font = "600 28px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  const font = isMeasure
+    ? "700 24px system-ui, -apple-system, 'Segoe UI', sans-serif"
+    : "600 28px system-ui, -apple-system, 'Segoe UI', sans-serif";
   ctx.font = font;
   const metrics = ctx.measureText(text);
-  const padX = 22;
-  const h = 50;
-  const w = Math.max(120, Math.ceil(metrics.width + padX * 2));
+  const padX = isMeasure ? 16 : 22;
+  const h = isMeasure ? 40 : 50;
+  const w = Math.max(isMeasure ? 84 : 120, Math.ceil(metrics.width + padX * 2));
 
   canvas.width = w;
   canvas.height = h;
@@ -295,7 +301,7 @@ export function createCalloutSprite(text: string): THREE.Sprite {
 
   // Rounded pill background
   const r = h / 2;
-  ctx.fillStyle = "rgba(43, 33, 24, 0.88)";
+  ctx.fillStyle = isMeasure ? "rgba(3, 105, 161, 0.92)" : "rgba(43, 33, 24, 0.88)";
   ctx.beginPath();
   ctx.moveTo(r, 0);
   ctx.lineTo(w - r, 0);
@@ -307,11 +313,11 @@ export function createCalloutSprite(text: string): THREE.Sprite {
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = "rgba(255, 246, 232, 0.55)";
+  ctx.strokeStyle = isMeasure ? "rgba(224, 242, 254, 0.85)" : "rgba(255, 246, 232, 0.55)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = "#fff8ee";
+  ctx.fillStyle = isMeasure ? "#f0f9ff" : "#fff8ee";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, w / 2, h / 2 + 1);
@@ -324,8 +330,8 @@ export function createCalloutSprite(text: string): THREE.Sprite {
     depthTest: false,
   });
   const sprite = new THREE.Sprite(mat);
-  const scaleH = 0.042;
+  const scaleH = isMeasure ? 0.032 : 0.042;
   sprite.scale.set((w / h) * scaleH, scaleH, 1);
-  sprite.renderOrder = 20;
+  sprite.renderOrder = isMeasure ? 25 : 20;
   return sprite;
 }

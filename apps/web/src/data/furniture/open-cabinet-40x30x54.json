@@ -159,7 +159,16 @@
           "highlightPartIds": ["part_side", "part_top_bottom"],
           "assembly3d": {
             "stage": "assemble_frame",
-            "fastenerSpec": "สกรูเกลียวปล่อย M4×45mm — ด้านละ 2 ตัว (รวม 8 ตัว)"
+            "fastenerSpec": "สกรูเกลียวปล่อย M4×45mm — ด้านละ 2 ตัว (รวม 8 ตัว)",
+            "drillingGuides": [
+              {
+                "boardName": "แผ่นข้างซ้าย–ขวา (ยึดบน–ล่าง)",
+                "fromEdgeX": "ห่างขอบหน้า–หลังข้างละ 6 cm",
+                "fromEdgeY": "ห่างขอบบน–ล่าง 0.9 cm (กึ่งกลางไม้ 18 mm)",
+                "holeCount": "มุมละ 2 จุด (รวม 8 จุด)",
+                "drillSpec": "เจาะนำ Ø3 mm · สกรู M4×45mm"
+              }
+            ]
           }
         },
         {
@@ -172,7 +181,16 @@
           "assembly3d": {
             "stage": "install_shelf",
             "glueInstruction": "ทากาวลาเท็กซ์ที่สันขอบซ้าย–ขวาของชั้นกลาง",
-            "fastenerSpec": "สกรูเกลียวปล่อย M4×45mm — ฝั่งละ 2 ตัว ที่ความสูง 27 cm (รวม 4 ตัว)"
+            "fastenerSpec": "สกรูเกลียวปล่อย M4×45mm — ฝั่งละ 2 ตัว ที่ความสูง 27 cm (รวม 4 ตัว)",
+            "drillingGuides": [
+              {
+                "boardName": "แผ่นข้างซ้าย–ขวา (ยึดชั้นกลาง)",
+                "fromEdgeX": "ห่างขอบหน้า 5.6 cm · ห่างขอบหลัง 7.5 cm",
+                "fromEdgeY": "ห่างขอบล่าง 27 cm (กึ่งกลางความสูงตู้)",
+                "holeCount": "ฝั่งละ 2 จุด (รวม 4 จุด)",
+                "drillSpec": "เจาะนำ Ø3 mm · สกรู M4×45mm"
+              }
+            ]
           }
         },
         {
@@ -184,7 +202,23 @@
           "highlightPartIds": ["part_back", "part_shelf"],
           "assembly3d": {
             "stage": "install_back",
-            "fastenerSpec": "สกรู/ตะปูลมยึดขอบข้าง–บน–ล่าง + ยิงจากด้านหลังเข้าขอบชั้นกลาง"
+            "fastenerSpec": "สกรู/ตะปูลมยึดขอบข้าง–บน–ล่าง + ยิงจากด้านหลังเข้าขอบชั้นกลาง",
+            "drillingGuides": [
+              {
+                "boardName": "แผ่นข้างซ้าย–ขวา (ยึดขอบแผ่นหลัง)",
+                "fromEdgeX": "ห่างขอบหลังตู้ 1.45 cm (เว้นถอย 1 cm + ครึ่งความหนา 9 mm)",
+                "fromEdgeY": "ห่างขอบล่าง 13.5 cm และ 40.5 cm",
+                "holeCount": "ข้างละ 2 จุด (รวม 4 จุด)",
+                "drillSpec": "สกรู/ตะปูลม M4×35mm"
+              },
+              {
+                "boardName": "แผ่นหลัง (ยึดเข้าสันชั้นกลาง)",
+                "fromEdgeX": "ห่างขอบซ้าย–ขวา 7.3 cm",
+                "fromEdgeY": "ห่างขอบล่าง 27 cm (ตรงแนวชั้นกลาง)",
+                "holeCount": "2 จุด",
+                "drillSpec": "สกรูเกลียวปล่อย M4×40mm"
+              }
+            ]
           }
         },
         {

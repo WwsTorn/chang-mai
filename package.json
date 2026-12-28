@@ -10,14 +10,10 @@
   "scripts": {
     "dev": "npm run dev --workspace=@chang-mai/web",
     "dev:web": "npm run dev --workspace=@chang-mai/web",
-    "dev:api": "npm run dev --workspace=@chang-mai/api",
-    "build": "npm run build --workspace=@chang-mai/shared && npm run build --workspace=@chang-mai/web && npm run build --workspace=@chang-mai/api",
+    "build": "npm run build --workspace=@chang-mai/shared && npm run build --workspace=@chang-mai/web",
     "preview": "npm run preview --workspace=@chang-mai/web",
-    "typecheck": "npm run typecheck --workspace=@chang-mai/shared && npm run typecheck --workspace=@chang-mai/web && npm run typecheck --workspace=@chang-mai/api",
-    "test:api": "npm run test --workspace=@chang-mai/api",
-    "db:migrate": "npm run db:migrate --workspace=@chang-mai/api",
-    "db:push": "npm run db:push --workspace=@chang-mai/api",
-    "db:seed": "npm run db:seed --workspace=@chang-mai/api",
+    "typecheck": "npm run typecheck --workspace=@chang-mai/shared && npm run typecheck --workspace=@chang-mai/web",
+    "test": "npm run test --workspace=@chang-mai/web",
     "verify": "node scripts/verify.mjs",
     "verify:data": "node scripts/verify.mjs --data-only"
   },

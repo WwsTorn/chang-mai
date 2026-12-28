@@ -12,12 +12,14 @@ import {
   Eye,
   Play,
   RotateCcw,
+  Ruler,
   Wrench,
 } from "lucide-react";
 import type {
   ChecklistStep,
   FurnitureAsset,
   FurnitureItem,
+  LoadDuty,
   SvgColorPalette,
   TierPlan,
 } from "@chang-mai/shared";
@@ -32,6 +34,7 @@ import {
   type AnimatedCallout3D,
   type AnimatedFastener3D,
   type AnimatedGlue3D,
+  type AnimatedMeasure3D,
   type AnimatedPart3D,
 } from "../lib/sceneBuilders3d";
 import {
@@ -49,6 +52,7 @@ interface AssemblyViewer3DProps {
   modelAsset?: FurnitureAsset;
   screwsPerEdge: number;
   materialCode?: string | null;
+  loadDuty?: LoadDuty;
   hideStepControls?: boolean;
 }
 
@@ -62,15 +66,18 @@ export default function AssemblyViewer3D({
   modelAsset,
   screwsPerEdge,
   materialCode,
+  loadDuty = "normal",
   hideStepControls = false,
 }: AssemblyViewer3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [xray, setXray] = useState(false);
+  const [showMeasures, setShowMeasures] = useState(true);
   const [animTick, setAnimTick] = useState(0);
   const [glbError, setGlbError] = useState<string | null>(null);
   const [glbLoaded, setGlbLoaded] = useState(false);
 
   const xrayRef = useRef(xray);
+  const showMeasuresRef = useRef(showMeasures);
   const stepIndex = useMemo(() => {
     const idx = checklist.findIndex((s) => s.id === activeStep?.id);
     return idx >= 0 ? idx : 0;
@@ -99,6 +106,10 @@ export default function AssemblyViewer3D({
   useEffect(() => {
     xrayRef.current = xray;
   }, [xray]);
+
+  useEffect(() => {
+    showMeasuresRef.current = showMeasures;
+  }, [showMeasures]);
 
   useEffect(() => {
     stageRef.current = visualStage;
@@ -265,11 +276,18 @@ export default function AssemblyViewer3D({
       roughness: 0.85,
       metalness: 0.04,
     });
+    const measureLineMat = new THREE.LineBasicMaterial({
+      color: 0x0284c7,
+      transparent: true,
+      opacity: 0.92,
+      depthTest: false,
+    });
 
     const animatedParts: AnimatedPart3D[] = [];
     const animatedFasteners: AnimatedFastener3D[] = [];
     const animatedGlue: AnimatedGlue3D[] = [];
     const animatedCallouts: AnimatedCallout3D[] = [];
+    const animatedMeasures: AnimatedMeasure3D[] = [];
     const allWoodMats: THREE.MeshStandardMaterial[] = [woodMainMat, woodSideMat, woodBackMat];
     let disposed = false;
 
@@ -285,6 +303,7 @@ export default function AssemblyViewer3D({
         sideThickMm: sideThicknessMm,
         backThickMm: backThicknessMm,
         screwsPerEdge,
+        loadDuty,
       };
       const mats = {
         woodMainMat,
@@ -299,6 +318,7 @@ export default function AssemblyViewer3D({
         steelLightMat,
         chromeBallMat,
         plugMat,
+        measureLineMat,
       };
       const built = isOpenCabinet
         ? buildOpenCabinet3D(rootGroup, dims, mats)
@@ -313,6 +333,7 @@ export default function AssemblyViewer3D({
       animatedFasteners.push(...built.fasteners);
       animatedGlue.push(...built.glue);
       animatedCallouts.push(...built.callouts);
+      animatedMeasures.push(...built.measures);
     };
 
     if (modelAsset?.url) {
@@ -505,6 +526,11 @@ export default function AssemblyViewer3D({
         c.sprite.visible = inRange;
       }
 
+      const showM = showMeasuresRef.current;
+      for (const m of animatedMeasures) {
+        m.group.visible = showM && curStage === m.stage;
+      }
+
       controls.update();
       renderer.render(scene, camera);
     };
@@ -543,6 +569,7 @@ export default function AssemblyViewer3D({
       steelLightMat.dispose();
       chromeBallMat.dispose();
       plugMat.dispose();
+      measureLineMat.dispose();
       allWoodMats.forEach((m) => m.dispose());
       renderer.dispose();
     };
@@ -561,6 +588,7 @@ export default function AssemblyViewer3D({
     modelAsset?.url,
     isOpenCabinet,
     screwsPerEdge,
+    loadDuty,
   ]);
 
   const currentStep = checklist[stepIndex];
@@ -583,6 +611,18 @@ export default function AssemblyViewer3D({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMeasures((prev) => !prev)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+              showMeasures
+                ? "border-sky-600 bg-sky-600 text-white"
+                : "border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
+            }`}
+          >
+            <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+            ระยะเจาะ
+          </button>
           <button
             type="button"
             onClick={() => setXray((prev) => !prev)}

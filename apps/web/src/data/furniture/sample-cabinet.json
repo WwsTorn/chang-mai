@@ -159,7 +159,16 @@
           "highlightPartIds": ["sc-b-side", "sc-b-top"],
           "assembly3d": {
             "stage": "assemble_frame",
-            "fastenerSpec": "สกรูเกลียวปล่อย M4×40mm — ด้านละ 3 ตัว (รวม 12 ตัว)"
+            "fastenerSpec": "สกรูเกลียวปล่อย M4×40mm — ด้านละ 3 ตัว (รวม 12 ตัว)",
+            "drillingGuides": [
+              {
+                "boardName": "แผงข้างซ้าย–ขวา (ยึดแผ่นบน–ล่าง)",
+                "fromEdgeX": "ห่างขอบหน้า–หลัง 6 cm และกึ่งกลาง 19.2 cm",
+                "fromEdgeY": "ห่างขอบบน–ล่าง 0.75 cm (กึ่งกลางไม้ 15 mm)",
+                "holeCount": "มุมละ 3 จุด (รวม 12 จุด)",
+                "drillSpec": "เจาะนำ Ø3 mm · สกรู M4×40mm"
+              }
+            ]
           }
         },
         {
@@ -170,7 +179,23 @@
           "highlightPartIds": ["sc-b-back"],
           "assembly3d": {
             "stage": "install_back",
-            "fastenerSpec": "สกรู/ตะปูลมยึดแผ่นหลัง 6 mm เข้าสันบน–ล่าง–ซ้าย–ขวา (12 ตัว)"
+            "fastenerSpec": "สกรู/ตะปูลมยึดแผ่นหลัง 6 mm เข้าสันบน–ล่าง–ซ้าย–ขวา (12 ตัว)",
+            "drillingGuides": [
+              {
+                "boardName": "แผ่นหลัง (แถวบน–ล่าง)",
+                "fromEdgeX": "ห่างขอบซ้าย–ขวา 12.6 cm และกึ่งกลาง 39.8 cm",
+                "fromEdgeY": "ห่างขอบบน–ล่างแผ่นหลัง 0.55 cm (ตรงกึ่งกลางแผ่นบน–ล่าง)",
+                "holeCount": "แถวละ 3 จุด (รวม 6 จุด)",
+                "drillSpec": "สกรูเกลียวปล่อย M3.5×22mm"
+              },
+              {
+                "boardName": "แผ่นหลัง (แถวซ้าย–ขวา)",
+                "fromEdgeX": "ห่างขอบซ้าย–ขวาแผ่นหลัง 0.55 cm (ตรงกึ่งกลางแผงข้าง)",
+                "fromEdgeY": "ห่างขอบล่าง 22.3 cm, 44.8 cm และ 67.3 cm",
+                "holeCount": "ข้างละ 3 จุด (รวม 6 จุด)",
+                "drillSpec": "สกรูเกลียวปล่อย M3.5×22mm"
+              }
+            ]
           }
         },
         {
@@ -181,7 +206,16 @@
           "highlightPartIds": ["sc-b-shelf"],
           "assembly3d": {
             "stage": "install_shelf",
-            "fastenerSpec": "ปุ่มรับชั้นโลหะ 4 ตัว (ความสูง 45 cm)"
+            "fastenerSpec": "ปุ่มรับชั้นโลหะ 4 ตัว (ความสูง 45 cm)",
+            "drillingGuides": [
+              {
+                "boardName": "ด้านในแผงข้างซ้าย–ขวา (รูเสียบปุ่มรับชั้น)",
+                "fromEdgeX": "ห่างขอบหน้า–หลังของแผ่นชั้น 6 cm",
+                "fromEdgeY": "ห่างขอบล่างตู้ 43.9 cm (ให้ผิวบนชั้นอยู่ที่ 45.8 cm)",
+                "holeCount": "ข้างละ 2 รู (รวม 4 รู)",
+                "drillSpec": "ดอกสว่าน Ø5 mm ลึก 1 cm (ระวังไม่ให้ทะลุแผงข้าง 15 mm)"
+              }
+            ]
           }
         },
         {
@@ -193,7 +227,23 @@
           "highlightPartIds": ["sc-b-door"],
           "assembly3d": {
             "stage": "install_doors",
-            "fastenerSpec": "บานพับถ้วย 35mm (4 ตัว) · ขอบนอก 2 mm · ช่องไฟกลาง 4 mm"
+            "fastenerSpec": "บานพับถ้วย 35mm (4 ตัว) · ขอบนอก 2 mm · ช่องไฟกลาง 4 mm",
+            "drillingGuides": [
+              {
+                "boardName": "ด้านหลังหน้าบานซ้าย–ขวา (หลุมถ้วย)",
+                "fromEdgeX": "ห่างขอบด้านบานพับ 2.15 cm (ศูนย์กลางหลุม)",
+                "fromEdgeY": "ห่างขอบบนและขอบล่างบาน 10.8 cm",
+                "holeCount": "บานละ 2 หลุม (รวม 4 หลุม)",
+                "drillSpec": "ดอก Forstner Ø35 mm ลึก 1.2 cm"
+              },
+              {
+                "boardName": "ด้านในแผงข้าง (ฐานบานพับ)",
+                "fromEdgeX": "ห่างขอบหน้าแผงข้าง 3.7 cm",
+                "fromEdgeY": "ห่างขอบบนและขอบล่างตู้ 10.8 cm",
+                "holeCount": "ข้างละ 2 ฐาน (รวม 4 ฐาน)",
+                "drillSpec": "สกรูฐานบานพับ M4×16mm"
+              }
+            ]
           }
         },
         {
