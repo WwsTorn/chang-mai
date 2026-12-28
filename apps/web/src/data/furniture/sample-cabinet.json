@@ -1,8 +1,8 @@
 {
   "id": "sample-cabinet-01",
   "slug": "sample-cabinet",
-  "nameTh": "ตู้เก็บของบานคู่ (ตัวอย่าง SketchUp)",
-  "nameEn": "2-Door Storage Cabinet (SketchUp Demo)",
+  "nameTh": "ตู้เก็บของบานคู่",
+  "nameEn": "Two-Door Storage Cabinet",
   "category": "cabinet",
   "complexity": "medium",
   "defaultUnit": "mm",
@@ -11,15 +11,15 @@
     "depthMm": 400,
     "heightMm": 900
   },
-  "summary": "ตัวอย่างผลวิเคราะห์จากการวางไฟล์ SketchUp (.skp) — ตู้เก็บของบานคู่ 2 ชั้นภายใน พร้อมรายการตัดแผ่นไม้อัด 15mm และแผนผังวางแผ่น 1220×2440mm",
-  "tags": ["SketchUp Demo", "ตู้เก็บของ", "บานคู่", "ไม้อัดยาง 15mm"],
+  "summary": "ตู้เก็บของบานคู่พร้อมชั้นวางภายใน 2 ชั้น เหมาะสำหรับจัดเก็บของใช้ในบ้าน โครงสร้างไม้อัด 15 mm พร้อมรายการตัดไม้และแผนผังวางแผ่นมาตรฐาน 1220×2440 mm",
+  "tags": ["ตู้เก็บของ", "บานคู่", "ไม้อัดยาง 15mm"],
   "source": {
     "kind": "sketchup_demo",
     "originalFileName": "sample-cabinet.skp"
   },
   "reviewMeta": {
     "status": "draft",
-    "priceDisclaimer": "ข้อมูลตัวอย่างสำหรับทดลอง flow วางไฟล์ .skp — ราคาเป็นค่าประมาณการในประเทศไทย"
+    "priceDisclaimer": "ราคาเป็นค่าประมาณการเบื้องต้นสำหรับวัสดุในประเทศไทย โปรดตรวจสอบราคาจริงกับร้านค้าไม้ก่อนสั่งซื้อ"
   },
   "tiers": {
     "beginner": {
@@ -147,14 +147,21 @@
           "phase": "join",
           "title": "ประกอบกล่องตู้และตอกแผ่นหลัง",
           "detail": "ยึดแผงข้างเข้ากับแผ่นบน-ล่าง วัดเส้นทแยงมุมให้เท่ากันแล้วยึดแผ่นหลัง 6mm เพื่อล็อกฉาก",
-          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-back"]
+          "highlightPartIds": ["sc-b-side", "sc-b-top", "sc-b-back"],
+          "assembly3d": {
+            "glueInstruction": "ทากาวลาเท็กซ์ที่สันแผ่นข้างและแผ่นบน–ล่าง",
+            "fastenerSpec": "สกรูยึดกล่องตู้ + ตะปู/สกรูยึดแผ่นหลัง 6mm"
+          }
         },
         {
           "id": "sc-b-s3",
           "phase": "join",
           "title": "วางแผ่นชั้นและติดตั้งบานพับถ้วย",
           "detail": "เจาะหลุมบานพับถ้วย 35mm ห่างขอบบน-ล่างบาน 100mm แล้วขันปรับช่องไฟหน้าบาน",
-          "highlightPartIds": ["sc-b-door", "sc-b-shelf"]
+          "highlightPartIds": ["sc-b-door", "sc-b-shelf"],
+          "assembly3d": {
+            "fastenerSpec": "บานพับถ้วย 35mm (4 ตัว) + ปุ่มรับชั้น (4 ตัว)"
+          }
         },
         {
           "id": "sc-b-s4",

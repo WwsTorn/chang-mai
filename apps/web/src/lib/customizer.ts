@@ -199,6 +199,9 @@ export function applyCustomization(
     const innerWidth = Math.max(50, widthMm - 2 * carcassThickness);
     const innerHeight = Math.max(50, heightMm - 2 * carcassThickness);
     const shelfDepth = Math.max(50, depthMm - backThickness - backRecess);
+    const midCm = (heightMm / 20).toFixed(1).replace(/\.0$/, "");
+    const innerWCm = (innerWidth / 10).toFixed(1).replace(/\.0$/, "");
+    const shelfDCm = (shelfDepth / 10).toFixed(1).replace(/\.0$/, "");
 
     nextCutList = tierPlan.cutList.map((part) => {
       if (part.id === "part_side") {
@@ -208,6 +211,7 @@ export function applyCustomization(
           widthMm: depthMm,
           lengthMm: heightMm,
           thicknessMm: carcassThickness,
+          notes: `ครอบบน–ล่าง · เจาะรูยึดแผ่นบน–ล่าง และเจาะรูชั้นกลางที่ความสูง ${midCm} cm`,
         };
       }
       if (part.id === "part_top_bottom") {
@@ -217,6 +221,7 @@ export function applyCustomization(
           widthMm: depthMm,
           lengthMm: innerWidth,
           thicknessMm: carcassThickness,
+          notes: `W - (2 × ${carcassThickness}mm) = ${innerWCm} cm`,
         };
       }
       if (part.id === "part_shelf") {
@@ -226,6 +231,7 @@ export function applyCustomization(
           widthMm: shelfDepth,
           lengthMm: innerWidth,
           thicknessMm: carcassThickness,
+          notes: `D - ${backThickness}mm(แผ่นหลัง) - ${backRecess}mm(เว้นถอย) = ${shelfDCm} cm`,
         };
       }
       if (part.id === "part_back") {
@@ -290,7 +296,7 @@ export function applyCustomization(
   if (isLaminate) {
     nextShoppingList.push({
       id: "custom-laminate-wrap",
-      name: "กาวยาง + แผ่นลามิเนต (ปิดครบทุกด้านก่อนประกอบ)",
+      name: "กาวยางและแผ่นลามิเนต (ปิดครบทุกด้านก่อนประกอบ)",
       category: "finish",
       spec: "ปิดลามิเนตทุกด้านของชิ้นไม้ด้วยกาวยางก่อนเริ่มประกอบ",
       qty: 1,

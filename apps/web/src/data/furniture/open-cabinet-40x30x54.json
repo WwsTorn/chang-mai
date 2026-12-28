@@ -1,8 +1,8 @@
 {
   "id": "open-cabinet-40x30x54",
   "slug": "open-cabinet-40x30x54",
-  "nameTh": "ตู้โล่ง 5 ด้าน (มีชั้นกลาง)",
-  "nameEn": "Open Box Cabinet (5-Sided with Shelf)",
+  "nameTh": "ตู้เก็บของแบบเปิด",
+  "nameEn": "Open Storage Cabinet",
   "category": "cabinet",
   "complexity": "low",
   "defaultUnit": "cm",
@@ -19,8 +19,8 @@
     "minHeightMm": 360,
     "maxHeightMm": 1200
   },
-  "summary": "ตู้โล่งไม่มีบานประตู 5 ด้าน (ซ้าย-ขวาครอบบน-ล่าง) พร้อมชั้นกลางที่ความสูง 27 cm และแผ่นหลังไม้อัด 9 mm เว้นถอย 1 cm เหมาะสำหรับมือใหม่ที่ยังไม่มีเครื่องเซาะร่อง Trimmer",
-  "tags": ["ตู้โล่ง", "มือใหม่", "ไม่ต้องเซาะร่อง", "3D Preview"],
+  "summary": "ตู้เก็บของแบบเปิดไม่มีบานประตู โครงสร้าง 5 ด้าน แผ่นข้างซ้าย–ขวาครอบแผ่นบน–ล่าง พร้อมชั้นวางกลางและแผ่นหลังไม้อัด 9 mm เว้นถอย 1 cm เหมาะสำหรับผู้เริ่มต้นที่ยังไม่มีเครื่องเซาะร่อง",
+  "tags": ["ตู้เก็บของแบบเปิด", "มือใหม่", "ไม่ต้องเซาะร่อง", "3D"],
   "status": "published",
   "source": {
     "kind": "catalog"
@@ -41,14 +41,14 @@
       "cutList": [
         {
           "id": "part_side",
-          "partName": "แผ่นข้างซ้าย–ขวา (ครอบบน–ล่าง)",
+          "partName": "แผ่นข้างซ้าย–ขวา",
           "material": "ไม้ยางพาราประสาน",
           "widthMm": 300,
           "lengthMm": 540,
           "thicknessMm": 18,
           "qty": 2,
           "role": "panel",
-          "notes": "เจาะรูยึดแผ่นบน-ล่าง และเจาะรูชั้นกลางที่ความสูง 27 cm"
+          "notes": "ครอบบน–ล่าง · เจาะรูยึดแผ่นบน–ล่าง และเจาะรูชั้นกลางที่ความสูง 27 cm"
         },
         {
           "id": "part_top_bottom",
@@ -63,7 +63,7 @@
         },
         {
           "id": "part_shelf",
-          "partName": "ชั้นวางตรงกลาง",
+          "partName": "ชั้นวางกลาง",
           "material": "ไม้ยางพาราประสาน",
           "widthMm": 281,
           "lengthMm": 364,
@@ -74,7 +74,7 @@
         },
         {
           "id": "part_back",
-          "partName": "แผ่นหลังตู้ (ไม้อัด 9 mm)",
+          "partName": "แผ่นหลังตู้ไม้อัด 9 mm",
           "material": "ไม้อัดยาง",
           "widthMm": 364,
           "lengthMm": 504,
@@ -238,7 +238,7 @@
         },
         {
           "id": "part_shelf",
-          "partName": "ชั้นวางตรงกลาง",
+          "partName": "ชั้นวางกลาง",
           "material": "ไม้ยางพาราประสาน",
           "widthMm": 281,
           "lengthMm": 364,
@@ -248,7 +248,7 @@
         },
         {
           "id": "part_back",
-          "partName": "แผ่นหลังตู้ (ไม้อัด 9 mm)",
+          "partName": "แผ่นหลังตู้ไม้อัด 9 mm",
           "material": "ไม้อัดยาง",
           "widthMm": 364,
           "lengthMm": 504,
@@ -311,7 +311,7 @@
         },
         {
           "id": "part_shelf",
-          "partName": "ชั้นวางตรงกลาง",
+          "partName": "ชั้นวางกลาง",
           "material": "ไม้ยางพาราประสาน",
           "widthMm": 281,
           "lengthMm": 364,
@@ -321,7 +321,7 @@
         },
         {
           "id": "part_back",
-          "partName": "แผ่นหลังตู้ (ไม้อัด 9 mm)",
+          "partName": "แผ่นหลังตู้ไม้อัด 9 mm",
           "material": "ไม้อัดยาง",
           "widthMm": 364,
           "lengthMm": 504,

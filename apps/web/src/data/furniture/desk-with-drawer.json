@@ -1,7 +1,7 @@
 {
   "id": "desk-with-drawer-01",
   "slug": "desk-with-drawer",
-  "nameTh": "โต๊ะทำงานมีลิ้นชัก",
+  "nameTh": "โต๊ะทำงานพร้อมลิ้นชัก",
   "nameEn": "Work Desk with Drawer",
   "category": "desk",
   "complexity": "high",
@@ -11,14 +11,14 @@
     "depthMm": 600,
     "heightMm": 750
   },
-  "summary": "โต๊ะทำงานขนาดมาตรฐานพร้อมลิ้นชักเก็บอุปกรณ์ 1 ช่อง เหมาะสำหรับมุม Work from Home รองรับจอมอนิเตอร์และโน้ตบุ๊ก",
-  "tags": ["โต๊ะทำงาน", "ลิ้นชัก", "Work from Home", "โครงสร้างซับซ้อน"],
+  "summary": "โต๊ะทำงานขนาดมาตรฐานพร้อมลิ้นชักเก็บอุปกรณ์ 1 ช่อง เหมาะสำหรับมุมทำงานที่บ้าน รองรับหน้าจอมอนิเตอร์และคอมพิวเตอร์พกพา",
+  "tags": ["โต๊ะทำงาน", "ลิ้นชัก", "ทำงานที่บ้าน", "โครงสร้างซับซ้อน"],
   "source": {
     "kind": "catalog"
   },
   "reviewMeta": {
     "status": "draft",
-    "priceDisclaimer": "ราคาเป็นค่าประมาณการในประเทศไทย โปรดเช็กราคาล่าสุดกับร้านค้าไม้ก่อนสั่งซื้อ"
+    "priceDisclaimer": "ราคาเป็นค่าประมาณการเบื้องต้นสำหรับวัสดุในประเทศไทย โปรดตรวจสอบราคาจริงกับร้านค้าไม้ก่อนสั่งซื้อ"
   },
   "tiers": {
     "beginner": {
@@ -166,21 +166,31 @@
           "phase": "join",
           "title": "ประกอบโครงขาและแผ่นบังหลัง",
           "detail": "ยึดแผ่นบังหลังเข้ากับแผงขาซ้าย-ขวา เช็กฉากให้โต๊ะไม่โยกก่อนวางท็อป",
-          "highlightPartIds": ["dk-b-side", "dk-b-modesty"]
+          "highlightPartIds": ["dk-b-side", "dk-b-modesty"],
+          "assembly3d": {
+            "glueInstruction": "ทากาวลาเท็กซ์ที่ขอบแผ่นบังหลังทั้งสองข้าง",
+            "fastenerSpec": "สกรูเกลียวปล่อย M4×35mm — ข้างละ 2 ตัว"
+          }
         },
         {
           "id": "dk-b-s3",
           "phase": "join",
           "title": "ประกอบกล่องลิ้นชักและติดราง",
           "detail": "เว้นระยะรางข้างละ 12.7mm ตามมาตรฐานรางลูกปืน 3 ตอน แล้วยึดพื้นไม้อัด 6mm",
-          "highlightPartIds": ["dk-b-dr-front", "dk-b-dr-side", "dk-b-dr-back", "dk-b-dr-bot"]
+          "highlightPartIds": ["dk-b-dr-front", "dk-b-dr-side", "dk-b-dr-back", "dk-b-dr-bot"],
+          "assembly3d": {
+            "fastenerSpec": "รางลิ้นชักลูกปืน 3 ตอน (เว้นข้างละ 12.7mm)"
+          }
         },
         {
           "id": "dk-b-s4",
           "phase": "join",
           "title": "ยึดแผ่นท็อปและปรับหน้าบานลิ้นชัก",
           "detail": "ติดหน้าบานด้วยเทปกาวสองหน้าชั่วคราวเพื่อเล็งช่องไฟให้เสมอก่อนขันสกรูจากด้านใน",
-          "highlightPartIds": ["dk-b-top", "dk-b-dr-front"]
+          "highlightPartIds": ["dk-b-top", "dk-b-dr-front"],
+          "assembly3d": {
+            "fastenerSpec": "สกรูยึดแผ่นท็อปจากด้านใต้แผงขา (4 ตัว)"
+          }
         },
         {
           "id": "dk-b-s5",

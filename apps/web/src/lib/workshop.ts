@@ -13,32 +13,32 @@ export const WORKSHOP_OPTIONS: WorkshopOption[] = [
   {
     value: "none",
     label: "ไม่มีเครื่องมือไฟฟ้า (สั่งตัดสำเร็จ)",
-    shortLabel: "ไม่มีเครื่องมือ",
-    description: "ไม่มีสว่านหรือเลื่อยไฟฟ้า เหมาะกับสั่งตัดไม้จากร้านและประกอบง่ายๆ",
+    shortLabel: "ไม่มีเครื่องมือไฟฟ้า",
+    description: "ยังไม่มีสว่านหรือเลื่อยไฟฟ้า เหมาะกับการสั่งตัดไม้จากร้านและประกอบเองแบบง่าย",
     examples: "ไขควงมือ, ค้อนยาง, กาวไม้, กระดาษทราย",
     rank: 0,
   },
   {
     value: "drill_basic",
-    label: "มีสว่าน + เครื่องมือพื้นฐาน",
-    shortLabel: "สว่านพื้นฐาน",
-    description: "เจาะและขันสกรูเองได้ แต่ยังไม่มีเลื่อยไฟฟ้าสำหรับตัดแผ่นใหญ่",
+    label: "มีสว่านและเครื่องมือพื้นฐาน",
+    shortLabel: "สว่านและเครื่องมือพื้นฐาน",
+    description: "เจาะและขันสกรูเองได้ แต่ยังไม่มีเลื่อยไฟฟ้าสำหรับตัดแผ่นไม้ขนาดใหญ่",
     examples: "สว่านไร้สาย, ตลับเมตร, ฉากเหล็ก, แคลมป์, กาวไม้",
     rank: 1,
   },
   {
     value: "handheld_power",
     label: "มีเครื่องมือไฟฟ้าพกพา",
-    shortLabel: "เครื่องมือพกพา",
-    description: "ตัด เจาะ ขัด และเข้าไม้ระดับกลางได้เองที่บ้าน",
+    shortLabel: "เครื่องมือไฟฟ้าพกพา",
+    description: "สามารถตัด เจาะ ขัด และเข้าไม้ระดับกลางได้เองที่บ้าน",
     examples: "เลื่อยวงเดือน/จิ๊กซอว์, เราเตอร์เล็ก, เครื่องขัดกระดาษทราย, จิ๊กเจาะเอียง",
     rank: 2,
   },
   {
     value: "full_shop",
-    label: "มีโรงงาน/โต๊ะเลื่อยครบชุด",
-    shortLabel: "Full Shop",
-    description: "ทำงานไม้ละเอียดและเข้าเดือย/เซาะร่องความแม่นยำสูงได้ครบ",
+    label: "มีเครื่องมือช่างไม้ครบชุด",
+    shortLabel: "เครื่องมือช่างไม้ครบชุด",
+    description: "รองรับงานไม้ละเอียด การเข้าเดือย และเซาะร่องที่ต้องการความแม่นยำสูง",
     examples: "โต๊ะเลื่อย, เลื่อยองศา, เครื่องไส, โต๊ะเราเตอร์, แคลมป์ยาว",
     rank: 3,
   },
@@ -92,7 +92,7 @@ export function evaluateWorkshopCompatibility(
   if (userRank >= reqRank) {
     return {
       status: "ok",
-      title: "เครื่องมือของคุณพร้อมทำระดับนี้",
+      title: "เครื่องมือของคุณพร้อมสำหรับงานระดับนี้",
       message: `แนะนำขั้นต่ำ: ${reqOption.shortLabel} — คุณมีเครื่องมือครอบคลุมขั้นตอนหลักแล้ว`,
       adaptationNote: adaptation?.note,
       alternative: adaptation?.alternative,
@@ -104,24 +104,24 @@ export function evaluateWorkshopCompatibility(
   if (gap === 1) {
     return {
       status: "adapt",
-      title: "ทำได้ แต่แนะนำปรับขั้นตอนบางจุด",
+      title: "สามารถทำได้ โดยปรับขั้นตอนบางจุด",
       message: `ระดับนี้แนะนำ ${reqOption.shortLabel} ขึ้นไป สามารถทดแทนด้วยการสั่งตัดหรือปรับวิธีเข้าไม้ได้`,
       adaptationNote: adaptation?.note,
       alternative:
         adaptation?.alternative ??
-        "สั่งตัดชิ้นไม้ตาม Cut List จากร้านค้าไม้ แล้วประกอบเองด้วยเครื่องมือที่มี",
+        "สั่งตัดชิ้นไม้ตามรายการตัดไม้จากร้านค้าไม้ แล้วประกอบเองด้วยเครื่องมือที่มี",
       requiresCutService,
     };
   }
 
   return {
     status: "gap",
-    title: "เครื่องมืออาจไม่พอสำหรับระดับนี้โดยตรง",
-    message: `ระดับนี้แนะนำ ${reqOption.shortLabel} ขึ้นไป แนะนำให้ลดระดับเป็น Beginner หรือจ้างร้านตัด/เซาะร่องชิ้นส่วนสำคัญ`,
+    title: "เครื่องมืออาจยังไม่เพียงพอสำหรับระดับนี้โดยตรง",
+    message: `ระดับนี้แนะนำ ${reqOption.shortLabel} ขึ้นไป แนะนำให้ลดระดับเป็น Beginner หรือใช้บริการสั่งตัดและเซาะร่องจากร้านไม้`,
     adaptationNote: adaptation?.note,
     alternative:
       adaptation?.alternative ??
-      "ส่งไฟล์ Cut List ให้ร้านไม้ตัด/เซาะร่อง หรือเลือกสลับไปดูแผนระดับ Beginner แทน",
+      "ส่งรายการตัดไม้ให้ร้านไม้ตัดหรือเซาะร่อง หรือเลือกดูแผนระดับ Beginner แทน",
     requiresCutService,
   };
 }

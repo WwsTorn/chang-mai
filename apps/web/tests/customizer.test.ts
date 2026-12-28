@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import {
 } from "@chang-mai/shared";
 import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
 import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
+import { parseCutListCsv } from "../src/lib/importer";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WALL_SHELF_PATH = path.resolve(
@@ -143,6 +144,25 @@ describe("Furniture customizer", () => {
     expect(back.widthMm).toBe(564); // 600 - 36
     expect(back.lengthMm).toBe(764); // 800 - 36
     expect(back.thicknessMm).toBe(9);
+    expect(side.notes).toContain("40 cm");
+    expect(tb.notes).toContain("56.4 cm");
+    expect(shelf.notes).toContain("53.1 cm");
+  });
+
+  it("does not multiply thickness by 10 when CSV width/length headers are in cm", () => {
+    const csv = [
+      "partName,material,width_cm,length_cm,thickness_mm,qty",
+      "แผ่นข้าง,ไม้ยางพาราประสาน,30,54,18,2",
+      "แผ่นหลัง,ไม้อัดยาง,36.4,50.4,,1",
+    ].join("\n");
+
+    const parsed = parseCutListCsv(csv, "cabinet.csv");
+    const [side, back] = parsed.item.tiers.beginner.cutList;
+
+    expect(side.widthMm).toBe(300);
+    expect(side.lengthMm).toBe(540);
+    expect(side.thicknessMm).toBe(18);
+    expect(back.thicknessMm).toBe(15);
   });
 
   it("prepends laminate pre-assembly step when woodgrain laminate finish is selected", () => {
@@ -198,9 +218,22 @@ describe("Furniture customizer", () => {
     );
 
     expect(wb.sheets.map((s) => s.sheet)).toEqual(["BOQ", "Cut List"]);
+    expect(wb.fontFamily).toBe("Cordia New");
+    expect(wb.fontSize).toBe(14);
     expect(wb.fileName).toMatch(/^open-cabinet-40x30x54-400x300x540mm-BOQ\.xlsx$/);
     expect(wb.totalMaxThb).toBeGreaterThanOrEqual(wb.totalMinThb);
     expect(getPartCode(0)).toBe("A");
     expect(getPartCode(3)).toBe("D");
+  });
+
+  it("keeps furniture names free of parentheses across catalog JSON files", () => {
+    const dir = path.resolve(__dirname, "../src/data/furniture");
+    const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+    expect(files.length).toBeGreaterThanOrEqual(5);
+    for (const file of files) {
+      const data = JSON.parse(readFileSync(path.join(dir, file), "utf8")) as FurnitureItem;
+      expect(data.nameTh).not.toMatch(/[()]/);
+      expect(data.nameEn).not.toMatch(/[()]/);
+    }
   });
 });

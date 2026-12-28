@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { RotateCcw, Ruler, SlidersHorizontal, Trees } from "lucide-react";
 import type { DisplayUnit, MaterialOption } from "@chang-mai/shared";
 import type { CustomizationState, EffectiveSizeBounds } from "../lib/customizer";
-import { formatLength, formatThb } from "../lib/format";
+import { formatLength, formatThb, formatUnitValue } from "../lib/format";
 
 interface FurnitureCustomizerProps {
   value: CustomizationState;
@@ -12,14 +12,6 @@ interface FurnitureCustomizerProps {
   isCustomized: boolean;
   onChange: (next: CustomizationState) => void;
   onReset: () => void;
-}
-
-function toDisplayVal(mm: number, unit: DisplayUnit): string {
-  if (unit === "cm") {
-    const cm = mm / 10;
-    return Number.isInteger(cm) ? String(cm) : cm.toFixed(1);
-  }
-  return String(Math.round(mm));
 }
 
 function fromDisplayVal(raw: number, unit: DisplayUnit): number {
@@ -36,16 +28,16 @@ export function FurnitureCustomizer({
   onReset,
 }: FurnitureCustomizerProps) {
   const [drafts, setDrafts] = useState({
-    widthMm: toDisplayVal(value.widthMm, unit),
-    depthMm: toDisplayVal(value.depthMm, unit),
-    heightMm: toDisplayVal(value.heightMm, unit),
+    widthMm: formatUnitValue(value.widthMm, unit),
+    depthMm: formatUnitValue(value.depthMm, unit),
+    heightMm: formatUnitValue(value.heightMm, unit),
   });
 
   useEffect(() => {
     setDrafts({
-      widthMm: toDisplayVal(value.widthMm, unit),
-      depthMm: toDisplayVal(value.depthMm, unit),
-      heightMm: toDisplayVal(value.heightMm, unit),
+      widthMm: formatUnitValue(value.widthMm, unit),
+      depthMm: formatUnitValue(value.depthMm, unit),
+      heightMm: formatUnitValue(value.heightMm, unit),
     });
   }, [value.widthMm, value.depthMm, value.heightMm, unit]);
 
@@ -55,15 +47,15 @@ export function FurnitureCustomizer({
     min: number;
     max: number;
   }> = [
-    { key: "widthMm", label: "กว้าง (W)", min: bounds.minWidthMm, max: bounds.maxWidthMm },
-    { key: "depthMm", label: "ลึก (D)", min: bounds.minDepthMm, max: bounds.maxDepthMm },
-    { key: "heightMm", label: "สูง (H)", min: bounds.minHeightMm, max: bounds.maxHeightMm },
+    { key: "widthMm", label: "ความกว้าง (W)", min: bounds.minWidthMm, max: bounds.maxWidthMm },
+    { key: "depthMm", label: "ความลึก (D)", min: bounds.minDepthMm, max: bounds.maxDepthMm },
+    { key: "heightMm", label: "ความสูง (H)", min: bounds.minHeightMm, max: bounds.maxHeightMm },
   ];
 
   function commitDimension(key: "widthMm" | "depthMm" | "heightMm", rawText: string) {
     const parsed = Number(rawText);
     if (!Number.isFinite(parsed) || rawText.trim() === "") {
-      setDrafts((prev) => ({ ...prev, [key]: toDisplayVal(value[key], unit) }));
+      setDrafts((prev) => ({ ...prev, [key]: formatUnitValue(value[key], unit) }));
       return;
     }
     const mm = fromDisplayVal(parsed, unit);
@@ -81,7 +73,7 @@ export function FurnitureCustomizer({
           : bounds.maxHeightMm;
     const clamped = Math.min(max, Math.max(min, mm));
     onChange({ ...value, [key]: clamped });
-    setDrafts((prev) => ({ ...prev, [key]: toDisplayVal(clamped, unit) }));
+    setDrafts((prev) => ({ ...prev, [key]: formatUnitValue(clamped, unit) }));
   }
 
   return (
@@ -90,10 +82,10 @@ export function FurnitureCustomizer({
         <div>
           <h2 className="flex items-center gap-2 text-base font-bold text-wood-text">
             <SlidersHorizontal className="h-4.5 w-4.5 text-wood-accent" aria-hidden="true" />
-            ปรับแต่งตามต้องการ (Custom Size &amp; Material)
+            ปรับขนาดและวัสดุ
           </h2>
           <p className="text-xs text-wood-muted">
-            กรอกขนาดและเลือกประเภทไม้ที่ต้องการ ระบบจะคำนวณ 3D, Cut List, แผนตัดแผ่น และ BOQ ให้อัตโนมัติ
+            กรอกขนาดและเลือกประเภทไม้ ระบบจะอัปเดตแบบ 2D, 3D, รายการตัดไม้ แผนผังตัดแผ่น และ BOQ ให้อัตโนมัติ
           </p>
         </div>
 
@@ -114,7 +106,7 @@ export function FurnitureCustomizer({
         <div className="space-y-2.5">
           <p className="flex items-center gap-1.5 text-xs font-bold text-wood-text">
             <Ruler className="h-3.5 w-3.5 text-wood-accent" aria-hidden="true" />
-            ขนาดรวม ({unit})
+            ขนาดรวม
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {dims.map((d) => (
@@ -128,8 +120,8 @@ export function FurnitureCustomizer({
                     type="number"
                     inputMode="decimal"
                     aria-label={d.label}
-                    min={Number(toDisplayVal(d.min, unit))}
-                    max={Number(toDisplayVal(d.max, unit))}
+                    min={Number(formatUnitValue(d.min, unit))}
+                    max={Number(formatUnitValue(d.max, unit))}
                     step={unit === "cm" ? 0.5 : 1}
                     value={drafts[d.key]}
                     onChange={(e) => {
@@ -160,7 +152,7 @@ export function FurnitureCustomizer({
         <div className="space-y-2">
           <p className="flex items-center gap-1.5 text-xs font-bold text-wood-text">
             <Trees className="h-3.5 w-3.5 text-wood-accent" aria-hidden="true" />
-            ประเภทไม้ / วัสดุ (รวมตัวเลือกปิดลามิเนต)
+            ประเภทไม้
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <button
@@ -173,7 +165,7 @@ export function FurnitureCustomizer({
                   : "border-wood-border bg-wood-bg/50 hover:border-wood-accent/50"
               }`}
             >
-              <p className="text-xs font-bold text-wood-text">ตามแบบต้นฉบับ</p>
+              <p className="text-xs font-bold text-wood-text">ตามแบบมาตรฐาน</p>
               <p className="mt-0.5 text-[11px] text-wood-muted">
                 ใช้วัสดุและราคาตั้งต้นของแบบ
               </p>

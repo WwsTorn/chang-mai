@@ -3,7 +3,7 @@ import { AlertTriangle, LayoutGrid, Maximize2, Minimize2, RotateCw } from "lucid
 import type { CutListItem, DisplayUnit } from "@chang-mai/shared";
 import { computeCutLayout, DEFAULT_KERF_MM, type PlacedPart } from "../lib/cutLayout";
 import { getPartCode } from "../lib/customizer";
-import { formatLength } from "../lib/format";
+import { formatLength, formatUnitValue } from "../lib/format";
 
 interface CutLayoutSvgProps {
   cutList: CutListItem[];
@@ -22,11 +22,6 @@ const ROLE_COLORS: Record<NonNullable<CutListItem["role"]> | "default", { fill: 
   drawer: { fill: "#f4e6d2", stroke: "#9c6b3b", text: "#3b2714" },
   default: { fill: "#efe5d8", stroke: "#8b5a2b", text: "#2b2118" },
 };
-
-function fmtDim(mm: number, unit: DisplayUnit): string {
-  const val = unit === "cm" ? mm / 10 : mm;
-  return Number.isInteger(val) ? String(val) : val.toFixed(1);
-}
 
 export function CutLayoutSvg({
   cutList,
@@ -89,10 +84,10 @@ export function CutLayoutSvg({
         <div>
           <h3 className="flex items-center gap-2 text-base font-semibold text-wood-text">
             <LayoutGrid className="h-4 w-4 text-wood-accent" aria-hidden="true" />
-            <span>แผนตัดแผ่นไม้มาตรฐานไทย (1220×2440 mm)</span>
+            <span>แผนผังตัดไม้</span>
           </h3>
           <p className="mt-0.5 text-xs text-wood-muted">
-            แสดงเป็นรหัสชิ้นงาน (A, B, C...) คู่กับรายการด้านข้าง · เผื่อใบเลื่อย (Kerf) {layout.kerfMm} mm
+            แผ่นมาตรฐาน 1220×2440 mm · แสดงรหัสชิ้นงานคู่กับรายการด้านข้าง · เผื่อใบเลื่อย {layout.kerfMm} mm
           </p>
         </div>
 
@@ -157,7 +152,7 @@ export function CutLayoutSvg({
             </div>
             <div className="flex items-center gap-2 font-mono text-[11px]">
               <span>
-                {fmtDim(activeInfo.item.widthMm, unit)} × {fmtDim(activeInfo.item.lengthMm, unit)}{" "}
+                {formatUnitValue(activeInfo.item.widthMm, unit)} × {formatUnitValue(activeInfo.item.lengthMm, unit)}{" "}
                 {unit}
               </span>
               {activeInfo.rotated && (
@@ -200,7 +195,7 @@ export function CutLayoutSvg({
           ไม่มีรายการชิ้นไม้ที่จัดวางบนแผ่นมาตรฐานได้
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_270px]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
           {/* Compact Landscape Sheet SVG */}
           <figure className="rounded-xl border border-wood-border bg-wood-bg/50 p-3">
             <figcaption className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -286,12 +281,12 @@ export function CutLayoutSvg({
                         fill={colors.text}
                         opacity="0.85"
                       >
-                        {fmtDim(part.widthMm, unit)}×{fmtDim(part.lengthMm, unit)}
+                        {formatUnitValue(part.widthMm, unit)}×{formatUnitValue(part.lengthMm, unit)}
                       </text>
                     )}
                     <title>
-                      [{code}] {part.partName} ({fmtDim(part.widthMm, unit)}×
-                      {fmtDim(part.lengthMm, unit)}×{part.thicknessMm}mm)
+                      [{code}] {part.partName} ({formatUnitValue(part.widthMm, unit)}×
+                      {formatUnitValue(part.lengthMm, unit)}×{part.thicknessMm}mm)
                     </title>
                   </g>
                 );
@@ -301,8 +296,8 @@ export function CutLayoutSvg({
 
           {/* Part Code Key / Legend */}
           <aside className="rounded-xl border border-wood-border bg-wood-bg/50 p-3">
-            <h4 className="mb-2 text-xs font-bold text-wood-text">
-              คำอธิบายรหัสชิ้นงาน ({cutList.length})
+            <h4 className="mb-2.5 text-sm font-bold text-wood-text">
+              รหัสชิ้นงาน ({cutList.length})
             </h4>
             <ul className="space-y-1.5">
               {cutList.map((part, idx) => {
@@ -316,14 +311,14 @@ export function CutLayoutSvg({
                       onMouseEnter={() => setHoveredPartId(part.id)}
                       onMouseLeave={() => setHoveredPartId(null)}
                       onClick={() => onSelectPart?.(part.id)}
-                      className={`flex w-full items-start gap-2 rounded-lg border px-2 py-1.5 text-left text-xs transition ${
+                      className={`flex w-full items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                         isActive
                           ? "border-wood-accent bg-wood-soft/90"
                           : "border-transparent bg-wood-surface hover:border-wood-border"
                       }`}
                     >
                       <span
-                        className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold"
+                        className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-bold"
                         style={{
                           backgroundColor: isActive ? "#8b5a2b" : colors.fill,
                           color: isActive ? "#ffffff" : colors.text,
@@ -333,12 +328,19 @@ export function CutLayoutSvg({
                         {code}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-wood-text">
+                        <span className="block truncate text-sm font-semibold text-wood-text">
                           {part.partName}
                         </span>
-                        <span className="block font-mono text-[10px] text-wood-muted">
-                          {fmtDim(part.widthMm, unit)}×{fmtDim(part.lengthMm, unit)}×
-                          {part.thicknessMm}mm · ×{part.qty}
+                        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[13px] font-bold text-wood-text sm:text-sm">
+                          <span>
+                            {formatUnitValue(part.widthMm, unit)} × {formatUnitValue(part.lengthMm, unit)} {unit}
+                          </span>
+                          <span className="text-xs font-semibold text-wood-muted">
+                            หนา {part.thicknessMm} mm
+                          </span>
+                          <span className="rounded bg-wood-soft px-1.5 py-0.5 text-xs font-bold text-wood-accent-dark">
+                            ×{part.qty}
+                          </span>
                         </span>
                       </span>
                     </button>

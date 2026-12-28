@@ -449,7 +449,7 @@ export function AdminUploadPage({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-wood-muted hover:text-wood-text"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          กลับไปหน้าแคตตาล็อก
+          กลับไปคลังแบบ
         </button>
 
         {authenticated && (
@@ -466,10 +466,10 @@ export function AdminUploadPage({
 
       <header className="rounded-2xl border border-wood-border bg-wood-surface p-5 sm:p-6">
         <h1 className="text-2xl font-bold text-wood-text">
-          จัดการแบบเฟอร์นิเจอร์ &amp; อัปโหลดภาพแปลนจริง (Admin)
+          จัดการแบบเฟอร์นิเจอร์
         </h1>
         <p className="mt-1.5 text-sm text-wood-muted">
-          เชื่อมต่อฐานข้อมูล PostgreSQL และพื้นที่เก็บไฟล์ภาพแปลน (JPG / PNG / WebP / PDF)
+          จัดการข้อมูลแบบเฟอร์นิเจอร์ ประเภทไม้ และอัปโหลดไฟล์แปลน (JPG, PNG, WebP, PDF, GLB)
         </p>
       </header>
 
@@ -677,10 +677,10 @@ export function AdminUploadPage({
                             onChange={(e) => setEditCategory(e.target.value as FurnitureCategory)}
                             className="w-full rounded-lg border border-wood-border bg-wood-bg px-3 py-2 text-xs text-wood-text focus:border-wood-accent focus:outline-none"
                           >
-                            <option value="storage">ชั้นวาง (storage)</option>
-                            <option value="seating">ที่นั่ง (seating)</option>
-                            <option value="desk">โต๊ะ (desk)</option>
-                            <option value="cabinet">ตู้ (cabinet)</option>
+                            <option value="storage">ชั้นวางของ</option>
+                            <option value="seating">ม้านั่ง</option>
+                            <option value="desk">โต๊ะทำงาน</option>
+                            <option value="cabinet">ตู้เก็บของ</option>
                           </select>
                         </label>
                         <label className="text-xs">
@@ -702,9 +702,9 @@ export function AdminUploadPage({
                             onChange={(e) => setEditStatus(e.target.value as FurnitureStatus)}
                             className="w-full rounded-lg border border-wood-border bg-wood-bg px-3 py-2 text-xs text-wood-text focus:border-wood-accent focus:outline-none"
                           >
-                            <option value="published">published</option>
-                            <option value="draft">draft</option>
-                            <option value="archived">archived</option>
+                            <option value="published">เผยแพร่แล้ว (published)</option>
+                            <option value="draft">ฉบับร่าง (draft)</option>
+                            <option value="archived">จัดเก็บแล้ว (archived)</option>
                           </select>
                         </label>
                       </div>
@@ -827,10 +827,10 @@ export function AdminUploadPage({
                     onChange={(e) => setNewCategory(e.target.value as FurnitureCategory)}
                     className="w-full rounded-lg border border-wood-border bg-wood-bg px-3 py-2 text-xs text-wood-text"
                   >
-                    <option value="storage">ชั้นวาง (storage)</option>
-                    <option value="seating">ที่นั่ง (seating)</option>
-                    <option value="desk">โต๊ะ (desk)</option>
-                    <option value="cabinet">ตู้ (cabinet)</option>
+                    <option value="storage">ชั้นวางของ</option>
+                    <option value="seating">ม้านั่ง</option>
+                    <option value="desk">โต๊ะทำงาน</option>
+                    <option value="cabinet">ตู้เก็บของ</option>
                   </select>
                 </label>
                 <label className="text-xs">
@@ -852,8 +852,8 @@ export function AdminUploadPage({
                     onChange={(e) => setNewStatus(e.target.value as FurnitureStatus)}
                     className="w-full rounded-lg border border-wood-border bg-wood-bg px-3 py-2 text-xs text-wood-text"
                   >
-                    <option value="published">published</option>
-                    <option value="draft">draft</option>
+                    <option value="published">เผยแพร่แล้ว (published)</option>
+                    <option value="draft">ฉบับร่าง (draft)</option>
                   </select>
                 </label>
               </div>

@@ -67,10 +67,10 @@ export function BlueprintGallery({ assets, itemName }: BlueprintGalleryProps) {
         <div>
           <h2 className="flex items-center gap-2 text-base font-bold text-wood-text">
             <Images className="h-4.5 w-4.5 text-wood-accent" aria-hidden="true" />
-            ภาพแปลนและรูปอ้างอิงจริง ({sorted.length})
+            แบบแปลนและภาพอ้างอิง
           </h2>
           <p className="text-xs text-wood-muted">
-            คลิกที่รูปภาพเพื่อขยายดูรายละเอียดมิติ หรือเปิดไฟล์แปลน PDF ในแท็บใหม่
+            คลิกที่รูปเพื่อขยาย หรือเปิดไฟล์ PDF ในแท็บใหม่
           </p>
         </div>
       </div>

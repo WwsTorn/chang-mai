@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import {
   assetKindSchema,
@@ -39,6 +39,45 @@ function getPrismaErrorCode(err: unknown): string | undefined {
     return err.code;
   }
   return undefined;
+}
+
+type JsonSchema<T> = {
+  safeParse(input: unknown):
+    | { success: true; data: T }
+    | {
+        success: false;
+        error: { issues: Array<{ path: Array<string | number>; message: string }> };
+      };
+};
+
+async function parseJsonBody<T>(
+  c: Context,
+  schema: JsonSchema<T>
+): Promise<{ ok: true; data: T } | { ok: false; response: Response }> {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return { ok: false, response: c.json({ error: "Invalid JSON body" }, 400) };
+  }
+
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      response: c.json(
+        {
+          error: "Validation failed",
+          details: parsed.error.issues.map((i) => ({
+            path: i.path.join("."),
+            message: i.message,
+          })),
+        },
+        400
+      ),
+    };
+  }
+  return { ok: true, data: parsed.data };
 }
 
 export function createApp(deps: AppDependencies): Hono {
@@ -163,26 +202,8 @@ export function createApp(deps: AppDependencies): Hono {
   });
 
   app.post("/api/furniture", adminGuard, async (c) => {
-    let body: unknown;
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "Invalid JSON body" }, 400);
-    }
-
-    const parsed = createFurnitureInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json(
-        {
-          error: "Validation failed",
-          details: parsed.error.issues.map((i) => ({
-            path: i.path.join("."),
-            message: i.message,
-          })),
-        },
-        400
-      );
-    }
+    const parsed = await parseJsonBody(c, createFurnitureInputSchema);
+    if (!parsed.ok) return parsed.response;
 
     const { assets: _assets, ...createPayload } = parsed.data;
     const item = await deps.repo.create(createPayload);
@@ -191,26 +212,8 @@ export function createApp(deps: AppDependencies): Hono {
 
   app.patch("/api/furniture/:id", adminGuard, async (c) => {
     const id = c.req.param("id");
-    let body: unknown;
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "Invalid JSON body" }, 400);
-    }
-
-    const parsed = updateFurnitureInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json(
-        {
-          error: "Validation failed",
-          details: parsed.error.issues.map((i) => ({
-            path: i.path.join("."),
-            message: i.message,
-          })),
-        },
-        400
-      );
-    }
+    const parsed = await parseJsonBody(c, updateFurnitureInputSchema);
+    if (!parsed.ok) return parsed.response;
 
     const { assets: _assets, ...updatePayload } = parsed.data;
     const item = await deps.repo.update(id, updatePayload);
@@ -317,26 +320,8 @@ export function createApp(deps: AppDependencies): Hono {
     const furnitureId = c.req.param("id");
     const assetId = c.req.param("assetId");
 
-    let body: unknown;
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "Invalid JSON body" }, 400);
-    }
-
-    const parsed = updateAssetInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json(
-        {
-          error: "Validation failed",
-          details: parsed.error.issues.map((i) => ({
-            path: i.path.join("."),
-            message: i.message,
-          })),
-        },
-        400
-      );
-    }
+    const parsed = await parseJsonBody(c, updateAssetInputSchema);
+    if (!parsed.ok) return parsed.response;
 
     const asset = await deps.repo.updateAsset(furnitureId, assetId, parsed.data);
     if (!asset) {
@@ -367,50 +352,16 @@ export function createApp(deps: AppDependencies): Hono {
   });
 
   app.post("/api/materials", adminGuard, async (c) => {
-    let body: unknown;
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "Invalid JSON body" }, 400);
-    }
-    const parsed = createMaterialInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json(
-        {
-          error: "Validation failed",
-          details: parsed.error.issues.map((i) => ({
-            path: i.path.join("."),
-            message: i.message,
-          })),
-        },
-        400
-      );
-    }
+    const parsed = await parseJsonBody(c, createMaterialInputSchema);
+    if (!parsed.ok) return parsed.response;
     const item = await deps.repo.createMaterial(parsed.data);
     return c.json({ item }, 201);
   });
 
   app.patch("/api/materials/:id", adminGuard, async (c) => {
     const id = c.req.param("id");
-    let body: unknown;
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "Invalid JSON body" }, 400);
-    }
-    const parsed = updateMaterialInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json(
-        {
-          error: "Validation failed",
-          details: parsed.error.issues.map((i) => ({
-            path: i.path.join("."),
-            message: i.message,
-          })),
-        },
-        400
-      );
-    }
+    const parsed = await parseJsonBody(c, updateMaterialInputSchema);
+    if (!parsed.ok) return parsed.response;
     const item = await deps.repo.updateMaterial(id, parsed.data);
     if (!item) return c.json({ error: "Material not found" }, 404);
     return c.json({ item });
@@ -430,50 +381,16 @@ export function createApp(deps: AppDependencies): Hono {
   });
 
   app.post("/api/finishes", adminGuard, async (c) => {
-    let body: unknown;
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "Invalid JSON body" }, 400);
-    }
-    const parsed = createFinishInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json(
-        {
-          error: "Validation failed",
-          details: parsed.error.issues.map((i) => ({
-            path: i.path.join("."),
-            message: i.message,
-          })),
-        },
-        400
-      );
-    }
+    const parsed = await parseJsonBody(c, createFinishInputSchema);
+    if (!parsed.ok) return parsed.response;
     const item = await deps.repo.createFinish(parsed.data);
     return c.json({ item }, 201);
   });
 
   app.patch("/api/finishes/:id", adminGuard, async (c) => {
     const id = c.req.param("id");
-    let body: unknown;
-    try {
-      body = await c.req.json();
-    } catch {
-      return c.json({ error: "Invalid JSON body" }, 400);
-    }
-    const parsed = updateFinishInputSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json(
-        {
-          error: "Validation failed",
-          details: parsed.error.issues.map((i) => ({
-            path: i.path.join("."),
-            message: i.message,
-          })),
-        },
-        400
-      );
-    }
+    const parsed = await parseJsonBody(c, updateFinishInputSchema);
+    if (!parsed.ok) return parsed.response;
     const item = await deps.repo.updateFinish(id, parsed.data);
     if (!item) return c.json({ error: "Color finish not found" }, 404);
     return c.json({ item });

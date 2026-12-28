@@ -7,12 +7,13 @@ import type {
   TierPlan,
 } from "@chang-mai/shared";
 
+export function formatUnitValue(mm: number, unit: DisplayUnit): string {
+  const val = unit === "cm" ? mm / 10 : mm;
+  return Number.isInteger(val) ? String(val) : val.toFixed(1);
+}
+
 export function formatLength(mm: number, unit: DisplayUnit): string {
-  if (unit === "cm") {
-    const cm = mm / 10;
-    return Number.isInteger(cm) ? `${cm} cm` : `${cm.toFixed(1)} cm`;
-  }
-  return Number.isInteger(mm) ? `${mm} mm` : `${mm.toFixed(1)} mm`;
+  return `${formatUnitValue(mm, unit)} ${unit}`;
 }
 
 export function formatPartDimensions(
@@ -21,12 +22,7 @@ export function formatPartDimensions(
   thicknessMm: number,
   unit: DisplayUnit
 ): string {
-  const factor = unit === "cm" ? 0.1 : 1;
-  const fmt = (v: number) => {
-    const val = v * factor;
-    return Number.isInteger(val) ? String(val) : val.toFixed(1);
-  };
-  return `${fmt(widthMm)} × ${fmt(lengthMm)} × ${fmt(thicknessMm)} ${unit}`;
+  return `${formatUnitValue(widthMm, unit)} × ${formatUnitValue(lengthMm, unit)} × ${formatUnitValue(thicknessMm, unit)} ${unit}`;
 }
 
 export function formatOverallSize(
@@ -35,12 +31,7 @@ export function formatOverallSize(
   heightMm: number,
   unit: DisplayUnit
 ): string {
-  const factor = unit === "cm" ? 0.1 : 1;
-  const fmt = (v: number) => {
-    const val = v * factor;
-    return Number.isInteger(val) ? String(val) : val.toFixed(1);
-  };
-  return `${fmt(widthMm)} × ${fmt(depthMm)} × ${fmt(heightMm)} ${unit}`;
+  return `${formatUnitValue(widthMm, unit)} × ${formatUnitValue(depthMm, unit)} × ${formatUnitValue(heightMm, unit)} ${unit}`;
 }
 
 export function formatThb(amount: number): string {
@@ -171,7 +162,7 @@ export function planToMarkdown(
     "## ขั้นตอนประกอบ (Checklist)",
     ...tierPlan.checklist.map(
       (step, idx) =>
-        `${idx + 1}. [${PHASE_LABELS[step.phase]}] **${step.title}** — ${step.detail}${step.tip ? ` _(ทริก: ${step.tip})_` : ""}`
+        `${idx + 1}. [${PHASE_LABELS[step.phase]}] **${step.title}** — ${step.detail}${step.tip ? ` _(คำแนะนำ: ${step.tip})_` : ""}`
     ),
   ];
 

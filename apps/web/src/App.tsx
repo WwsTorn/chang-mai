@@ -154,7 +154,7 @@ export function App() {
             <span className="leading-tight">
               <span className="block text-sm font-bold text-wood-text">Chang Mai</span>
               <span className="block text-[11px] text-wood-muted">
-                Woodwork Prep Guide (TH)
+                แบบเฟอร์นิเจอร์ไม้
               </span>
             </span>
           </button>
@@ -170,7 +170,7 @@ export function App() {
               }`}
             >
               <Home className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">แคตตาล็อก</span>
+              <span className="hidden sm:inline">คลังแบบ</span>
             </button>
             <button
               type="button"
@@ -182,7 +182,7 @@ export function App() {
               }`}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>จัดการแปลน</span>
+              <span>จัดการแบบ</span>
             </button>
           </nav>
         </div>
@@ -239,7 +239,7 @@ export function App() {
       </main>
 
       <footer className="no-print border-t border-wood-border bg-wood-surface/70 py-5 text-center text-xs text-wood-muted">
-        Chang Mai · หน่วย mm/cm · แผ่นไม้มาตรฐานไทย 1220×2440 mm · ราคาวัสดุเป็นค่าประมาณการ (THB)
+        Chang Mai · หน่วย mm/cm · แผ่นไม้มาตรฐาน 1220×2440 mm · ราคาวัสดุเป็นค่าประมาณการ (บาท)
       </footer>
     </div>
   );
