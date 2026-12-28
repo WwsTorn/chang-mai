@@ -182,7 +182,7 @@ export function ActionableTabs({
         <div className="space-y-3">
           {needsCutService && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              เครื่องมือของคุณยังไม่มีเลื่อยไฟฟ้า — แนะนำนำรายการขนาดในตารางนี้ส่งให้ร้านไม้ตัดตามขนาดได้เลย
+              เนื่องจากยังไม่มีเลื่อยวงเดือน/โต๊ะเลื่อย — แนะนำนำรายการขนาดในตารางนี้หรือกดส่งออกไฟล์ BOQ ให้ร้านไม้ตัดซอยตามขนาดให้ครบก่อนนำกลับมาประกอบ
             </p>
           )}
           <div className="print-overflow-visible overflow-x-auto">
@@ -253,6 +253,12 @@ export function ActionableTabs({
               {item.reviewMeta.status === "draft" ? "ราคาประมาณการ" : "ตรวจสอบราคาแล้ว"}
             </span>
           </div>
+
+          {needsCutService && (
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <strong>ข้อแนะนำก่อนซื้อไม้:</strong> อย่าเพิ่งซื้อไม้เต็มแผ่นกลับมาโดยไม่ได้สั่งตัด — แนะนำส่งรายการในแท็บ “รายการตัดไม้” หรือไฟล์ BOQ ให้ทางร้านไม้ตัดตามขนาดให้เรียบร้อยก่อน เพราะเครื่องมือปัจจุบันยังไม่มีเลื่อยวงเดือนหรือโต๊ะเลื่อย
+            </p>
+          )}
 
           <div className="print-overflow-visible overflow-x-auto">
             <table className="w-full min-w-[540px] border-collapse text-left text-sm print:min-w-0">

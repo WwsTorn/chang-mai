@@ -77,6 +77,7 @@ export interface WorkshopCompatibility {
   adaptationNote?: string;
   alternative?: string;
   requiresCutService: boolean;
+  cutServiceNote?: string;
 }
 
 export function evaluateWorkshopCompatibility(
@@ -88,15 +89,26 @@ export function evaluateWorkshopCompatibility(
   const reqOption = getWorkshopOption(tierPlan.minRecommendedWorkshop);
   const adaptation = tierPlan.workshopAdaptations[selectedWorkshop];
   const requiresCutService = userRank < 2;
+  const cutServiceNote =
+    selectedWorkshop === "drill_basic"
+      ? "ก่อนสั่งซื้อไม้แบบเต็มแผ่น (1220×2440 mm) แนะนำให้นำรายการตัดไม้หรือส่งออกไฟล์ BOQ ให้ทางร้านไม้/ร้านวัสดุช่วยตัดซอยตามขนาดให้เรียบร้อยก่อน เพราะเครื่องมือพื้นฐานยังไม่มีเลื่อยวงเดือนหรือโต๊ะเลื่อยสำหรับตัดไม้เอง เพื่อให้นำกลับมาประกอบได้ทันทีและได้ขอบตัดที่ตรงได้ฉาก"
+      : selectedWorkshop === "none"
+        ? "เนื่องจากยังไม่มีเลื่อยไฟฟ้าสำหรับตัดไม้เต็มแผ่น แนะนำให้นำรายการตัดไม้หรือไฟล์ BOQ ส่งให้ร้านไม้ตัดตามขนาดให้ครบทุกชิ้นก่อนนำกลับมาประกอบ"
+        : undefined;
 
   if (userRank >= reqRank) {
     return {
       status: "ok",
-      title: "เครื่องมือของคุณพร้อมสำหรับงานระดับนี้",
-      message: `แนะนำขั้นต่ำ: ${reqOption.shortLabel} — คุณมีเครื่องมือครอบคลุมขั้นตอนหลักแล้ว`,
+      title: requiresCutService
+        ? "พร้อมสำหรับขั้นตอนประกอบ (แนะนำให้ร้านไม้ตัดชิ้นงานให้พร้อมก่อน)"
+        : "เครื่องมือของคุณพร้อมสำหรับงานระดับนี้",
+      message: requiresCutService
+        ? "สว่านและเครื่องมือพื้นฐานครอบคลุมการเจาะ ยึดสกรู และประกอบทั้งหมดแล้ว แต่ยังไม่มีเลื่อยวงเดือน/โต๊ะเลื่อยสำหรับตัดแผ่นไม้เอง"
+        : `แนะนำขั้นต่ำ: ${reqOption.shortLabel} — คุณมีเครื่องมือครอบคลุมขั้นตอนหลักแล้ว`,
       adaptationNote: adaptation?.note,
       alternative: adaptation?.alternative,
       requiresCutService,
+      cutServiceNote,
     };
   }
 
@@ -111,6 +123,7 @@ export function evaluateWorkshopCompatibility(
         adaptation?.alternative ??
         "สั่งตัดชิ้นไม้ตามรายการตัดไม้จากร้านค้าไม้ แล้วประกอบเองด้วยเครื่องมือที่มี",
       requiresCutService,
+      cutServiceNote,
     };
   }
 
@@ -123,5 +136,6 @@ export function evaluateWorkshopCompatibility(
       adaptation?.alternative ??
       "ส่งรายการตัดไม้ให้ร้านไม้ตัดหรือเซาะร่อง หรือเลือกดูแผนระดับ Beginner แทน",
     requiresCutService,
+    cutServiceNote,
   };
 }

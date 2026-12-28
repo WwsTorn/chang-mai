@@ -11,6 +11,7 @@ import { ALL_SEEDED_ITEMS, CATALOG_ITEMS } from "../src/data";
 import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
 import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
 import { parseCutListCsv } from "../src/lib/importer";
+import { evaluateWorkshopCompatibility } from "../src/lib/workshop";
 import { sortFurnitureByComplexity } from "../src/pages/CatalogPage";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -296,5 +297,22 @@ describe("Furniture customizer", () => {
       "sample-cabinet",
       "desk-with-drawer",
     ]);
+  });
+
+  it("recommends shop pre-cutting when user lacks circular or table saw", () => {
+    const drill = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "drill_basic");
+    const none = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "none");
+    const handheld = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "handheld_power");
+    const fullShop = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "full_shop");
+
+    expect(drill.requiresCutService).toBe(true);
+    expect(drill.cutServiceNote).toContain("ร้านไม้");
+    expect(drill.cutServiceNote).toContain("ตัด");
+    expect(none.requiresCutService).toBe(true);
+    expect(none.cutServiceNote).toBeTruthy();
+    expect(handheld.requiresCutService).toBe(false);
+    expect(handheld.cutServiceNote).toBeUndefined();
+    expect(fullShop.requiresCutService).toBe(false);
+    expect(fullShop.cutServiceNote).toBeUndefined();
   });
 });

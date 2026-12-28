@@ -4,17 +4,12 @@ import type {
   ComplexityLevel,
   FurnitureCategory,
   FurnitureItem,
-  WorkshopLevel,
 } from "@chang-mai/shared";
-import { WorkshopFilter } from "../components/WorkshopFilter";
 import { isParametricOpenCabinet } from "../lib/customizer";
 import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/format";
-import { evaluateWorkshopCompatibility } from "../lib/workshop";
 
 interface CatalogPageProps {
   catalogItems: FurnitureItem[];
-  workshop: WorkshopLevel;
-  onWorkshopChange: (next: WorkshopLevel) => void;
   onOpenItem: (slug: string) => void;
   loading?: boolean;
   offlineFallback?: boolean;
@@ -171,8 +166,6 @@ function FurnitureThumb({ item }: { item: FurnitureItem }) {
 
 export function CatalogPage({
   catalogItems,
-  workshop,
-  onWorkshopChange,
   onOpenItem,
   loading = false,
   offlineFallback = false,
@@ -196,14 +189,7 @@ export function CatalogPage({
 
   function renderCard(item: FurnitureItem) {
     const beginnerBudget = calculateBudget(item.tiers.beginner.shoppingList);
-    const compat = evaluateWorkshopCompatibility(item.tiers.beginner, workshop);
     const cover = getCoverImageAsset(item);
-    const badgeColor =
-      compat.status === "ok"
-        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-        : compat.status === "adapt"
-          ? "bg-amber-50 text-amber-800 border-amber-200"
-          : "bg-rose-50 text-rose-800 border-rose-200";
 
     return (
       <article
@@ -259,13 +245,6 @@ export function CatalogPage({
             <span className="font-semibold text-wood-accent-dark">
               เริ่มต้น ~{formatBudgetRange(beginnerBudget.minThb, beginnerBudget.maxThb)}
             </span>
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badgeColor}`}>
-              {compat.status === "ok"
-                ? "พร้อมประกอบ"
-                : compat.status === "adapt"
-                  ? "ปรับขั้นตอนเล็กน้อย"
-                  : "แนะนำสั่งตัดร้านไม้"}
-            </span>
           </div>
         </div>
 
@@ -299,9 +278,6 @@ export function CatalogPage({
           </p>
         </div>
       </section>
-
-      {/* Independent Workshop Filter */}
-      <WorkshopFilter value={workshop} onChange={onWorkshopChange} compact />
 
       {offlineFallback && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">

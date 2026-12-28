@@ -193,8 +193,6 @@ export function App() {
         {route.kind === "catalog" && (
           <CatalogPage
             catalogItems={catalogItems}
-            workshop={workshop}
-            onWorkshopChange={setWorkshop}
             onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
             loading={catalogLoading}
             offlineFallback={offlineFallback}
