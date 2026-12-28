@@ -355,17 +355,18 @@ export function CatalogPage({
 
       {/* Catalog Grid */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-wood-text">
             แบบเฟอร์นิเจอร์ ({filteredCatalog.length})
           </h2>
+          {loading && !offlineFallback && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-wood-border bg-wood-bg px-3 py-1 text-[11px] font-medium text-wood-muted">
+              กำลังซิงค์ข้อมูลล่าสุดจากเซิร์ฟเวอร์ (หากเซิร์ฟเวอร์เพิ่งตื่นอาจใช้เวลา ~30 วินาที)...
+            </span>
+          )}
         </div>
 
-        {loading ? (
-          <div className="rounded-2xl border border-wood-border bg-wood-surface p-8 text-center text-sm text-wood-muted">
-            กำลังโหลดแคตตาล็อกจากฐานข้อมูล...
-          </div>
-        ) : filteredCatalog.length === 0 ? (
+        {filteredCatalog.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-wood-border bg-wood-surface p-8 text-center text-sm text-wood-muted">
             ไม่พบแบบเฟอร์นิเจอร์ที่ตรงกับเงื่อนไข ลองเปลี่ยนคำค้นหรือหมวดหมู่
           </div>

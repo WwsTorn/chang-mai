@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+**/node_modules
+apps/web/dist
+apps/api/dist
+packages/shared/dist
+apps/api/uploads
+.env
+**/.env
+**/.env.*
+!apps/api/.env.example
+*.log
+.DS_Store
+docs

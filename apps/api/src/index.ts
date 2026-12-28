@@ -6,6 +6,7 @@ import { PrismaFurnitureRepository } from "./repositories/furnitureRepo.js";
 import { createStorageFromEnv } from "./storage/adapter.js";
 
 const port = Number(process.env.PORT ?? 4000);
+const hostname = process.env.HOST ?? "0.0.0.0";
 const prisma = new PrismaClient();
 const { storage, localUploadsDir } = createStorageFromEnv(process.env);
 const repo = new PrismaFurnitureRepository(prisma, storage);
@@ -22,9 +23,10 @@ const server = serve(
   {
     fetch: app.fetch,
     port,
+    hostname,
   },
   (info) => {
-    console.log(`Chang Mai API listening on http://localhost:${info.port}`);
+    console.log(`Chang Mai API listening on http://${hostname}:${info.port}`);
   }
 );
 
