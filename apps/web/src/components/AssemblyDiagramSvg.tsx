@@ -114,7 +114,7 @@ export function AssemblyDiagramSvg({
       : item.category === "seating"
         ? "สัดส่วนปรับตามขนาดจริง · โครงคานคู่ใต้ที่นั่ง (หน้า–หลัง) + คานขวางล่างกันโยก"
         : item.category === "desk"
-          ? "สัดส่วนปรับตามขนาดจริง · แผ่นบังหลังพร้อมกล่องลิ้นชักด้านขวา"
+          ? "สัดส่วนปรับตามขนาดจริง · ลิ้นชักคู่ยาวสุดท็อปโต๊ะ · รางลูกปืน 3 ตอน 2 คู่ · โครงขาคู่กันโยก"
           : "สัดส่วนปรับตามขนาดจริง · บานคู่ทับขอบ (ขอบนอก 2 mm · ช่องไฟกลาง 4 mm · บานพับถ้วย 35 mm)";
 
   return (
@@ -244,34 +244,56 @@ export function AssemblyDiagramSvg({
             );
           })()}
 
-          {/* === 4. WORK DESK WITH DRAWER (desk) === */}
+          {/* === 4. IKEA-STYLE FULL-WIDTH TWO-DRAWER WORK DESK (desk) === */}
           {!isOpenBox && item.category === "desk" && (() => {
-            const topT = Math.max(6, Math.min(11, tPx));
-            const legH = Math.max(28, drawH - topT);
-            const legW = Math.max(5, Math.min(10, tPx * 0.85));
-            const modestyH = legH * 0.44;
-            const drW = Math.max(22, drawW * 0.37);
-            const drH = Math.max(12, legH * 0.2);
-            const drX = frontX + drawW - legW - drW - 4;
-            const drY = y0 + topT + 4;
-            const sideLegW = drawD * 0.93;
-            const sideLegX = sideX + (drawD - sideLegW) / 2;
-            const drSideW = sideLegW * 0.72;
+            const topT = Math.max(5, Math.min(9, tPx));
+            const apronH = Math.max(16, Math.min(28, drawH * 0.175));
+            const legH = Math.max(30, drawH - topT - apronH);
+            const legW = Math.max(5, Math.min(8, tPx * 0.8));
+            const legInset = Math.max(5, drawW * 0.035);
+            const divW = Math.max(3, Math.min(5, tPx * 0.55));
+            const bayW = Math.max(16, (drawW - divW * 3) / 2);
+            const drY = y0 + topT + 2;
+            const drH = Math.max(11, apronH - 6);
+            const pullW = Math.max(12, bayW * 0.28);
+            const pullH = Math.max(3, drH * 0.26);
+            const tieY = bottomY - legH * 0.28;
+            const sideApronW = drawD * 0.96;
+            const sideApronX = sideX + drawD - sideApronW;
+            const sideLegW = sideApronW * 0.92;
+            const sideLegX = sideApronX + (sideApronW - sideLegW) / 2;
+            const drSideW = sideApronW * 0.78;
             return (
               <g>
                 {/* Front View */}
-                <rect x={frontX + legW} y={y0 + topT} width={Math.max(12, drawW - 2 * legW)} height={modestyH} rx="1" {...partStyle(isRoleActive("panel"), "#efe3d0", strokeColor)} strokeDasharray={isRoleActive("panel") ? undefined : "4 3"} />
-                <rect x={frontX} y={y0 + topT} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
-                <rect x={frontX + drawW - legW} y={y0 + topT} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
-                <rect x={drX} y={drY} width={drW} height={drH} rx="1.5" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} />
-                <rect x={drX + drW * 0.35} y={drY + drH / 2 - 1.5} width={drW * 0.3} height="3" rx="1.5" fill={strokeColor} />
+                {/* Rear cross stretcher */}
+                <rect x={frontX + legInset + legW} y={tieY} width={Math.max(16, drawW - 2 * legInset - 2 * legW)} height={Math.max(5, legW * 0.9)} rx="0.8" {...partStyle(isRoleActive("frame"), "#efe3d0", strokeColor)} strokeDasharray={isRoleActive("frame") ? undefined : "3 2"} />
+                {/* Left & Right leg frames */}
+                <rect x={frontX + legInset} y={y0 + topT + apronH} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={frontX + drawW - legInset - legW} y={y0 + topT + apronH} width={legW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                {/* Full-width 2-bay apron box */}
+                <rect x={frontX} y={y0 + topT} width={drawW} height={apronH} rx="1" {...partStyle(isRoleActive("frame"), sideColor, strokeColor)} />
+                {/* Center divider */}
+                <rect x={frontX + drawW / 2 - divW / 2} y={y0 + topT} width={divW} height={apronH - 3} {...partStyle(isRoleActive("frame"), accentColor, strokeColor)} />
+                {/* Left & Right full-width inset drawers + IKEA top-center finger-pull cutouts */}
+                <rect x={frontX + divW} y={drY} width={bayW} height={drH} rx="1" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} />
+                <rect x={frontX + divW + (bayW - pullW) / 2} y={drY} width={pullW} height={pullH} rx="0.8" fill={strokeColor} opacity="0.65" />
+                <rect x={frontX + divW * 2 + bayW} y={drY} width={bayW} height={drH} rx="1" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} />
+                <rect x={frontX + divW * 2 + bayW + (bayW - pullW) / 2} y={drY} width={pullW} height={pullH} rx="0.8" fill={strokeColor} opacity="0.65" />
+                {/* Tabletop */}
                 <rect x={frontX} y={y0} width={drawW} height={topT} rx="1" {...partStyle(isRoleActive("panel"), topColor, strokeColor)} />
 
                 {/* Side View */}
-                <rect x={sideLegX} y={y0 + topT} width={sideLegW} height={legH} rx="1" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
-                <rect x={sideLegX + 4} y={y0 + topT} width={Math.max(4, legW * 0.75)} height={modestyH} {...partStyle(isRoleActive("panel"), "#efe3d0", strokeColor)} strokeDasharray="3 2" />
-                <rect x={sideLegX + sideLegW - drSideW} y={drY} width={drSideW} height={drH} rx="1" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} strokeDasharray={isRoleActive("drawer") ? undefined : "3 2"} />
-                <line x1={sideLegX + sideLegW - drSideW + 2} y1={drY + drH * 0.55} x2={sideLegX + sideLegW - 2} y2={drY + drH * 0.55} stroke="#4b5563" strokeWidth="1.8" />
+                {/* U-frame side leg (front post, rear post, upper & lower crossbars) */}
+                <rect x={sideLegX} y={y0 + topT + apronH} width={legW} height={legH} rx="0.8" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={sideLegX + sideLegW - legW} y={y0 + topT + apronH} width={legW} height={legH} rx="0.8" {...partStyle(isRoleActive("leg"), sideColor, strokeColor)} />
+                <rect x={sideLegX} y={y0 + topT + apronH} width={sideLegW} height={legW * 0.85} {...partStyle(isRoleActive("frame"), accentColor, strokeColor)} />
+                <rect x={sideLegX} y={tieY} width={sideLegW} height={legW * 0.85} {...partStyle(isRoleActive("frame"), accentColor, strokeColor)} />
+                {/* Apron box + dashed drawer profile + ball-bearing slide rail line */}
+                <rect x={sideApronX} y={y0 + topT} width={sideApronW} height={apronH} rx="1" {...partStyle(isRoleActive("frame"), "#f6ede0", strokeColor)} />
+                <rect x={sideApronX + sideApronW - drSideW} y={drY} width={drSideW} height={drH} rx="0.8" {...partStyle(isRoleActive("drawer"), frontColor, strokeColor)} strokeDasharray={isRoleActive("drawer") ? undefined : "3 2"} />
+                <line x1={sideApronX + sideApronW - drSideW + 2} y1={drY + drH * 0.55} x2={sideApronX + sideApronW - 2} y2={drY + drH * 0.55} stroke="#4b5563" strokeWidth="2" />
+                {/* Tabletop with subtle rear overhang */}
                 <rect x={sideX} y={y0} width={drawD} height={topT} rx="1" {...partStyle(isRoleActive("panel"), topColor, strokeColor)} />
               </g>
             );

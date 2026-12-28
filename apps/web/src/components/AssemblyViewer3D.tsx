@@ -401,8 +401,17 @@ export default function AssemblyViewer3D({
         const entryStage = p.enterAtStage ?? p.appearAtStage;
         if (curStage === 0) {
           target.addScaledVector(p.laminateOffset, 1);
-        } else if (curStage === entryStage) {
-          target.addScaledVector(p.entryOffset, 1 - partEased);
+        } else {
+          if (p.openOffset) {
+            if (p.closeAtStage !== undefined && curStage === p.closeAtStage) {
+              target.addScaledVector(p.openOffset, 1 - partEased);
+            } else if (p.closeAtStage === undefined || curStage < p.closeAtStage) {
+              target.addScaledVector(p.openOffset, 1);
+            }
+          }
+          if (curStage === entryStage) {
+            target.addScaledVector(p.entryOffset, 1 - partEased);
+          }
         }
         p.group.position.copy(target);
 

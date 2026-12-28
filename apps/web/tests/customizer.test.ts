@@ -236,4 +236,23 @@ describe("Furniture customizer", () => {
       expect(data.nameEn).not.toMatch(/[()]/);
     }
   });
+
+  it("defines IKEA-style full-width 2-drawer desk with 6 assembly stages", () => {
+    const deskPath = path.resolve(__dirname, "../src/data/furniture/desk-with-drawer.json");
+    const desk = JSON.parse(readFileSync(deskPath, "utf8")) as FurnitureItem;
+    const beginner = desk.tiers.beginner;
+    const drFront = beginner.cutList.find((c) => c.id === "dk-b-dr-front");
+    const slideItem = beginner.shoppingList.find((s) => s.id === "dk-b-slide");
+
+    expect(drFront?.qty).toBe(2);
+    expect(slideItem?.qty).toBe(2);
+    expect(beginner.checklist.map((s) => s.assembly3d?.stage)).toEqual([
+      "glue_frame",
+      "assemble_frame",
+      "install_legs",
+      "install_slides",
+      "assemble_drawers",
+      "complete",
+    ]);
+  });
 });
