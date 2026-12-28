@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, Clock, Info, ShieldAlert } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, Info, ShieldAlert, ShieldPlus } from "lucide-react";
 import type {
   ChecklistStep,
   DisplayUnit,
@@ -36,6 +36,7 @@ function makeInitialCustomization(item: FurnitureItem): CustomizationState {
     heightMm: item.overallSizeMm.heightMm,
     materialId: item.defaultMaterialId ?? null,
     finishId: item.defaultFinishId ?? null,
+    loadDuty: "normal",
   };
 }
 
@@ -95,6 +96,7 @@ export function DetailPage({
   const customBadge = [
     customized.selectedMaterial?.nameTh,
     customized.selectedFinish?.nameTh,
+    customized.loadDuty === "heavy" ? "เสริมแรงรับน้ำหนักสูง" : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -157,6 +159,16 @@ export function DetailPage({
           <span className="rounded-lg bg-wood-soft/80 px-3 py-1.5 font-semibold text-wood-accent-dark">
             งบประมาณ {formatBudgetRange(budget.minThb, budget.maxThb)}
           </span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-semibold ${
+              customized.loadDuty === "heavy"
+                ? "border border-amber-300 bg-amber-50 text-amber-900"
+                : "bg-wood-bg text-wood-text"
+            }`}
+          >
+            <ShieldPlus className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            รับน้ำหนักสูงสุด ~{customized.loadCapacity.activeMaxLoadKg} kg
+          </span>
         </div>
       </header>
 
@@ -171,6 +183,7 @@ export function DetailPage({
         bounds={customized.bounds}
         unit={unit}
         materials={materials}
+        loadCapacity={customized.loadCapacity}
         isCustomized={customized.isCustomized}
         onChange={setCustomization}
         onReset={() => setCustomization(makeInitialCustomization(item))}
@@ -329,6 +342,8 @@ export function DetailPage({
         modelAsset={model3dAsset}
         screwsPerEdge={customized.screwsPerEdge}
         materialCode={customized.selectedMaterial?.code ?? null}
+        loadDuty={customized.loadDuty}
+        loadCapacity={customized.loadCapacity}
       />
     </div>
   );

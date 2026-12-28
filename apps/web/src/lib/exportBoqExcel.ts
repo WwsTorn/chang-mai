@@ -5,6 +5,7 @@ import writeXlsxFile, {
 } from "write-excel-file/browser";
 import type { DisplayUnit, FurnitureItem, TierPlan } from "@chang-mai/shared";
 import { getPartCode } from "./customizer";
+import type { LoadCapacitySummary } from "./loadCapacity";
 import {
   calculateBudget,
   formatOverallSize,
@@ -33,7 +34,8 @@ function toDisplayDim(mm: number, unit: DisplayUnit): number {
 export function buildBoqWorkbookData(
   item: FurnitureItem,
   tierPlan: TierPlan,
-  unit: DisplayUnit
+  unit: DisplayUnit,
+  loadCapacity?: LoadCapacitySummary
 ): BoqWorkbookData {
   const budget = calculateBudget(tierPlan.shoppingList);
   const overallLabel = formatOverallSize(
@@ -42,6 +44,9 @@ export function buildBoqWorkbookData(
     item.overallSizeMm.heightMm,
     unit
   );
+  const loadLabel = loadCapacity
+    ? ` | การรับน้ำหนัก: ${loadCapacity.duty === "heavy" ? "เสริมแรง (heavy)" : "ปกติ (normal)"} ~${loadCapacity.activeMaxLoadKg} kg`
+    : "";
 
   const headerStyle = {
     fontFamily: EXCEL_FONT_FAMILY,
@@ -65,7 +70,7 @@ export function buildBoqWorkbookData(
     ],
     [
       {
-        value: `ขนาดรวม: ${overallLabel} | ระดับงาน: ${tierPlan.label}`,
+        value: `ขนาดรวม: ${overallLabel} | ระดับงาน: ${tierPlan.label}${loadLabel}`,
         fontFamily: EXCEL_FONT_FAMILY,
         fontSize: EXCEL_FONT_SIZE,
         alignVertical: "center",
@@ -254,12 +259,14 @@ export function buildBoqWorkbookData(
 export async function exportBoqExcel(
   item: FurnitureItem,
   tierPlan: TierPlan,
-  unit: DisplayUnit
+  unit: DisplayUnit,
+  loadCapacity?: LoadCapacitySummary
 ): Promise<void> {
   const { sheets, fileName, fontFamily, fontSize } = buildBoqWorkbookData(
     item,
     tierPlan,
-    unit
+    unit,
+    loadCapacity
   );
   await writeXlsxFile(sheets, { fontFamily, fontSize }).toFile(fileName);
 }

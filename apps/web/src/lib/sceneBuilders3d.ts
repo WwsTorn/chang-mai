@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import type { ChecklistStep, FurnitureCategory } from "@chang-mai/shared";
+import type { ChecklistStep, FurnitureCategory, LoadDuty } from "@chang-mai/shared";
 import { createCalloutSprite } from "./textures3d";
 
 export interface AnimatedPart3D {
@@ -52,6 +52,11 @@ export interface AnimatedCallout3D {
   maxStage?: number;
 }
 
+export interface AnimatedMeasure3D {
+  group: THREE.Group;
+  stage: number;
+}
+
 export interface BuilderMaterials {
   woodMainMat: THREE.MeshStandardMaterial;
   woodSideMat: THREE.MeshStandardMaterial;
@@ -65,6 +70,7 @@ export interface BuilderMaterials {
   steelLightMat: THREE.MeshStandardMaterial;
   chromeBallMat: THREE.MeshStandardMaterial;
   plugMat: THREE.MeshStandardMaterial;
+  measureLineMat: THREE.LineBasicMaterial;
 }
 
 export interface BuilderDimensions {
@@ -74,6 +80,7 @@ export interface BuilderDimensions {
   sideThickMm: number;
   backThickMm: number;
   screwsPerEdge: number;
+  loadDuty?: LoadDuty;
 }
 
 export interface ProceduralSceneBuild {
@@ -81,6 +88,46 @@ export interface ProceduralSceneBuild {
   fasteners: AnimatedFastener3D[];
   glue: AnimatedGlue3D[];
   callouts: AnimatedCallout3D[];
+  measures: AnimatedMeasure3D[];
+}
+
+function fmtCmM(meters: number): string {
+  return (meters * 100).toFixed(1).replace(/\.0$/, "");
+}
+
+/** Draw a 3D edge-distance dimension line with perpendicular end ticks and a crisp pill label. */
+function addEdgeMeasure(
+  measures: AnimatedMeasure3D[],
+  parent: THREE.Object3D,
+  start: THREE.Vector3,
+  end: THREE.Vector3,
+  tickDir: THREE.Vector3,
+  label: string,
+  stage: number,
+  lineMat: THREE.LineBasicMaterial
+) {
+  const group = new THREE.Group();
+  const td = tickDir.clone().normalize().multiplyScalar(0.014);
+  const pts = [
+    start.clone().addScaledVector(td, -0.5),
+    start.clone().addScaledVector(td, 0.8),
+    start.clone(),
+    end.clone(),
+    end.clone().addScaledVector(td, -0.5),
+    end.clone().addScaledVector(td, 0.8),
+  ];
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.LineSegments(lineGeo, lineMat);
+  line.renderOrder = 22;
+  group.add(line);
+
+  const sprite = createCalloutSprite(label, "measure");
+  const mid = start.clone().lerp(end, 0.5).addScaledVector(td, 1.9);
+  sprite.position.copy(mid);
+  group.add(sprite);
+
+  parent.add(group);
+  measures.push({ group, stage });
 }
 
 export function makeBoard(
@@ -358,11 +405,12 @@ export function resolveStepVisualStage(
     if (explicit === "assemble_frame") return 2;
     if (explicit === "install_shelf") return 3;
     if (explicit === "install_back") return 4;
-    if (explicit === "complete") return 5;
+    if (explicit === "reinforce_heavy") return 5;
+    if (explicit === "complete") return 6;
     if (stepIndex === 0) return 1;
     if (stepIndex === 1) return 2;
     if (stepIndex === 2) return 3;
-    if (stepIndex >= totalSteps - 1) return 5;
+    if (stepIndex >= totalSteps - 1) return 6;
     return 4;
   }
 
@@ -370,7 +418,8 @@ export function resolveStepVisualStage(
     if (explicit === "glue_frame") return 1;
     if (explicit === "drill_wall") return 2;
     if (explicit === "install_shelf") return 3;
-    if (explicit === "complete") return 4;
+    if (explicit === "reinforce_heavy") return 4;
+    if (explicit === "complete") return 5;
     if (stepIndex === 0) return 1;
     if (stepIndex === 1) return 2;
     return 3;
@@ -380,11 +429,12 @@ export function resolveStepVisualStage(
     if (explicit === "glue_frame") return 1;
     if (explicit === "assemble_frame") return 2;
     if (explicit === "install_shelf") return 3;
-    if (explicit === "complete") return 4;
+    if (explicit === "reinforce_heavy") return 4;
+    if (explicit === "complete") return 5;
     if (stepIndex === 0) return 1;
     if (stepIndex === 1) return 2;
     if (stepIndex === 2) return 3;
-    return 4;
+    return 5;
   }
 
   if (category === "cabinet") {
@@ -393,18 +443,20 @@ export function resolveStepVisualStage(
     if (explicit === "install_back") return 3;
     if (explicit === "install_shelf") return 4;
     if (explicit === "install_doors") return 5;
-    if (explicit === "complete") return 6;
-    return Math.min(6, stepIndex + 1);
+    if (explicit === "reinforce_heavy") return 6;
+    if (explicit === "complete") return 7;
+    return Math.min(7, stepIndex + 1);
   }
 
-  // desk (6-stage sequence: tabletop -> 2-bay apron -> legs -> lower-side slides -> drawers -> slide closed)
+  // desk (7-stage sequence with optional heavy reinforcement before complete)
   if (explicit === "glue_frame") return 1;
   if (explicit === "assemble_frame") return 2;
   if (explicit === "install_legs") return 3;
   if (explicit === "install_slides") return 4;
   if (explicit === "assemble_drawers") return 5;
-  if (explicit === "complete") return 6;
-  return Math.min(6, stepIndex + 1);
+  if (explicit === "reinforce_heavy") return 6;
+  if (explicit === "complete") return 7;
+  return Math.min(7, stepIndex + 1);
 }
 
 function addPart(
@@ -619,6 +671,7 @@ export function buildOpenCabinet3D(
   const fasteners: AnimatedFastener3D[] = [];
   const glue: AnimatedGlue3D[] = [];
   const callouts: AnimatedCallout3D[] = [];
+  const measures: AnimatedMeasure3D[] = [];
 
   const t = sideThickMm / 1000;
   const tBack = backThickMm / 1000;
@@ -723,14 +776,80 @@ export function buildOpenCabinet3D(
   const shelfCallout = createCalloutSprite(`H/2 = ${midCm} cm`);
   shelfCallout.position.set(W / 2 + 0.11, H / 2, shelfZ);
   rootGroup.add(shelfCallout);
-  callouts.push({ sprite: shelfCallout, minStage: 3 });
+  callouts.push({ sprite: shelfCallout, minStage: 3, maxStage: 3 });
 
   const recessCallout = createCalloutSprite("เว้นถอย 1 cm");
   recessCallout.position.set(0, H * 0.8, -D / 2 - 0.06);
   rootGroup.add(recessCallout);
-  callouts.push({ sprite: recessCallout, minStage: 4 });
+  callouts.push({ sprite: recessCallout, minStage: 4, maxStage: 4 });
 
-  return { parts, fasteners, glue, callouts };
+  // Edge-based drilling dimension guides
+  const frontEdgeZ = D / 2;
+  const firstFrameZ = frameZOffsets[frameZOffsets.length - 1];
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(-W / 2 - 0.018, H - t / 2, frontEdgeZ),
+    new THREE.Vector3(-W / 2 - 0.018, H - t / 2, firstFrameZ),
+    new THREE.Vector3(0, 1, 0),
+    `${fmtCmM(frontEdgeZ - firstFrameZ)} cm จากขอบหน้า`,
+    2,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(W / 2 + 0.018, H, frameZOffsets[0]),
+    new THREE.Vector3(W / 2 + 0.018, H - t / 2, frameZOffsets[0]),
+    new THREE.Vector3(1, 0, 0),
+    `${(t * 50).toFixed(2).replace(/\.?0+$/, "")} cm จากขอบบน`,
+    2,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(-W / 2 - 0.018, 0, shelfZ + shelfZOffsets[shelfZOffsets.length - 1]),
+    new THREE.Vector3(-W / 2 - 0.018, H / 2, shelfZ + shelfZOffsets[shelfZOffsets.length - 1]),
+    new THREE.Vector3(-1, 0, 0),
+    `${midCm} cm จากขอบล่าง`,
+    3,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(W / 2 + 0.018, H * 0.25, -D / 2),
+    new THREE.Vector3(W / 2 + 0.018, H * 0.25, backZ),
+    new THREE.Vector3(0, -1, 0),
+    `${fmtCmM(recess + tBack / 2)} cm จากขอบหลัง`,
+    4,
+    mats.measureLineMat
+  );
+
+  // Stage 5: Heavy-duty reinforcement (2 stiffening cleats + 4 corner steel L-brackets)
+  if (dims.loadDuty === "heavy") {
+    for (const cy of [H - t - 0.02, H / 2 - t / 2 - 0.02]) {
+      const cleat = makeBoard(innerW, 0.04, 0.02, mats.woodBackMat, mats.edgeMat);
+      cleat.position.set(0, cy, D / 2 - 0.04);
+      addPart(parts, cleat, rootGroup, new THREE.Vector3(0, -0.1, 0.22), new THREE.Vector3(0, -0.06, 0.12), 5, [1, 2, 3, 4], 5);
+    }
+    for (const by of [H - t, H / 2 - t / 2]) {
+      for (const side of [-1, 1] as const) {
+        const br = makeLBracket(0.04, 0.02, 0.005, mats.metalMat);
+        br.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        br.position.set(side * (innerW / 2 - 0.02), by, D / 2 - 0.06);
+        addPart(parts, br, rootGroup, new THREE.Vector3(side * 0.06, -0.06, 0.12), new THREE.Vector3(0, 0, 0), 5, [1, 2, 3, 4], 5);
+        addScrew(fasteners, rootGroup, 0.02, new THREE.Vector3(side * (innerW / 2 - 0.02), by - 0.008, D / 2 - 0.06), new THREE.Vector3(0, 1, 0), 0.055, 5, mats.screwMat, mats.slotMat, undefined, "pan");
+      }
+    }
+    const hvCallout = createCalloutSprite("เสริมคาน 2×4 cm + ฉากเหล็ก 4 มุม (Heavy)");
+    hvCallout.position.set(0, H + 0.09, D / 2);
+    rootGroup.add(hvCallout);
+    callouts.push({ sprite: hvCallout, minStage: 5, maxStage: 5 });
+  }
+
+  return { parts, fasteners, glue, callouts, measures };
 }
 
 /** 2. Single Wall Shelf (1 shelf + drill wall + nylon wall plugs + 2 L-brackets). */
@@ -744,6 +863,7 @@ export function buildWallShelf3D(
   const fasteners: AnimatedFastener3D[] = [];
   const glue: AnimatedGlue3D[] = [];
   const callouts: AnimatedCallout3D[] = [];
+  const measures: AnimatedMeasure3D[] = [];
 
   const t = 0.02;
   const shelfY = Math.max(0.16, H * 0.78);
@@ -824,7 +944,63 @@ export function buildWallShelf3D(
   rootGroup.add(drillCallout);
   callouts.push({ sprite: drillCallout, minStage: 2, maxStage: 2 });
 
-  return { parts, fasteners, glue, callouts };
+  // Edge-based drilling dimension guides
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(-W / 2, plugYs[0], wallZ + 0.015),
+    new THREE.Vector3(bracketXs[0], plugYs[0], wallZ + 0.015),
+    new THREE.Vector3(0, 1, 0),
+    `${fmtCmM(W / 2 + bracketXs[0])} cm จากขอบซ้าย`,
+    2,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(bracketXs[1] + 0.03, shelfY - t / 2, wallZ + 0.015),
+    new THREE.Vector3(bracketXs[1] + 0.03, plugYs[1], wallZ + 0.015),
+    new THREE.Vector3(1, 0, 0),
+    `${fmtCmM(shelfY - t / 2 - plugYs[1])} cm ใต้ชั้น`,
+    2,
+    mats.measureLineMat
+  );
+
+  // Stage 4: Heavy-duty center 3rd L-bracket + Ø8mm expansion anchors
+  if (dims.loadDuty === "heavy") {
+    const centerBr = makeLBracket(arm, 0.028, 0.007, mats.steelLightMat);
+    centerBr.position.set(0, shelfY - t / 2, -D / 2 + arm / 2);
+    addPart(parts, centerBr, rootGroup, new THREE.Vector3(0, -0.08, 0.22), new THREE.Vector3(0, -0.08, 0.14), 4, [1, 2, 3], 4);
+    for (const py of plugYs) {
+      const anchor = makeWallPlug(0.044, new THREE.Vector3(0, 0, -1), mats.steelLightMat);
+      anchor.position.set(0, py, wallZ - 0.014);
+      rootGroup.add(anchor);
+      fasteners.push({
+        mesh: anchor,
+        restPos: anchor.position.clone(),
+        driveOffset: new THREE.Vector3(0, 0, 0.1),
+        stage: 4,
+        phase: 2,
+      });
+    }
+    addScrew(fasteners, rootGroup, 0.024, new THREE.Vector3(0, shelfY - t / 2 - 0.006, -D / 2 + arm * 0.65), new THREE.Vector3(0, 1, 0), 0.06, 4, mats.screwMat, mats.slotMat, undefined, "pan");
+    addEdgeMeasure(
+      measures,
+      rootGroup,
+      new THREE.Vector3(-W / 2, shelfY - t / 2 - arm, wallZ + 0.02),
+      new THREE.Vector3(0, shelfY - t / 2 - arm, wallZ + 0.02),
+      new THREE.Vector3(0, -1, 0),
+      `${fmtCmM(W / 2)} cm (กึ่งกลาง)`,
+      4,
+      mats.measureLineMat
+    );
+    const hvCallout = createCalloutSprite("เสริมฉากเหล็กตัวกลาง + พุกเหล็ก Ø8mm (Heavy)");
+    hvCallout.position.set(0, shelfY + 0.1, 0);
+    rootGroup.add(hvCallout);
+    callouts.push({ sprite: hvCallout, minStage: 4, maxStage: 4 });
+  }
+
+  return { parts, fasteners, glue, callouts, measures };
 }
 
 /** 3. Sturdy Solid Wood Bench (dual upper front/rear aprons + lower cross stretcher + 25mm seat). */
@@ -838,6 +1014,7 @@ export function buildWoodBench3D(
   const fasteners: AnimatedFastener3D[] = [];
   const glue: AnimatedGlue3D[] = [];
   const callouts: AnimatedCallout3D[] = [];
+  const measures: AnimatedMeasure3D[] = [];
 
   const t = 0.025;
   const legH = Math.max(0.18, H - t);
@@ -934,7 +1111,59 @@ export function buildWoodBench3D(
   rootGroup.add(braceCallout);
   callouts.push({ sprite: braceCallout, minStage: 2, maxStage: 3 });
 
-  return { parts, fasteners, glue, callouts };
+  // Edge-based drilling dimension guides
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(-legX - 0.02, apronY - railH * 0.22, legD / 2),
+    new THREE.Vector3(-legX - 0.02, apronY - railH * 0.22, apronZ),
+    new THREE.Vector3(0, -1, 0),
+    `${fmtCmM(legD / 2 - apronZ)} cm จากขอบหน้า`,
+    1,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(legX + 0.02, 0, 0),
+    new THREE.Vector3(legX + 0.02, stretcherY, 0),
+    new THREE.Vector3(0, 0, 1),
+    `${fmtCmM(stretcherY)} cm จากพื้น`,
+    2,
+    mats.measureLineMat
+  );
+
+  // Stage 4: Heavy-duty center support leg + 4 extra L-brackets
+  if (dims.loadDuty === "heavy") {
+    const centerLeg = makeBoard(t, legH, legD, mats.woodSideMat, mats.edgeMat);
+    centerLeg.position.set(0, legH / 2, 0);
+    addPart(parts, centerLeg, rootGroup, new THREE.Vector3(0, -0.18, 0.26), new THREE.Vector3(0, -0.12, 0.16), 4, [1, 2, 3], 4);
+    for (const side of [-1, 1] as const) {
+      for (const sz of [-legD * 0.26, legD * 0.26]) {
+        const br = makeLBracket(0.05, 0.026, 0.005, mats.steelLightMat);
+        br.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        br.position.set(side * (t / 2 + 0.025), legH, sz);
+        addPart(parts, br, rootGroup, new THREE.Vector3(side * 0.06, -0.08, 0), new THREE.Vector3(0, 0, 0), 4, [1, 2, 3], 4);
+        addScrew(fasteners, rootGroup, 0.024, new THREE.Vector3(side * (t / 2 + 0.025), legH - 0.01, sz), new THREE.Vector3(0, 1, 0), 0.06, 4, mats.screwMat, mats.slotMat, undefined, "pan");
+      }
+    }
+    addEdgeMeasure(
+      measures,
+      rootGroup,
+      new THREE.Vector3(-W / 2, H + 0.02, D / 2),
+      new THREE.Vector3(0, H + 0.02, D / 2),
+      new THREE.Vector3(0, 1, 0),
+      `${fmtCmM(W / 2)} cm จากปลายซ้าย`,
+      4,
+      mats.measureLineMat
+    );
+    const hvCallout = createCalloutSprite("เสริมแผงขาค้ำกลาง 25 mm + ฉากเหล็ก 4 ตัว (Heavy)");
+    hvCallout.position.set(0, H + 0.11, 0);
+    rootGroup.add(hvCallout);
+    callouts.push({ sprite: hvCallout, minStage: 4, maxStage: 4 });
+  }
+
+  return { parts, fasteners, glue, callouts, measures };
 }
 
 /** 4. Minimal Full-Width Two-Drawer Work Desk (6-stage assembly: tabletop -> 2-bay apron -> leg frames -> lower-side slides -> 2 drawers + lower inner slides -> slide closed). */
@@ -948,6 +1177,7 @@ export function buildDesk3D(
   const fasteners: AnimatedFastener3D[] = [];
   const glue: AnimatedGlue3D[] = [];
   const callouts: AnimatedCallout3D[] = [];
+  const measures: AnimatedMeasure3D[] = [];
 
   const tTop = 0.02;
   const t = 0.018;
@@ -1169,7 +1399,7 @@ export function buildDesk3D(
       hiddenInStages: [1, 2, 3, 4],
       enterAtStage: 5,
       openOffset: new THREE.Vector3(0, 0, openPullDist),
-      closeAtStage: 6,
+      closeAtStage: 7,
       closeDurationSec: 1.15,
     });
 
@@ -1281,9 +1511,83 @@ export function buildDesk3D(
   const c6 = createCalloutSprite("สวมเข้าราง · ช่องไฟรอบบาน 2 mm");
   c6.position.set(0, H + 0.1, D / 2 + 0.02);
   rootGroup.add(c6);
-  callouts.push({ sprite: c6, minStage: 6, maxStage: 6 });
+  callouts.push({ sprite: c6, minStage: 7, maxStage: 7 });
 
-  return { parts, fasteners, glue, callouts };
+  // Edge-based drilling dimension guides
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(W / 2 + 0.02, apronMidY, D / 2),
+    new THREE.Vector3(W / 2 + 0.02, apronMidY, D / 2 - slideSetback),
+    new THREE.Vector3(0, 1, 0),
+    `${fmtCmM(slideSetback)} cm จากขอบหน้า`,
+    4,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(-W / 2 - 0.02, apronMidY + bayBottomLocalY, D / 2 - slideSetback),
+    new THREE.Vector3(-W / 2 - 0.02, slideWorldY, D / 2 - slideSetback),
+    new THREE.Vector3(-1, 0, 0),
+    `${fmtCmM(slideLocalY - bayBottomLocalY)} cm จากพื้นช่อง`,
+    4,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(-W / 2, apronMidY + 0.01, -D / 2 - 0.015),
+    new THREE.Vector3(-W / 2 + t / 2, apronMidY + 0.01, -D / 2 - 0.015),
+    new THREE.Vector3(0, 1, 0),
+    `${fmtCmM(t / 2)} cm จากขอบข้าง`,
+    2,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(legFrameX + 0.03, 0, legZBack),
+    new THREE.Vector3(legFrameX + 0.03, stretcherY, legZBack),
+    new THREE.Vector3(1, 0, 0),
+    `${fmtCmM(stretcherY)} cm จากพื้น`,
+    3,
+    mats.measureLineMat
+  );
+
+  // Stage 6: Heavy-duty under-apron stiffening beam (3×3 cm) + 4 leg-frame corner brackets
+  if (dims.loadDuty === "heavy") {
+    const beamLen = Math.max(0.2, W - 0.1);
+    const beam = makeBoard(beamLen, 0.03, 0.03, mats.steelLightMat, mats.edgeMat);
+    beam.position.set(0, apronBotY - t / 2 - 0.015, D / 2 - 0.2);
+    addPart(parts, beam, rootGroup, new THREE.Vector3(0, -0.16, 0.18), new THREE.Vector3(0, -0.1, 0.1), 6, [1, 2, 3, 4, 5], 6);
+
+    for (const side of [-1, 1] as const) {
+      for (const bz of [legZFront - 0.06, legZBack + 0.06]) {
+        const br = makeLBracket(0.04, 0.022, 0.005, mats.steelLightMat);
+        br.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        br.position.set(side * (legFrameX - legThick / 2 - 0.02), legH, bz);
+        addPart(parts, br, rootGroup, new THREE.Vector3(side * 0.08, -0.06, 0), new THREE.Vector3(0, 0, 0), 6, [1, 2, 3, 4, 5], 6);
+        addScrew(fasteners, rootGroup, 0.025, new THREE.Vector3(side * (legFrameX - legThick / 2 - 0.02), legH - 0.008, bz), new THREE.Vector3(0, 1, 0), 0.055, 6, mats.screwMat, mats.slotMat, undefined, "pan");
+      }
+    }
+    addEdgeMeasure(
+      measures,
+      rootGroup,
+      new THREE.Vector3(0, apronBotY - t / 2 - 0.02, D / 2),
+      new THREE.Vector3(0, apronBotY - t / 2 - 0.02, D / 2 - 0.2),
+      new THREE.Vector3(0, -1, 0),
+      "20 cm จากขอบหน้า",
+      6,
+      mats.measureLineMat
+    );
+    const hvCallout = createCalloutSprite("เสริมคาน 3×3 cm ใต้โครง + ฉากเหล็ก 4 ตัว (Heavy)");
+    hvCallout.position.set(0, apronBotY - 0.11, D / 2 - 0.12);
+    rootGroup.add(hvCallout);
+    callouts.push({ sprite: hvCallout, minStage: 6, maxStage: 6 });
+  }
+
+  return { parts, fasteners, glue, callouts, measures };
 }
 
 /** 5. Detailed Two-Door Storage Cabinet (6-stage cabinetmaker sequence: glue -> carcass -> back -> shelf pins -> doors + reveals -> complete). */
@@ -1297,6 +1601,7 @@ export function buildDoubleDoorCabinet3D(
   const fasteners: AnimatedFastener3D[] = [];
   const glue: AnimatedGlue3D[] = [];
   const callouts: AnimatedCallout3D[] = [];
+  const measures: AnimatedMeasure3D[] = [];
 
   const t = 0.015;
   const tBack = 0.006;
@@ -1465,7 +1770,7 @@ export function buildDoubleDoorCabinet3D(
       hiddenInStages: [1, 2, 3, 4],
       enterAtStage: 5,
       openAngleY: side * Math.PI * 0.42,
-      closeAtStage: 6,
+      closeAtStage: 7,
     });
   }
 
@@ -1482,7 +1787,70 @@ export function buildDoubleDoorCabinet3D(
   const gapCallout = createCalloutSprite("ช่องไฟกลาง 4 mm · ขอบนอก 2 mm");
   gapCallout.position.set(0, H + 0.09, doorZ + 0.02);
   rootGroup.add(gapCallout);
-  callouts.push({ sprite: gapCallout, minStage: 6, maxStage: 6 });
+  callouts.push({ sprite: gapCallout, minStage: 7, maxStage: 7 });
 
-  return { parts, fasteners, glue, callouts };
+  // Edge-based drilling dimension guides
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(-W / 2 - 0.018, H - t / 2, carcassZ + carcassD / 2),
+    new THREE.Vector3(-W / 2 - 0.018, H - t / 2, carcassZ + frameZOffsets[frameZOffsets.length - 1]),
+    new THREE.Vector3(0, 1, 0),
+    `${fmtCmM(carcassD / 2 - frameZOffsets[frameZOffsets.length - 1])} cm จากขอบหน้า`,
+    2,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(W / 2 + 0.018, 0, carcassZ + frameZOffsets[0]),
+    new THREE.Vector3(W / 2 + 0.018, t / 2, carcassZ + frameZOffsets[0]),
+    new THREE.Vector3(1, 0, 0),
+    `${(t * 50).toFixed(2).replace(/\.?0+$/, "")} cm จากขอบล่าง`,
+    2,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(W / 2, t / 2, backZ - tBack / 2 - 0.012),
+    new THREE.Vector3(W * 0.34, t / 2, backZ - tBack / 2 - 0.012),
+    new THREE.Vector3(0, -1, 0),
+    `${fmtCmM(W / 2 - W * 0.34)} cm จากขอบขวา`,
+    3,
+    mats.measureLineMat
+  );
+  addEdgeMeasure(
+    measures,
+    rootGroup,
+    new THREE.Vector3(W / 2 + 0.02, hingeYs[1], carcassZ + carcassD / 2),
+    new THREE.Vector3(W / 2 + 0.02, hingeYs[1], hingePlateZ),
+    new THREE.Vector3(0, 1, 0),
+    "3.7 cm จากขอบหน้า",
+    5,
+    mats.measureLineMat
+  );
+
+  // Stage 6: Heavy-duty under-shelf stiffening cleat + 4 internal corner brackets
+  if (dims.loadDuty === "heavy") {
+    const cleat = makeBoard(innerW, 0.035, 0.02, mats.woodBackMat, mats.edgeMat);
+    cleat.position.set(0, H / 2 - t / 2 - 0.0175, carcassZ + carcassD / 2 - 0.04);
+    addPart(parts, cleat, rootGroup, new THREE.Vector3(0, -0.1, 0.22), new THREE.Vector3(0, -0.06, 0.1), 6, [1, 2, 3, 4, 5], 6);
+
+    for (const by of [H - t, t]) {
+      for (const side of [-1, 1] as const) {
+        const br = makeLBracket(0.04, 0.022, 0.005, mats.steelLightMat);
+        br.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        br.rotation.z = by === t ? Math.PI : 0;
+        br.position.set(side * (innerW / 2 - 0.02), by, carcassZ + carcassD / 2 - 0.07);
+        addPart(parts, br, rootGroup, new THREE.Vector3(side * 0.06, 0, 0.12), new THREE.Vector3(0, 0, 0), 6, [1, 2, 3, 4, 5], 6);
+      }
+    }
+    const hvCallout = createCalloutSprite("เสริมคานใต้ชั้น 2×3.5 cm + ฉากเหล็ก 4 มุม (Heavy)");
+    hvCallout.position.set(0, H / 2 - 0.12, doorZ + 0.04);
+    rootGroup.add(hvCallout);
+    callouts.push({ sprite: hvCallout, minStage: 6, maxStage: 6 });
+  }
+
+  return { parts, fasteners, glue, callouts, measures };
 }

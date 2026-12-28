@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { RotateCcw, Ruler, SlidersHorizontal, Trees } from "lucide-react";
-import type { DisplayUnit, MaterialOption } from "@chang-mai/shared";
+import { RotateCcw, Ruler, ShieldPlus, SlidersHorizontal, Trees } from "lucide-react";
+import type { DisplayUnit, LoadDuty, MaterialOption } from "@chang-mai/shared";
 import type { CustomizationState, EffectiveSizeBounds } from "../lib/customizer";
+import type { LoadCapacitySummary } from "../lib/loadCapacity";
 import { formatLength, formatThb, formatUnitValue } from "../lib/format";
 
 interface FurnitureCustomizerProps {
@@ -9,6 +10,7 @@ interface FurnitureCustomizerProps {
   bounds: EffectiveSizeBounds;
   unit: DisplayUnit;
   materials: MaterialOption[];
+  loadCapacity: LoadCapacitySummary;
   isCustomized: boolean;
   onChange: (next: CustomizationState) => void;
   onReset: () => void;
@@ -23,6 +25,7 @@ export function FurnitureCustomizer({
   bounds,
   unit,
   materials,
+  loadCapacity,
   isCustomized,
   onChange,
   onReset,
@@ -202,6 +205,65 @@ export function FurnitureCustomizer({
                       {mat.supplierNote}
                     </p>
                   )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Load Duty Option (normal / heavy) */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-wood-text">
+              <ShieldPlus className="h-3.5 w-3.5 text-wood-accent" aria-hidden="true" />
+              ระดับการรับน้ำหนัก
+            </p>
+            <span className="text-[11px] font-medium text-wood-muted">
+              {loadCapacity.breakdownTh}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {(["normal", "heavy"] as LoadDuty[]).map((duty) => {
+              const active = value.loadDuty === duty;
+              const isHeavy = duty === "heavy";
+              const kg = isHeavy
+                ? loadCapacity.heavyMaxLoadKg
+                : loadCapacity.normalMaxLoadKg;
+              const deltaKg =
+                loadCapacity.heavyMaxLoadKg - loadCapacity.normalMaxLoadKg;
+              return (
+                <button
+                  key={duty}
+                  type="button"
+                  onClick={() => onChange({ ...value, loadDuty: duty })}
+                  aria-pressed={active}
+                  className={`rounded-xl border px-3.5 py-3 text-left transition ${
+                    active
+                      ? isHeavy
+                        ? "border-amber-600 bg-amber-50/90 ring-1 ring-amber-500/40"
+                        : "border-wood-accent bg-wood-soft/80 ring-1 ring-wood-accent/40"
+                      : "border-wood-border bg-wood-bg/50 hover:border-wood-accent/50"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-wood-text">
+                      {isHeavy ? "รับน้ำหนักสูง (heavy)" : "ใช้งานทั่วไป (normal)"}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        isHeavy
+                          ? "bg-amber-600 text-white"
+                          : "bg-wood-surface text-wood-accent-dark"
+                      }`}
+                    >
+                      ~{kg} kg{isHeavy ? ` (+${deltaKg} kg)` : ""}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-wood-muted">
+                    {isHeavy
+                      ? loadCapacity.heavyUpgradeSummaryTh
+                      : "โครงสร้างมาตรฐานตามแบบ เหมาะกับการใช้งานทั่วไปในบ้าน"}
+                  </p>
                 </button>
               );
             })}

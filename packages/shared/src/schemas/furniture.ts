@@ -8,6 +8,7 @@ export const workshopLevelSchema = z.enum([
   "full_shop",
 ]);
 export const displayUnitSchema = z.enum(["mm", "cm"]);
+export const loadDutySchema = z.enum(["normal", "heavy"]);
 export const furnitureCategorySchema = z.enum([
   "storage",
   "seating",
@@ -41,8 +42,16 @@ export const assembly3dStageSchema = z.enum([
   "install_shelf",
   "install_back",
   "install_doors",
+  "reinforce_heavy",
   "complete",
 ]);
+export const drillingGuideSchema = z.object({
+  boardName: z.string().trim().min(1, "must be a non-empty string"),
+  fromEdgeX: z.string().trim().min(1, "must be a non-empty string"),
+  fromEdgeY: z.string().trim().min(1, "must be a non-empty string"),
+  holeCount: z.string().optional(),
+  drillSpec: z.string().optional(),
+});
 export const assemblyStep3dSchema = z.object({
   stage: assembly3dStageSchema.optional(),
   visibleMeshNames: z.array(z.string()).optional(),
@@ -52,6 +61,7 @@ export const assemblyStep3dSchema = z.object({
   fastenerSpec: z.string().optional(),
   glueMeshNames: z.array(z.string()).optional(),
   glueInstruction: z.string().optional(),
+  drillingGuides: z.array(drillingGuideSchema).optional(),
 });
 export const hexColorSchema = z
   .string()
