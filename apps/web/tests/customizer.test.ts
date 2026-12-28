@@ -299,7 +299,7 @@ describe("Furniture customizer", () => {
     ]);
   });
 
-  it("recommends shop pre-cutting in amber format and keeps copy accurate per tool level", () => {
+  it("uses unified workshop templates with amber pre-cut alerts for none and drill_basic", () => {
     const drill = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "drill_basic");
     const noneOpen = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "none");
     const noneShelf = evaluateWorkshopCompatibility(baseItem.tiers.beginner, "none");
@@ -307,28 +307,38 @@ describe("Furniture customizer", () => {
     const fullShop = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "full_shop");
 
     expect(drill.status).toBe("adapt");
+    expect(drill.title).toContain("ต้องเตรียมชิ้นงานก่อนประกอบ");
+    expect(drill.message).toMatch(/^สว่านและเครื่องมือพื้นฐาน — /);
     expect(drill.requiresCutService).toBe(true);
-    expect(drill.adaptationNote).toContain("ร้านไม้");
     expect(drill.adaptationNote).toContain("ตัด");
     expect(drill.alternative).toBeTruthy();
 
     expect(noneOpen.status).toBe("adapt");
+    expect(noneOpen.title).toContain("ต้องเตรียมชิ้นงานก่อนประกอบ");
+    expect(noneOpen.message).toMatch(/^ไม่มีเครื่องมือไฟฟ้า — /);
+    expect(noneOpen.message).toContain("สว่านไฟฟ้า");
+    expect(noneOpen.message).not.toContain("สว่านและเครื่องมือพื้นฐาน —");
     expect(noneOpen.requiresCutService).toBe(true);
-    expect(noneOpen.message).not.toContain("สว่านและเครื่องมือพื้นฐานครอบคลุม");
     expect(noneOpen.adaptationNote).toBeTruthy();
     expect(noneOpen.alternative).toBeTruthy();
 
     expect(noneShelf.status).toBe("adapt");
-    expect(noneShelf.message).not.toContain("สว่านและเครื่องมือพื้นฐานครอบคลุม");
+    expect(noneShelf.title).toContain("ต้องเตรียมชิ้นงานก่อนประกอบ");
+    expect(noneShelf.message).toMatch(/^ไม่มีเครื่องมือไฟฟ้า — /);
+    expect(noneShelf.message).toContain("สว่านไฟฟ้า");
     expect(noneShelf.adaptationNote).toBeTruthy();
     expect(noneShelf.alternative).toBeTruthy();
 
     expect(handheld.status).toBe("ok");
+    expect(handheld.title).toBe("พร้อมลงมือทำได้เองครบทุกขั้นตอน");
+    expect(handheld.message).toMatch(/^เครื่องมือไฟฟ้าพกพา — /);
     expect(handheld.requiresCutService).toBe(false);
     expect(handheld.adaptationNote).toBeUndefined();
     expect(handheld.alternative).toBeUndefined();
 
     expect(fullShop.status).toBe("ok");
+    expect(fullShop.title).toBe("พร้อมลงมือทำได้เองครบทุกขั้นตอน");
+    expect(fullShop.message).toMatch(/^เครื่องมือช่างไม้ครบชุด — /);
     expect(fullShop.requiresCutService).toBe(false);
     expect(fullShop.adaptationNote).toBeUndefined();
     expect(fullShop.alternative).toBeUndefined();
