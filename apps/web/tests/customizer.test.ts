@@ -7,9 +7,12 @@ import {
   DEFAULT_MATERIALS,
   type FurnitureItem,
 } from "@chang-mai/shared";
+import { ALL_SEEDED_ITEMS, CATALOG_ITEMS } from "../src/data";
 import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
 import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
 import { parseCutListCsv } from "../src/lib/importer";
+import { evaluateWorkshopCompatibility } from "../src/lib/workshop";
+import { sortFurnitureByComplexity } from "../src/pages/CatalogPage";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WALL_SHELF_PATH = path.resolve(
@@ -260,5 +263,100 @@ describe("Furniture customizer", () => {
       "assemble_drawers",
       "complete",
     ]);
+  });
+
+  it("includes every furniture JSON (including sample-cabinet) in static CATALOG_ITEMS with no duplicates", () => {
+    const dir = path.resolve(__dirname, "../src/data/furniture");
+    const fileSlugs = readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => (JSON.parse(readFileSync(path.join(dir, f), "utf8")) as FurnitureItem).slug)
+      .sort();
+
+    const catalogSlugs = CATALOG_ITEMS.map((i) => i.slug);
+    expect(catalogSlugs).toContain("sample-cabinet");
+    expect([...new Set(catalogSlugs)].length).toBe(catalogSlugs.length);
+    expect([...catalogSlugs].sort()).toEqual(fileSlugs);
+    expect(ALL_SEEDED_ITEMS.length).toBe(CATALOG_ITEMS.length);
+  });
+
+  it("sorts catalog furniture from easy to hard complexity and beginner estimated hours", () => {
+    const reversed = [...CATALOG_ITEMS].reverse();
+    const sorted = sortFurnitureByComplexity(reversed);
+
+    expect(sorted.map((i) => i.complexity)).toEqual([
+      "low",
+      "low",
+      "medium",
+      "medium",
+      "high",
+    ]);
+    expect(sorted.map((i) => i.slug)).toEqual([
+      "wall-shelf",
+      "open-cabinet-40x30x54",
+      "wood-bench",
+      "sample-cabinet",
+      "desk-with-drawer",
+    ]);
+  });
+
+  it("uses unified workshop templates with amber pre-cut alerts for none and drill_basic", () => {
+    const drill = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "drill_basic");
+    const noneOpen = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "none");
+    const noneShelf = evaluateWorkshopCompatibility(baseItem.tiers.beginner, "none");
+    const handheld = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "handheld_power");
+    const fullShop = evaluateWorkshopCompatibility(openCabinetItem.tiers.beginner, "full_shop");
+
+    expect(drill.status).toBe("adapt");
+    expect(drill.title).toContain("ต้องเตรียมชิ้นงานก่อนประกอบ");
+    expect(drill.message).toMatch(/^สว่านและเครื่องมือพื้นฐาน — /);
+    expect(drill.requiresCutService).toBe(true);
+    expect(drill.adaptationNote).toContain("ตัด");
+    expect(drill.alternative).toBeTruthy();
+
+    expect(noneOpen.status).toBe("adapt");
+    expect(noneOpen.title).toContain("ต้องเตรียมชิ้นงานก่อนประกอบ");
+    expect(noneOpen.message).toMatch(/^ไม่มีเครื่องมือไฟฟ้า — /);
+    expect(noneOpen.message).toContain("สว่านไฟฟ้า");
+    expect(noneOpen.message).not.toContain("สว่านและเครื่องมือพื้นฐาน —");
+    expect(noneOpen.requiresCutService).toBe(true);
+    expect(noneOpen.adaptationNote).toBeTruthy();
+    expect(noneOpen.alternative).toBeTruthy();
+
+    expect(noneShelf.status).toBe("adapt");
+    expect(noneShelf.title).toContain("ต้องเตรียมชิ้นงานก่อนประกอบ");
+    expect(noneShelf.message).toMatch(/^ไม่มีเครื่องมือไฟฟ้า — /);
+    expect(noneShelf.message).toContain("สว่านไฟฟ้า");
+    expect(noneShelf.adaptationNote).toBeTruthy();
+    expect(noneShelf.alternative).toBeTruthy();
+
+    expect(handheld.status).toBe("ok");
+    expect(handheld.title).toBe("พร้อมลงมือทำได้เองครบทุกขั้นตอน");
+    expect(handheld.message).toMatch(/^เครื่องมือไฟฟ้าพกพา — /);
+    expect(handheld.requiresCutService).toBe(false);
+    expect(handheld.adaptationNote).toBeUndefined();
+    expect(handheld.alternative).toBeUndefined();
+
+    expect(fullShop.status).toBe("ok");
+    expect(fullShop.title).toBe("พร้อมลงมือทำได้เองครบทุกขั้นตอน");
+    expect(fullShop.message).toMatch(/^เครื่องมือช่างไม้ครบชุด — /);
+    expect(fullShop.requiresCutService).toBe(false);
+    expect(fullShop.adaptationNote).toBeUndefined();
+    expect(fullShop.alternative).toBeUndefined();
+  });
+
+  it("aligns double-door cabinet step 1 parts and uses cm units in descriptions", () => {
+    const cabPath = path.resolve(__dirname, "../src/data/furniture/sample-cabinet.json");
+    const cab = JSON.parse(readFileSync(cabPath, "utf8")) as FurnitureItem;
+    const beginner = cab.tiers.beginner;
+    const step1 = beginner.checklist.find((s) => s.id === "sc-b-s1");
+
+    expect(step1?.highlightPartIds).toEqual(["sc-b-top"]);
+    const beginnerText = JSON.stringify({
+      notes: beginner.cutList.map((c) => c.notes),
+      checklist: beginner.checklist,
+    });
+    for (const staleMm of ["770 mm", "900 mm", "450 mm", "100 mm", "37 mm", "60 mm"]) {
+      expect(beginnerText).not.toContain(staleMm);
+    }
   });
 });

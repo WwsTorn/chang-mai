@@ -6,15 +6,16 @@ import deskWithDrawer from "./furniture/desk-with-drawer.json";
 import sampleCabinet from "./furniture/sample-cabinet.json";
 
 export const CATALOG_ITEMS: FurnitureItem[] = [
-  openCabinet as FurnitureItem,
   wallShelf as FurnitureItem,
+  openCabinet as FurnitureItem,
   woodBench as FurnitureItem,
+  sampleCabinet as FurnitureItem,
   deskWithDrawer as FurnitureItem,
 ];
 
 export const SAMPLE_SKETCHUP_ITEM: FurnitureItem = sampleCabinet as FurnitureItem;
 
-export const ALL_SEEDED_ITEMS: FurnitureItem[] = [...CATALOG_ITEMS, SAMPLE_SKETCHUP_ITEM];
+export const ALL_SEEDED_ITEMS: FurnitureItem[] = CATALOG_ITEMS;
 
 export function findSeededItemBySlug(slug: string): FurnitureItem | undefined {
   return ALL_SEEDED_ITEMS.find((item) => item.slug === slug);

@@ -193,8 +193,6 @@ export function App() {
         {route.kind === "catalog" && (
           <CatalogPage
             catalogItems={catalogItems}
-            workshop={workshop}
-            onWorkshopChange={setWorkshop}
             onOpenItem={(slug) => navigate(`/furniture/${encodeURIComponent(slug)}`)}
             loading={catalogLoading}
             offlineFallback={offlineFallback}
@@ -239,7 +237,7 @@ export function App() {
       </main>
 
       <footer className="no-print border-t border-wood-border bg-wood-surface/70 py-5 text-center text-xs text-wood-muted">
-        Chang Mai · หน่วย mm/cm · แผ่นไม้มาตรฐาน 1220×2440 mm · ราคาวัสดุเป็นค่าประมาณการ (บาท)
+        Chang Mai · หน่วย cm/mm · แผ่นไม้มาตรฐาน 122×244 cm · ราคาวัสดุเป็นค่าประมาณการ (บาท)
       </footer>
     </div>
   );

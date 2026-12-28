@@ -84,7 +84,7 @@ function buildGeneratedItem(
   const shoppingList: ShoppingListItem[] = [
     {
       id: "imp-sheet",
-      name: "แผ่นไม้มาตรฐาน 1220×2440mm (ประเมินจาก Cut Layout)",
+      name: "แผ่นไม้มาตรฐาน 122×244 cm (ประเมินจาก Cut Layout)",
       category: "wood",
       spec: `คำนวณรวม ${sheetCount} แผ่น (ใช้พื้นที่เฉลี่ย ${layout.averageUtilizationPct.toFixed(0)}%)`,
       qty: sheetCount,
@@ -166,7 +166,7 @@ function buildGeneratedItem(
       {
         id: `${tier}-step-2`,
         phase: "cut",
-        title: "ตัดชิ้นไม้ตามแผนผังแผ่น 1220×2440mm",
+        title: "ตัดชิ้นไม้ตามแผนผังแผ่น 122×244 cm",
         detail: `ใช้แผนตัดไม้ ${sheetCount} แผ่นเป็นแนวทาง โดยเผื่อความหนาใบเลื่อย (kerf) 3mm`,
         requiresCutTool: true,
         highlightPartIds: allPartIds,

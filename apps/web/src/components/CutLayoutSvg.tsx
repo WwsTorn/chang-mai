@@ -87,7 +87,7 @@ export function CutLayoutSvg({
             <span>แผนผังตัดไม้</span>
           </h3>
           <p className="mt-0.5 text-xs text-wood-muted">
-            แผ่นมาตรฐาน 1220×2440 mm · แสดงรหัสชิ้นงานคู่กับรายการด้านข้าง · เผื่อใบเลื่อย {layout.kerfMm} mm
+            แผ่นมาตรฐาน 122×244 cm · แสดงรหัสชิ้นงานคู่กับรายการด้านข้าง · เผื่อใบเลื่อย {layout.kerfMm} mm
           </p>
         </div>
 
@@ -122,7 +122,7 @@ export function CutLayoutSvg({
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
           <div>
-            <p className="font-semibold">พบชิ้นส่วนขนาดใหญ่กว่าแผ่นไม้มาตรฐาน 1220×2440 mm</p>
+            <p className="font-semibold">พบชิ้นส่วนขนาดใหญ่กว่าแผ่นไม้มาตรฐาน 122×244 cm</p>
             <ul className="mt-1 list-inside list-disc space-y-0.5">
               {layout.oversizedParts.map((part) => (
                 <li key={part.id}>
