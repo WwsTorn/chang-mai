@@ -49,6 +49,21 @@ function roundToStep(val: number, step = 5): number {
   return Math.max(30, Math.round(val / step) * step);
 }
 
+export function getPartCode(index: number): string {
+  let n = index;
+  let code = "";
+  do {
+    code = String.fromCharCode(65 + (n % 26)) + code;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return code;
+}
+
+export function isLaminateMaterial(mat: MaterialOption | null): boolean {
+  if (!mat) return false;
+  return /laminate/i.test(mat.code) || /ลามิเนต/i.test(mat.nameTh);
+}
+
 export function isParametricOpenCabinet(cutList: CutListItem[]): boolean {
   const ids = new Set(cutList.map((c) => c.id));
   return (
@@ -269,21 +284,29 @@ export function applyCustomization(
     return s;
   });
 
-  if (
+  const isLaminate =
+    isLaminateMaterial(selectedMaterial) || selectedFinish?.finishType === "laminate";
+
+  if (isLaminate) {
+    nextShoppingList.push({
+      id: "custom-laminate-wrap",
+      name: "กาวยาง + แผ่นลามิเนต (ปิดครบทุกด้านก่อนประกอบ)",
+      category: "finish",
+      spec: "ปิดลามิเนตทุกด้านของชิ้นไม้ด้วยกาวยางก่อนเริ่มประกอบ",
+      qty: 1,
+      unit: "ชุด",
+      priceMinThb: 350,
+      priceMaxThb: 650,
+    });
+  } else if (
     selectedFinish &&
     (selectedFinish.extraCostMinThb > 0 || selectedFinish.extraCostMaxThb > 0)
   ) {
     nextShoppingList.push({
       id: `custom-finish-${selectedFinish.code}`,
-      name:
-        selectedFinish.finishType === "laminate"
-          ? `แผ่นลามิเนต + กาวยาง: ${selectedFinish.nameTh}`
-          : `สี/งานเคลือบเพิ่มเติม: ${selectedFinish.nameTh}`,
+      name: `สี/งานเคลือบเพิ่มเติม: ${selectedFinish.nameTh}`,
       category: "finish",
-      spec:
-        selectedFinish.finishType === "laminate"
-          ? "ปิดครบทุกด้านของไม้ก่อนเริ่มประกอบ"
-          : selectedFinish.nameEn,
+      spec: selectedFinish.nameEn,
       qty: 1,
       unit: "ชุด",
       priceMinThb: selectedFinish.extraCostMinThb,
@@ -331,7 +354,7 @@ export function applyCustomization(
     return step;
   });
 
-  if (selectedFinish?.finishType === "laminate") {
+  if (isLaminate) {
     const laminateStep: ChecklistStep = {
       id: "step-laminate-pre",
       phase: "prep",

@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Box, CheckCircle2, Clock, Info, Layers, ShieldAlert } from "lucide-react";
 import type {
   ChecklistStep,
-  ColorFinishOption,
   DisplayUnit,
   FurnitureItem,
   MaterialOption,
@@ -22,7 +21,6 @@ import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/fo
 interface DetailPageProps {
   item: FurnitureItem;
   materials: MaterialOption[];
-  finishes: ColorFinishOption[];
   workshop: WorkshopLevel;
   onWorkshopChange: (next: WorkshopLevel) => void;
   onBack: () => void;
@@ -46,7 +44,6 @@ function makeInitialCustomization(item: FurnitureItem): CustomizationState {
 export function DetailPage({
   item,
   materials,
-  finishes,
   workshop,
   onWorkshopChange,
   onBack,
@@ -74,8 +71,8 @@ export function DetailPage({
   const baseTierPlan = item.tiers[activeTier];
   const customized = useMemo(
     () =>
-      applyCustomization(item, baseTierPlan, customization, materials, finishes),
-    [item, baseTierPlan, customization, materials, finishes]
+      applyCustomization(item, baseTierPlan, customization, materials, []),
+    [item, baseTierPlan, customization, materials]
   );
 
   const displayItem = customized.item;
@@ -177,7 +174,6 @@ export function DetailPage({
         bounds={customized.bounds}
         unit={unit}
         materials={materials}
-        finishes={finishes}
         isCustomized={customized.isCustomized}
         onChange={setCustomization}
         onReset={() => setCustomization(makeInitialCustomization(item))}

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, LayoutGrid, RotateCw } from "lucide-react";
+import { AlertTriangle, LayoutGrid, Maximize2, Minimize2, RotateCw } from "lucide-react";
 import type { CutListItem, DisplayUnit } from "@chang-mai/shared";
 import { computeCutLayout, DEFAULT_KERF_MM, type PlacedPart } from "../lib/cutLayout";
+import { getPartCode } from "../lib/customizer";
 import { formatLength } from "../lib/format";
 
 interface CutLayoutSvgProps {
@@ -22,14 +23,10 @@ const ROLE_COLORS: Record<NonNullable<CutListItem["role"]> | "default", { fill: 
   default: { fill: "#efe5d8", stroke: "#8b5a2b", text: "#2b2118" },
 };
 
-const ROLE_LABELS: Record<NonNullable<CutListItem["role"]>, string> = {
-  panel: "แผ่นไม้",
-  shelf: "ชั้น",
-  frame: "โครง/คาน",
-  leg: "ขา",
-  door: "บานประตู",
-  drawer: "ลิ้นชัก",
-};
+function fmtDim(mm: number, unit: DisplayUnit): string {
+  const val = unit === "cm" ? mm / 10 : mm;
+  return Number.isInteger(val) ? String(val) : val.toFixed(1);
+}
 
 export function CutLayoutSvg({
   cutList,
@@ -38,32 +35,64 @@ export function CutLayoutSvg({
   onSelectPart,
   kerfMm = DEFAULT_KERF_MM,
 }: CutLayoutSvgProps) {
-  const [hoveredPart, setHoveredPart] = useState<PlacedPart | null>(null);
+  const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
+  const [activeSheetIdx, setActiveSheetIdx] = useState(0);
+  const [viewMode, setViewMode] = useState<"crop" | "full">("crop");
 
   const layout = useMemo(() => computeCutLayout(cutList, { kerfMm }), [cutList, kerfMm]);
 
-  const activeInfo = useMemo(() => {
-    if (hoveredPart) return hoveredPart;
-    if (!highlightPartId) return null;
-    for (const sheet of layout.sheets) {
-      const found = sheet.parts.find((p) => p.sourceId === highlightPartId);
-      if (found) return found;
-    }
-    return null;
-  }, [hoveredPart, highlightPartId, layout.sheets]);
+  const codeByPartId = useMemo(() => {
+    const map = new Map<string, string>();
+    cutList.forEach((item, idx) => map.set(item.id, getPartCode(idx)));
+    return map;
+  }, [cutList]);
 
-  const pad = 42;
+  const safeSheetIdx = Math.min(activeSheetIdx, Math.max(0, layout.sheets.length - 1));
+  const activeSheet = layout.sheets[safeSheetIdx];
+
+  const effectiveHighlightId = hoveredPartId ?? highlightPartId ?? null;
+
+  const activeInfo: { item: CutListItem; code: string; rotated: boolean } | null = useMemo(() => {
+    if (!effectiveHighlightId) return null;
+    const item = cutList.find((c) => c.id === effectiveHighlightId);
+    if (!item) return null;
+    let rotated = false;
+    for (const sheet of layout.sheets) {
+      const found: PlacedPart | undefined = sheet.parts.find(
+        (p) => p.sourceId === effectiveHighlightId
+      );
+      if (found) {
+        rotated = found.rotated;
+        break;
+      }
+    }
+    return { item, code: codeByPartId.get(item.id) ?? "?", rotated };
+  }, [effectiveHighlightId, cutList, layout.sheets, codeByPartId]);
+
+  // Landscape orientation: X = sheetHeight (2440), Y = sheetWidth (1220)
+  const pad = 36;
+  const viewBox = useMemo(() => {
+    if (!activeSheet) return `0 0 100 100`;
+    if (viewMode === "full") {
+      return `0 0 ${activeSheet.heightMm + pad * 2} ${activeSheet.widthMm + pad * 2}`;
+    }
+    const maxUsedX = Math.max(...activeSheet.parts.map((p) => p.yMm + p.lengthMm), 400);
+    const maxUsedY = Math.max(...activeSheet.parts.map((p) => p.xMm + p.widthMm), 300);
+    const cropW = Math.min(activeSheet.heightMm, maxUsedX + 60);
+    const cropH = Math.min(activeSheet.widthMm, maxUsedY + 60);
+    return `0 0 ${cropW + pad * 2} ${cropH + pad * 2}`;
+  }, [activeSheet, viewMode]);
 
   return (
-    <div className="space-y-4 print-break-inside-avoid">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="flex items-center gap-2 text-base font-semibold text-wood-text">
             <LayoutGrid className="h-4 w-4 text-wood-accent" aria-hidden="true" />
             <span>แผนตัดแผ่นไม้มาตรฐานไทย (1220×2440 mm)</span>
           </h3>
           <p className="mt-0.5 text-xs text-wood-muted">
-            จัดวางอัตโนมัติแยกตามชนิด/ความหนาไม้ พร้อมเผื่อระยะใบเลื่อย (Kerf) {layout.kerfMm} mm
+            แสดงเป็นรหัสชิ้นงาน (A, B, C...) คู่กับรายการด้านข้าง · เผื่อใบเลื่อย (Kerf) {layout.kerfMm} mm
           </p>
         </div>
 
@@ -74,6 +103,23 @@ export function CutLayoutSvg({
           <span className="rounded-full border border-wood-border bg-wood-soft/70 px-3 py-1 font-medium text-wood-accent-dark">
             ใช้พื้นที่เฉลี่ย {layout.averageUtilizationPct.toFixed(1)}%
           </span>
+          <button
+            type="button"
+            onClick={() => setViewMode((m) => (m === "crop" ? "full" : "crop"))}
+            className="inline-flex items-center gap-1 rounded-full border border-wood-border bg-wood-bg px-3 py-1 font-semibold text-wood-text hover:bg-wood-soft"
+          >
+            {viewMode === "crop" ? (
+              <>
+                <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                ดูแผ่นเต็ม
+              </>
+            ) : (
+              <>
+                <Minimize2 className="h-3 w-3" aria-hidden="true" />
+                ซูมพื้นที่ใช้งาน
+              </>
+            )}
+          </button>
         </div>
       </div>
 
@@ -85,7 +131,8 @@ export function CutLayoutSvg({
             <ul className="mt-1 list-inside list-disc space-y-0.5">
               {layout.oversizedParts.map((part) => (
                 <li key={part.id}>
-                  {part.partName} ({formatLength(part.widthMm, unit)} × {formatLength(part.lengthMm, unit)})
+                  [{codeByPartId.get(part.id)}] {part.partName} (
+                  {formatLength(part.widthMm, unit)} × {formatLength(part.lengthMm, unit)})
                 </li>
               ))}
             </ul>
@@ -93,198 +140,215 @@ export function CutLayoutSvg({
         </div>
       )}
 
-      {activeInfo && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-wood-accent/40 bg-wood-soft/60 px-3.5 py-2 text-xs text-wood-text">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-wood-accent-dark">{activeInfo.partName}</span>
-            <span className="text-wood-muted">
-              {activeInfo.material} ({activeInfo.thicknessMm}mm)
-            </span>
-          </div>
-          <div className="flex items-center gap-2 font-mono text-[11px]">
-            <span>
-              {formatLength(activeInfo.widthMm, unit)} × {formatLength(activeInfo.lengthMm, unit)}
-            </span>
-            {activeInfo.rotated && (
-              <span className="inline-flex items-center gap-1 rounded bg-wood-surface px-1.5 py-0.5 text-wood-accent-dark">
-                <RotateCw className="h-3 w-3" aria-hidden="true" />
-                หมุน 90°
+      {/* Fixed-height hover/selection info bar (prevents layout shift!) */}
+      <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 rounded-xl border border-wood-border bg-wood-soft/50 px-3.5 py-2 text-xs text-wood-text">
+        {activeInfo ? (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-wood-accent px-1.5 text-[11px] font-bold text-white">
+                {activeInfo.code}
               </span>
-            )}
-          </div>
+              <span className="font-semibold text-wood-accent-dark">
+                {activeInfo.item.partName}
+              </span>
+              <span className="text-wood-muted">
+                {activeInfo.item.material} ({activeInfo.item.thicknessMm}mm) × {activeInfo.item.qty}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 font-mono text-[11px]">
+              <span>
+                {fmtDim(activeInfo.item.widthMm, unit)} × {fmtDim(activeInfo.item.lengthMm, unit)}{" "}
+                {unit}
+              </span>
+              {activeInfo.rotated && (
+                <span className="inline-flex items-center gap-1 rounded bg-wood-surface px-1.5 py-0.5 text-wood-accent-dark">
+                  <RotateCw className="h-3 w-3" aria-hidden="true" />
+                  หมุน 90°
+                </span>
+              )}
+            </div>
+          </>
+        ) : (
+          <span className="text-wood-muted">
+            ชี้เมาส์หรือคลิกที่รหัสชิ้นงาน (A, B, C...) บนแผนผังหรือรายการด้านข้างเพื่อดูรายละเอียด
+          </span>
+        )}
+      </div>
+
+      {/* Sheet selector tabs */}
+      {layout.sheets.length > 1 && (
+        <div className="flex flex-wrap gap-1.5">
+          {layout.sheets.map((sheet, idx) => (
+            <button
+              key={`${sheet.sheetIndex}-${sheet.materialGroup}`}
+              type="button"
+              onClick={() => setActiveSheetIdx(idx)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                idx === safeSheetIdx
+                  ? "bg-wood-accent text-white"
+                  : "border border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
+              }`}
+            >
+              แผ่นที่ {idx + 1} · {sheet.materialGroup} ({sheet.utilizationPct.toFixed(0)}%)
+            </button>
+          ))}
         </div>
       )}
 
-      {layout.sheets.length === 0 ? (
+      {!activeSheet ? (
         <div className="rounded-xl border border-dashed border-wood-border bg-wood-bg/50 p-8 text-center text-sm text-wood-muted">
           ไม่มีรายการชิ้นไม้ที่จัดวางบนแผ่นมาตรฐานได้
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 print:grid-cols-2">
-          {layout.sheets.map((sheet) => {
-            const vbW = sheet.widthMm + pad * 2;
-            const vbH = sheet.heightMm + pad * 2;
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_270px]">
+          {/* Compact Landscape Sheet SVG */}
+          <figure className="rounded-xl border border-wood-border bg-wood-bg/50 p-3">
+            <figcaption className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span className="font-semibold text-wood-text">
+                  แผ่นที่ {activeSheet.sheetIndex + 1}
+                </span>
+                <span className="ml-2 text-wood-muted">{activeSheet.materialGroup}</span>
+              </div>
+              <span className="text-wood-muted">
+                ใช้ไป {activeSheet.utilizationPct.toFixed(1)}% · เศษ{" "}
+                {activeSheet.wastePct.toFixed(1)}%
+              </span>
+            </figcaption>
 
-            return (
-              <figure
-                key={`${sheet.sheetIndex}-${sheet.materialGroup}`}
-                className="rounded-xl border border-wood-border bg-wood-bg/50 p-3 print-break-inside-avoid"
-              >
-                <figcaption className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div>
-                    <span className="font-semibold text-wood-text">
-                      แผ่นที่ {sheet.sheetIndex + 1}
-                    </span>
-                    <span className="ml-2 text-wood-muted">{sheet.materialGroup}</span>
-                  </div>
-                  <span className="text-wood-muted">
-                    ใช้ไป {sheet.utilizationPct.toFixed(1)}% · เศษ {sheet.wastePct.toFixed(1)}%
-                  </span>
-                </figcaption>
+            <svg
+              viewBox={viewBox}
+              className="h-auto max-h-[260px] w-full select-none"
+              role="img"
+              aria-label={`แผนตัดไม้แผ่นที่ ${activeSheet.sheetIndex + 1} ${activeSheet.materialGroup}`}
+            >
+              {/* Full sheet boundary (landscape: X=2440, Y=1220) */}
+              <rect
+                x={pad}
+                y={pad}
+                width={activeSheet.heightMm}
+                height={activeSheet.widthMm}
+                fill="#fffdf9"
+                stroke="#6f5e4d"
+                strokeWidth="6"
+                rx="4"
+              />
 
-                <div className="mx-auto max-w-[340px]">
-                  <svg
-                    viewBox={`0 0 ${vbW} ${vbH}`}
-                    className="h-auto w-full select-none"
-                    role="img"
-                    aria-label={`แผนตัดไม้แผ่นที่ ${sheet.sheetIndex + 1} ${sheet.materialGroup}`}
+              {activeSheet.parts.map((part, idx) => {
+                const colors = ROLE_COLORS[part.role ?? "default"];
+                const code = codeByPartId.get(part.sourceId) ?? "?";
+                const isActive = effectiveHighlightId === part.sourceId;
+                const isDimmed = Boolean(effectiveHighlightId && !isActive);
+
+                // Landscape swap: x = part.yMm, y = part.xMm, w = part.lengthMm, h = part.widthMm
+                const px = pad + part.yMm;
+                const py = pad + part.xMm;
+                const pw = part.lengthMm;
+                const ph = part.widthMm;
+                const codeFontSize = Math.max(28, Math.min(68, Math.min(pw, ph) * 0.34));
+                const dimFontSize = Math.max(20, codeFontSize * 0.45);
+
+                return (
+                  <g
+                    key={`${part.sourceId}-${idx}`}
+                    className="cursor-pointer transition-opacity"
+                    style={{ opacity: isDimmed ? 0.35 : 1 }}
+                    onMouseEnter={() => setHoveredPartId(part.sourceId)}
+                    onMouseLeave={() => setHoveredPartId(null)}
+                    onClick={() => onSelectPart?.(part.sourceId)}
                   >
-                    {/* Dimension guides */}
-                    <text
-                      x={pad + sheet.widthMm / 2}
-                      y={24}
-                      textAnchor="middle"
-                      fontSize="46"
-                      fill="#6f5e4d"
-                    >
-                      {formatLength(sheet.widthMm, unit)}
-                    </text>
-                    <text
-                      x={18}
-                      y={pad + sheet.heightMm / 2}
-                      textAnchor="middle"
-                      fontSize="46"
-                      fill="#6f5e4d"
-                      transform={`rotate(-90 18 ${pad + sheet.heightMm / 2})`}
-                    >
-                      {formatLength(sheet.heightMm, unit)}
-                    </text>
-
-                    {/* Sheet background */}
                     <rect
-                      x={pad}
-                      y={pad}
-                      width={sheet.widthMm}
-                      height={sheet.heightMm}
-                      fill="#fffdf9"
-                      stroke="#6f5e4d"
-                      strokeWidth="10"
-                      rx="6"
+                      x={px}
+                      y={py}
+                      width={pw}
+                      height={ph}
+                      fill={isActive ? "#e8b474" : colors.fill}
+                      stroke={isActive ? "#4a280a" : colors.stroke}
+                      strokeWidth={isActive ? 8 : 4}
+                      rx="3"
                     />
+                    <text
+                      x={px + pw / 2}
+                      y={py + ph / 2 - dimFontSize * 0.1}
+                      textAnchor="middle"
+                      fontSize={codeFontSize}
+                      fontWeight="700"
+                      fill={colors.text}
+                    >
+                      {code}
+                    </text>
+                    {pw >= 140 && ph >= 110 && (
+                      <text
+                        x={px + pw / 2}
+                        y={py + ph / 2 + dimFontSize * 1.15}
+                        textAnchor="middle"
+                        fontSize={dimFontSize}
+                        fill={colors.text}
+                        opacity="0.85"
+                      >
+                        {fmtDim(part.widthMm, unit)}×{fmtDim(part.lengthMm, unit)}
+                      </text>
+                    )}
+                    <title>
+                      [{code}] {part.partName} ({fmtDim(part.widthMm, unit)}×
+                      {fmtDim(part.lengthMm, unit)}×{part.thicknessMm}mm)
+                    </title>
+                  </g>
+                );
+              })}
+            </svg>
+          </figure>
 
-                    {/* Subtle hatch pattern for waste */}
-                    {sheet.parts.map((part, idx) => {
-                      const colors = ROLE_COLORS[part.role ?? "default"];
-                      const isHighlighted = highlightPartId === part.sourceId;
-                      const isDimmed = Boolean(highlightPartId && !isHighlighted);
-                      const px = pad + part.xMm;
-                      const py = pad + part.yMm;
-                      const showFullLabel = part.widthMm >= 210 && part.lengthMm >= 140;
-                      const showCompactLabel = !showFullLabel && part.widthMm >= 120 && part.lengthMm >= 75;
-                      const fontSize = Math.max(30, Math.min(54, Math.min(part.widthMm, part.lengthMm) * 0.22));
-                      const dimSize = Math.max(26, fontSize * 0.78);
-
-                      return (
-                        <g
-                          key={`${part.sourceId}-${idx}`}
-                          className="cursor-pointer transition-opacity"
-                          style={{ opacity: isDimmed ? 0.35 : 1 }}
-                          onMouseEnter={() => setHoveredPart(part)}
-                          onMouseLeave={() => setHoveredPart(null)}
-                          onClick={() => onSelectPart?.(part.sourceId)}
-                        >
-                          <rect
-                            x={px}
-                            y={py}
-                            width={part.widthMm}
-                            height={part.lengthMm}
-                            fill={isHighlighted ? "#e8b474" : colors.fill}
-                            stroke={isHighlighted ? "#4a280a" : colors.stroke}
-                            strokeWidth={isHighlighted ? 14 : 6}
-                            rx="3"
-                          />
-                          {showFullLabel && (
-                            <>
-                              <text
-                                x={px + part.widthMm / 2}
-                                y={py + part.lengthMm / 2 - dimSize * 0.35}
-                                textAnchor="middle"
-                                fontSize={fontSize}
-                                fontWeight="600"
-                                fill={colors.text}
-                              >
-                                {part.partName.length > 16
-                                  ? `${part.partName.slice(0, 15)}…`
-                                  : part.partName}
-                              </text>
-                              <text
-                                x={px + part.widthMm / 2}
-                                y={py + part.lengthMm / 2 + dimSize * 0.9}
-                                textAnchor="middle"
-                                fontSize={dimSize}
-                                fill={colors.text}
-                                opacity="0.85"
-                              >
-                                {Math.round(unit === "cm" ? part.widthMm / 10 : part.widthMm)}×
-                                {Math.round(unit === "cm" ? part.lengthMm / 10 : part.lengthMm)}
-                              </text>
-                            </>
-                          )}
-                          {showCompactLabel && (
-                            <text
-                              x={px + part.widthMm / 2}
-                              y={py + part.lengthMm / 2 + dimSize * 0.35}
-                              textAnchor="middle"
-                              fontSize={Math.max(24, Math.min(40, part.lengthMm * 0.32))}
-                              fontWeight="600"
-                              fill={colors.text}
-                            >
-                              {Math.round(unit === "cm" ? part.widthMm / 10 : part.widthMm)}×
-                              {Math.round(unit === "cm" ? part.lengthMm / 10 : part.lengthMm)}
-                            </text>
-                          )}
-                          <title>
-                            {part.partName} ({formatLength(part.widthMm, unit)} ×{" "}
-                            {formatLength(part.lengthMm, unit)} × {part.thicknessMm}mm)
-                            {part.rotated ? " [หมุน 90°]" : ""}
-                          </title>
-                        </g>
-                      );
-                    })}
-                  </svg>
-                </div>
-              </figure>
-            );
-          })}
+          {/* Part Code Key / Legend */}
+          <aside className="rounded-xl border border-wood-border bg-wood-bg/50 p-3">
+            <h4 className="mb-2 text-xs font-bold text-wood-text">
+              คำอธิบายรหัสชิ้นงาน ({cutList.length})
+            </h4>
+            <ul className="space-y-1.5">
+              {cutList.map((part, idx) => {
+                const code = getPartCode(idx);
+                const isActive = effectiveHighlightId === part.id;
+                const colors = ROLE_COLORS[part.role ?? "default"];
+                return (
+                  <li key={part.id}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setHoveredPartId(part.id)}
+                      onMouseLeave={() => setHoveredPartId(null)}
+                      onClick={() => onSelectPart?.(part.id)}
+                      className={`flex w-full items-start gap-2 rounded-lg border px-2 py-1.5 text-left text-xs transition ${
+                        isActive
+                          ? "border-wood-accent bg-wood-soft/90"
+                          : "border-transparent bg-wood-surface hover:border-wood-border"
+                      }`}
+                    >
+                      <span
+                        className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold"
+                        style={{
+                          backgroundColor: isActive ? "#8b5a2b" : colors.fill,
+                          color: isActive ? "#ffffff" : colors.text,
+                          border: `1px solid ${colors.stroke}`,
+                        }}
+                      >
+                        {code}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-wood-text">
+                          {part.partName}
+                        </span>
+                        <span className="block font-mono text-[10px] text-wood-muted">
+                          {fmtDim(part.widthMm, unit)}×{fmtDim(part.lengthMm, unit)}×
+                          {part.thicknessMm}mm · ×{part.qty}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
         </div>
       )}
-
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-3 text-[11px] text-wood-muted">
-        {(Object.keys(ROLE_LABELS) as Array<NonNullable<CutListItem["role"]>>).map((role) => (
-          <span key={role} className="inline-flex items-center gap-1.5">
-            <span
-              className="inline-block h-3 w-3 rounded-sm border"
-              style={{
-                backgroundColor: ROLE_COLORS[role].fill,
-                borderColor: ROLE_COLORS[role].stroke,
-              }}
-              aria-hidden="true"
-            />
-            {ROLE_LABELS[role]}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

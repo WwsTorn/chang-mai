@@ -7,7 +7,8 @@ import {
   DEFAULT_MATERIALS,
   type FurnitureItem,
 } from "@chang-mai/shared";
-import { applyCustomization, getEffectiveSizeBounds } from "../src/lib/customizer";
+import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
+import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WALL_SHELF_PATH = path.resolve(
@@ -163,7 +164,43 @@ describe("Furniture customizer", () => {
     expect(result.tierPlan.checklist[0].id).toBe("step-laminate-pre");
     expect(result.tierPlan.checklist[0].assembly3d?.stage).toBe("laminate");
     expect(
-      result.tierPlan.shoppingList.some((s) => s.id === "custom-finish-laminate_oak")
+      result.tierPlan.shoppingList.some((s) => s.id === "custom-laminate-wrap")
     ).toBe(true);
+  });
+
+  it("prepends laminate step when selecting laminate_board_18 wood material", () => {
+    const lamMat = DEFAULT_MATERIALS.find((m) => m.code === "laminate_board_18")!;
+    const result = applyCustomization(
+      openCabinetItem,
+      openCabinetItem.tiers.beginner,
+      {
+        widthMm: 400,
+        depthMm: 300,
+        heightMm: 540,
+        materialId: lamMat.id,
+        finishId: null,
+      },
+      DEFAULT_MATERIALS,
+      DEFAULT_FINISHES
+    );
+
+    expect(result.tierPlan.checklist[0].id).toBe("step-laminate-pre");
+    expect(
+      result.tierPlan.shoppingList.some((s) => s.id === "custom-laminate-wrap")
+    ).toBe(true);
+  });
+
+  it("builds 2-sheet BOQ Excel workbook data with Part Codes A/B/C/D", () => {
+    const wb = buildBoqWorkbookData(
+      openCabinetItem,
+      openCabinetItem.tiers.beginner,
+      "cm"
+    );
+
+    expect(wb.sheets.map((s) => s.sheet)).toEqual(["BOQ", "Cut List"]);
+    expect(wb.fileName).toMatch(/^open-cabinet-40x30x54-400x300x540mm-BOQ\.xlsx$/);
+    expect(wb.totalMaxThb).toBeGreaterThanOrEqual(wb.totalMinThb);
+    expect(getPartCode(0)).toBe("A");
+    expect(getPartCode(3)).toBe("D");
   });
 });
