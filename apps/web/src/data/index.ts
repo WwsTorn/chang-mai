@@ -1,4 +1,4 @@
-import type { FurnitureItem } from "../types/furniture";
+import type { FurnitureItem } from "@chang-mai/shared";
 import wallShelf from "./furniture/wall-shelf.json";
 import woodBench from "./furniture/wood-bench.json";
 import deskWithDrawer from "./furniture/desk-with-drawer.json";

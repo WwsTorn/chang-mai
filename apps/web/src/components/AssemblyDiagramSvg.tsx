@@ -5,7 +5,7 @@ import type {
   DisplayUnit,
   FurnitureItem,
   TierPlan,
-} from "../types/furniture";
+} from "@chang-mai/shared";
 import { formatOverallSize, PHASE_LABELS } from "../lib/format";
 
 interface AssemblyDiagramSvgProps {

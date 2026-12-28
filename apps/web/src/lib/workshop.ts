@@ -1,4 +1,4 @@
-import type { SkillTier, TierPlan, WorkshopLevel } from "../types/furniture";
+import type { SkillTier, TierPlan, WorkshopLevel } from "@chang-mai/shared";
 
 export interface WorkshopOption {
   value: WorkshopLevel;

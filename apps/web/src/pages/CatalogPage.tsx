@@ -12,7 +12,7 @@ import type {
   FurnitureCategory,
   FurnitureItem,
   WorkshopLevel,
-} from "../types/furniture";
+} from "@chang-mai/shared";
 import { WorkshopFilter } from "../components/WorkshopFilter";
 import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/format";
 import { evaluateWorkshopCompatibility } from "../lib/workshop";
