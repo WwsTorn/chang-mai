@@ -81,7 +81,7 @@ export function AssemblyDiagramSvg({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-base font-semibold text-wood-text">
           <Layers className="h-4 w-4 text-wood-accent" aria-hidden="true" />
-          <span>ภาพประกอบ 2D (SVG Schematic)</span>
+          <span>แบบร่างโครงสร้าง 2D (SVG)</span>
         </h3>
         <div className="flex flex-wrap items-center gap-1.5">
           {customBadge && (
@@ -195,7 +195,7 @@ export function AssemblyDiagramSvg({
 
               {/* Side profile callout (depth + 1 cm recess) */}
               <text x="210" y="250" textAnchor="middle" fontSize="11" fill="#6f5e4d">
-                ตู้โล่ง 5 ด้าน (ด้านหน้า) — ซ้าย–ขวาครอบบน–ล่าง · ชั้นกลาง H/2 · หลัง 9mm เว้นถอย 1 cm
+                ตู้เก็บของแบบเปิด (ด้านหน้า) — ซ้าย–ขวาครอบบน–ล่าง · ชั้นกลาง H/2 · หลัง 9mm เว้นถอย 1 cm
               </text>
             </g>
           )}

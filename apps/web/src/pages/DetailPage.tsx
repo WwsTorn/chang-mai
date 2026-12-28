@@ -116,14 +116,14 @@ export function DetailPage({
         className="no-print inline-flex items-center gap-1.5 text-sm font-medium text-wood-muted hover:text-wood-text"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        กลับไปหน้าแคตตาล็อก
+        กลับไปคลังแบบเฟอร์นิเจอร์
       </button>
 
       {/* Header */}
       <header className="print-break-inside-avoid rounded-2xl border border-wood-border bg-wood-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full border border-wood-border bg-wood-soft px-2.5 py-0.5 font-semibold text-wood-accent-dark">
-            Catalog
+            แบบมาตรฐาน
           </span>
           {customized.isCustomized && (
             <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-semibold text-sky-800">
@@ -131,7 +131,7 @@ export function DetailPage({
             </span>
           )}
           <span className="rounded-full border border-wood-border bg-wood-bg px-2.5 py-0.5 font-medium text-wood-muted">
-            ราคา: {displayItem.reviewMeta.status === "draft" ? "Draft / ประมาณการ" : "Reviewed"}
+            {displayItem.reviewMeta.status === "draft" ? "ราคาประมาณการ" : "ตรวจสอบราคาแล้ว"}
           </span>
         </div>
 
@@ -188,7 +188,7 @@ export function DetailPage({
               : "ระดับงาน: เริ่มต้น (Beginner)"}
           </h2>
           <span className="text-xs text-wood-muted">
-            แยกอิสระจากเครื่องมือที่มี
+            ประเมินแยกจากเครื่องมือช่างที่คุณมี
           </span>
         </div>
 
@@ -306,7 +306,7 @@ export function DetailPage({
             }`}
           >
             <Box className="h-3.5 w-3.5" aria-hidden="true" />
-            3D แบบโต้ตอบ
+            มุมมอง 3D
           </button>
           <button
             type="button"
@@ -318,7 +318,7 @@ export function DetailPage({
             }`}
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            2D SVG
+            แบบร่าง 2D
           </button>
         </div>
 

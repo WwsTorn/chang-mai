@@ -89,10 +89,10 @@ export function CutLayoutSvg({
         <div>
           <h3 className="flex items-center gap-2 text-base font-semibold text-wood-text">
             <LayoutGrid className="h-4 w-4 text-wood-accent" aria-hidden="true" />
-            <span>แผนตัดแผ่นไม้มาตรฐานไทย (1220×2440 mm)</span>
+            <span>แผนผังการตัดแผ่นไม้มาตรฐาน (1220×2440 mm)</span>
           </h3>
           <p className="mt-0.5 text-xs text-wood-muted">
-            แสดงเป็นรหัสชิ้นงาน (A, B, C...) คู่กับรายการด้านข้าง · เผื่อใบเลื่อย (Kerf) {layout.kerfMm} mm
+            แสดงรหัสชิ้นงาน (A, B, C...) คู่กับรายการด้านข้าง · เผื่อใบเลื่อย (Kerf) {layout.kerfMm} mm
           </p>
         </div>
 

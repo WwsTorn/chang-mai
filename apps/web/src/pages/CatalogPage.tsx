@@ -32,8 +32,8 @@ function getCoverImageAsset(item: FurnitureItem) {
 
 const CATEGORY_OPTIONS: Array<{ value: "all" | FurnitureCategory; label: string }> = [
   { value: "all", label: "ทั้งหมด" },
-  { value: "storage", label: "ชั้นวาง" },
-  { value: "seating", label: "ที่นั่ง/ม้านั่ง" },
+  { value: "storage", label: "ชั้นวางของ" },
+  { value: "seating", label: "ม้านั่ง" },
   { value: "desk", label: "โต๊ะทำงาน" },
   { value: "cabinet", label: "ตู้เก็บของ" },
 ];
@@ -240,10 +240,10 @@ export function CatalogPage({
             </span>
             <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badgeColor}`}>
               {compat.status === "ok"
-                ? "พร้อมทำ"
+                ? "พร้อมประกอบ"
                 : compat.status === "adapt"
-                  ? "ปรับเล็กน้อย"
-                  : "แนะนำสั่งตัด"}
+                  ? "ปรับขั้นตอนเล็กน้อย"
+                  : "แนะนำสั่งตัดร้านไม้"}
             </span>
           </div>
         </div>
@@ -253,7 +253,7 @@ export function CatalogPage({
           onClick={() => onOpenItem(item.slug)}
           className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-wood-accent px-3 py-2 text-sm font-semibold text-white transition hover:bg-wood-accent-dark"
         >
-          เปิดดู &amp; ปรับแต่งแบบ
+          ดูรายละเอียดและปรับแต่ง
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </article>
@@ -267,21 +267,20 @@ export function CatalogPage({
         <div className="max-w-3xl">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-wood-soft px-3 py-1 text-xs font-semibold text-wood-accent-dark">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Woodwork Catalog &amp; Customizer (TH)
+            คลังแบบงานไม้และปรับแต่งขนาด
           </p>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-wood-text sm:text-3xl">
-            แคตตาล็อกงานไม้ &amp; ปรับแต่งขนาด / วัสดุ / สี
+            คลังแบบเฟอร์นิเจอร์ไม้ ปรับขนาดและเลือกวัสดุได้
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-wood-muted">
-            เลือกแบบเฟอร์นิเจอร์ที่มีในแคตตาล็อก แล้วปรับ{" "}
-            <strong className="text-wood-text">ขนาด (กว้าง×ลึก×สูง)</strong>,{" "}
-            <strong className="text-wood-text">ประเภทไม้</strong> และ{" "}
-            <strong className="text-wood-text">สี/งานเคลือบ</strong> ได้ตามใจ
-            ระบบจะคำนวณรายการตัดไม้, แผนตัดแผ่น 1220×2440 mm และงบประมาณ THB ให้อัตโนมัติ
+            เลือกแบบเฟอร์นิเจอร์มาตรฐาน แล้วปรับ{" "}
+            <strong className="text-wood-text">ขนาด (กว้าง×ลึก×สูง)</strong> และเลือก{" "}
+            <strong className="text-wood-text">ประเภทไม้</strong> ที่ต้องการ
+            ระบบจะคำนวณรายการตัดไม้ แผนผังการตัดแผ่นมาตรฐาน 1220×2440 mm และประมาณการงบประมาณให้อัตโนมัติ
           </p>
           <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-wood-accent-dark">
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            กดเลือกแบบด้านล่างเพื่อเริ่มปรับแต่งได้ทันที
+            เลือกแบบเฟอร์นิเจอร์ด้านล่างเพื่อดูรายละเอียดและปรับแต่ง
           </p>
         </div>
       </section>
@@ -292,7 +291,7 @@ export function CatalogPage({
       {offlineFallback && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
           <span>
-            ไม่สามารถเชื่อมต่อ API ได้ในขณะนี้ — กำลังแสดงข้อมูลต้นแบบในเครื่องชั่วคราว
+            ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ในขณะนี้ — กำลังแสดงข้อมูลต้นแบบในเครื่องชั่วคราว
           </span>
           {onRetryLoad && (
             <button

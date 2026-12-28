@@ -290,7 +290,7 @@ export function applyCustomization(
   if (isLaminate) {
     nextShoppingList.push({
       id: "custom-laminate-wrap",
-      name: "กาวยาง + แผ่นลามิเนต (ปิดครบทุกด้านก่อนประกอบ)",
+      name: "กาวยางและแผ่นลามิเนต (ปิดครบทุกด้านก่อนประกอบ)",
       category: "finish",
       spec: "ปิดลามิเนตทุกด้านของชิ้นไม้ด้วยกาวยางก่อนเริ่มประกอบ",
       qty: 1,

@@ -11,8 +11,13 @@ import {
   SHOPPING_CATEGORY_LABELS,
 } from "./format";
 
+export const EXCEL_FONT_FAMILY = "Cordia New";
+export const EXCEL_FONT_SIZE = 14;
+
 export interface BoqWorkbookData {
   fileName: string;
+  fontFamily: string;
+  fontSize: number;
   boqRows: Row[];
   cutListRows: Row[];
   sheets: Sheet<FileContent>[];
@@ -38,89 +43,163 @@ export function buildBoqWorkbookData(
     unit
   );
 
+  const headerStyle = {
+    fontFamily: EXCEL_FONT_FAMILY,
+    fontSize: EXCEL_FONT_SIZE,
+    fontWeight: "bold" as const,
+    backgroundColor: "#efe5d8",
+    alignVertical: "center" as const,
+    height: 24,
+  };
+
   const boqRows: Row[] = [
     [
-      { value: `BOQ - ${item.nameTh} (${item.nameEn})`, fontWeight: "bold" },
+      {
+        value: `ใบประมาณราคา (BOQ) — ${item.nameTh}`,
+        fontFamily: EXCEL_FONT_FAMILY,
+        fontSize: 16,
+        fontWeight: "bold",
+        alignVertical: "center",
+        height: 28,
+      },
     ],
     [
-      { value: `ขนาดรวม: ${overallLabel} | ระดับงาน: ${tierPlan.label}` },
+      {
+        value: `ขนาดรวม: ${overallLabel} | ระดับงาน: ${tierPlan.label}`,
+        fontFamily: EXCEL_FONT_FAMILY,
+        fontSize: EXCEL_FONT_SIZE,
+        alignVertical: "center",
+        height: 22,
+      },
     ],
     [],
     [
-      { value: "ลำดับ", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "รายการวัสดุ", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "หมวดหมู่", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "สเปก", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "จำนวน", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "หน่วย", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "ราคาต่ำสุด/หน่วย (THB)", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "ราคาสูงสุด/หน่วย (THB)", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "รวมต่ำสุด (THB)", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "รวมสูงสุด (THB)", fontWeight: "bold", backgroundColor: "#efe5d8" },
+      { value: "ลำดับ", ...headerStyle, align: "center" },
+      { value: "รายการวัสดุ", ...headerStyle, align: "left" },
+      { value: "หมวดหมู่", ...headerStyle, align: "left" },
+      { value: "สเปก", ...headerStyle, align: "left" },
+      { value: "จำนวน", ...headerStyle, align: "center" },
+      { value: "หน่วย", ...headerStyle, align: "center" },
+      { value: "ราคาต่ำสุด/หน่วย (บาท)", ...headerStyle, align: "right" },
+      { value: "ราคาสูงสุด/หน่วย (บาท)", ...headerStyle, align: "right" },
+      { value: "รวมต่ำสุด (บาท)", ...headerStyle, align: "right" },
+      { value: "รวมสูงสุด (บาท)", ...headerStyle, align: "right" },
     ],
     ...tierPlan.shoppingList.map((s, idx): Row => [
-      { type: Number, value: idx + 1 },
-      { type: String, value: s.name },
-      { type: String, value: SHOPPING_CATEGORY_LABELS[s.category] },
-      { type: String, value: s.spec },
-      { type: Number, value: s.qty },
-      { type: String, value: s.unit },
-      { type: Number, value: s.priceMinThb },
-      { type: Number, value: s.priceMaxThb },
-      { type: Number, value: Math.round(s.priceMinThb * s.qty) },
-      { type: Number, value: Math.round(s.priceMaxThb * s.qty) },
+      { type: Number, value: idx + 1, align: "center", alignVertical: "center" },
+      { type: String, value: s.name, wrap: true, alignVertical: "center" },
+      { type: String, value: SHOPPING_CATEGORY_LABELS[s.category], alignVertical: "center" },
+      { type: String, value: s.spec, wrap: true, alignVertical: "center" },
+      { type: Number, value: s.qty, align: "center", alignVertical: "center" },
+      { type: String, value: s.unit, align: "center", alignVertical: "center" },
+      { type: Number, value: s.priceMinThb, format: "#,##0", align: "right", alignVertical: "center" },
+      { type: Number, value: s.priceMaxThb, format: "#,##0", align: "right", alignVertical: "center" },
+      {
+        type: Number,
+        value: Math.round(s.priceMinThb * s.qty),
+        format: "#,##0",
+        align: "right",
+        alignVertical: "center",
+      },
+      {
+        type: Number,
+        value: Math.round(s.priceMaxThb * s.qty),
+        format: "#,##0",
+        align: "right",
+        alignVertical: "center",
+      },
     ]),
     [],
     [
-      { value: "" },
-      { value: "รวมงบประมาณทั้งหมด (THB)", fontWeight: "bold", backgroundColor: "#f7efe4" },
-      { value: "", backgroundColor: "#f7efe4" },
-      { value: "", backgroundColor: "#f7efe4" },
-      { value: "", backgroundColor: "#f7efe4" },
-      { value: "", backgroundColor: "#f7efe4" },
-      { value: "", backgroundColor: "#f7efe4" },
-      { value: "", backgroundColor: "#f7efe4" },
+      { value: "", height: 24 },
+      {
+        value: "รวมงบประมาณทั้งหมด (บาท)",
+        fontFamily: EXCEL_FONT_FAMILY,
+        fontSize: EXCEL_FONT_SIZE,
+        fontWeight: "bold",
+        backgroundColor: "#f7efe4",
+        alignVertical: "center",
+        height: 24,
+      },
+      { value: "", backgroundColor: "#f7efe4", height: 24 },
+      { value: "", backgroundColor: "#f7efe4", height: 24 },
+      { value: "", backgroundColor: "#f7efe4", height: 24 },
+      { value: "", backgroundColor: "#f7efe4", height: 24 },
+      { value: "", backgroundColor: "#f7efe4", height: 24 },
+      { value: "", backgroundColor: "#f7efe4", height: 24 },
       {
         type: Number,
         value: Math.round(budget.minThb),
+        fontFamily: EXCEL_FONT_FAMILY,
+        fontSize: EXCEL_FONT_SIZE,
         fontWeight: "bold",
         backgroundColor: "#f7efe4",
+        format: "#,##0",
+        align: "right",
+        alignVertical: "center",
+        height: 24,
       },
       {
         type: Number,
         value: Math.round(budget.maxThb),
+        fontFamily: EXCEL_FONT_FAMILY,
+        fontSize: EXCEL_FONT_SIZE,
         fontWeight: "bold",
         backgroundColor: "#f7efe4",
+        format: "#,##0",
+        align: "right",
+        alignVertical: "center",
+        height: 24,
       },
     ],
     [],
-    [{ value: `หมายเหตุ: ${item.reviewMeta.priceDisclaimer}` }],
+    [
+      {
+        value: `หมายเหตุ: ${item.reviewMeta.priceDisclaimer}`,
+        fontFamily: EXCEL_FONT_FAMILY,
+        fontSize: EXCEL_FONT_SIZE,
+        alignVertical: "center",
+      },
+    ],
   ];
 
   const cutListRows: Row[] = [
     [
-      { value: `Cut List - ${item.nameTh} (${overallLabel})`, fontWeight: "bold" },
+      {
+        value: `รายการตัดไม้ (Cut List) — ${item.nameTh} · ${overallLabel}`,
+        fontFamily: EXCEL_FONT_FAMILY,
+        fontSize: 16,
+        fontWeight: "bold",
+        alignVertical: "center",
+        height: 28,
+      },
     ],
     [],
     [
-      { value: "รหัส", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "ชิ้นส่วน", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "วัสดุ", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: `กว้าง (${unit})`, fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: `ยาว (${unit})`, fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "หนา (mm)", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "จำนวน", fontWeight: "bold", backgroundColor: "#efe5d8" },
-      { value: "หมายเหตุ", fontWeight: "bold", backgroundColor: "#efe5d8" },
+      { value: "รหัส", ...headerStyle, align: "center" },
+      { value: "ชิ้นส่วน", ...headerStyle, align: "left" },
+      { value: "วัสดุ", ...headerStyle, align: "left" },
+      { value: `กว้าง (${unit})`, ...headerStyle, align: "center" },
+      { value: `ยาว (${unit})`, ...headerStyle, align: "center" },
+      { value: "หนา (mm)", ...headerStyle, align: "center" },
+      { value: "จำนวน", ...headerStyle, align: "center" },
+      { value: "หมายเหตุ", ...headerStyle, align: "left" },
     ],
     ...tierPlan.cutList.map((part, idx): Row => [
-      { type: String, value: getPartCode(idx), fontWeight: "bold" },
-      { type: String, value: part.partName },
-      { type: String, value: part.material },
-      { type: Number, value: toDisplayDim(part.widthMm, unit) },
-      { type: Number, value: toDisplayDim(part.lengthMm, unit) },
-      { type: Number, value: part.thicknessMm },
-      { type: Number, value: part.qty },
-      { type: String, value: part.notes ?? "" },
+      {
+        type: String,
+        value: getPartCode(idx),
+        fontWeight: "bold",
+        align: "center",
+        alignVertical: "center",
+      },
+      { type: String, value: part.partName, wrap: true, alignVertical: "center" },
+      { type: String, value: part.material, wrap: true, alignVertical: "center" },
+      { type: Number, value: toDisplayDim(part.widthMm, unit), align: "center", alignVertical: "center" },
+      { type: Number, value: toDisplayDim(part.lengthMm, unit), align: "center", alignVertical: "center" },
+      { type: Number, value: part.thicknessMm, align: "center", alignVertical: "center" },
+      { type: Number, value: part.qty, align: "center", alignVertical: "center" },
+      { type: String, value: part.notes ?? "", wrap: true, alignVertical: "center" },
     ]),
   ];
 
@@ -129,30 +208,30 @@ export function buildBoqWorkbookData(
       sheet: "BOQ",
       data: boqRows,
       columns: [
-        { width: 8 },
+        { width: 9 },
+        { width: 38 },
+        { width: 20 },
         { width: 34 },
-        { width: 18 },
-        { width: 30 },
         { width: 10 },
         { width: 10 },
+        { width: 22 },
+        { width: 22 },
         { width: 18 },
         { width: 18 },
-        { width: 16 },
-        { width: 16 },
       ],
     },
     {
       sheet: "Cut List",
       data: cutListRows,
       columns: [
-        { width: 8 },
-        { width: 32 },
-        { width: 24 },
-        { width: 12 },
-        { width: 12 },
-        { width: 12 },
-        { width: 10 },
+        { width: 9 },
         { width: 34 },
+        { width: 26 },
+        { width: 14 },
+        { width: 14 },
+        { width: 13 },
+        { width: 10 },
+        { width: 42 },
       ],
     },
   ];
@@ -162,6 +241,8 @@ export function buildBoqWorkbookData(
 
   return {
     fileName,
+    fontFamily: EXCEL_FONT_FAMILY,
+    fontSize: EXCEL_FONT_SIZE,
     boqRows,
     cutListRows,
     sheets,
@@ -175,6 +256,10 @@ export async function exportBoqExcel(
   tierPlan: TierPlan,
   unit: DisplayUnit
 ): Promise<void> {
-  const { sheets, fileName } = buildBoqWorkbookData(item, tierPlan, unit);
-  await writeXlsxFile(sheets).toFile(fileName);
+  const { sheets, fileName, fontFamily, fontSize } = buildBoqWorkbookData(
+    item,
+    tierPlan,
+    unit
+  );
+  await writeXlsxFile(sheets, { fontFamily, fontSize }).toFile(fileName);
 }

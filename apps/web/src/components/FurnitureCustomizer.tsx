@@ -55,9 +55,9 @@ export function FurnitureCustomizer({
     min: number;
     max: number;
   }> = [
-    { key: "widthMm", label: "กว้าง (W)", min: bounds.minWidthMm, max: bounds.maxWidthMm },
-    { key: "depthMm", label: "ลึก (D)", min: bounds.minDepthMm, max: bounds.maxDepthMm },
-    { key: "heightMm", label: "สูง (H)", min: bounds.minHeightMm, max: bounds.maxHeightMm },
+    { key: "widthMm", label: "ความกว้าง (W)", min: bounds.minWidthMm, max: bounds.maxWidthMm },
+    { key: "depthMm", label: "ความลึก (D)", min: bounds.minDepthMm, max: bounds.maxDepthMm },
+    { key: "heightMm", label: "ความสูง (H)", min: bounds.minHeightMm, max: bounds.maxHeightMm },
   ];
 
   function commitDimension(key: "widthMm" | "depthMm" | "heightMm", rawText: string) {
@@ -90,10 +90,10 @@ export function FurnitureCustomizer({
         <div>
           <h2 className="flex items-center gap-2 text-base font-bold text-wood-text">
             <SlidersHorizontal className="h-4.5 w-4.5 text-wood-accent" aria-hidden="true" />
-            ปรับแต่งตามต้องการ (Custom Size &amp; Material)
+            ปรับขนาดและเลือกวัสดุ (Custom Size &amp; Material)
           </h2>
           <p className="text-xs text-wood-muted">
-            กรอกขนาดและเลือกประเภทไม้ที่ต้องการ ระบบจะคำนวณ 3D, Cut List, แผนตัดแผ่น และ BOQ ให้อัตโนมัติ
+            กรอกขนาดและเลือกประเภทไม้ที่ต้องการ ระบบจะอัปเดตมุมมอง 3D รายการตัดไม้ แผนผังการตัด และ BOQ ให้อัตโนมัติ
           </p>
         </div>
 
@@ -160,7 +160,7 @@ export function FurnitureCustomizer({
         <div className="space-y-2">
           <p className="flex items-center gap-1.5 text-xs font-bold text-wood-text">
             <Trees className="h-3.5 w-3.5 text-wood-accent" aria-hidden="true" />
-            ประเภทไม้ / วัสดุ (รวมตัวเลือกปิดลามิเนต)
+            ประเภทไม้และวัสดุ (รวมตัวเลือกปิดลามิเนต)
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <button
@@ -173,7 +173,7 @@ export function FurnitureCustomizer({
                   : "border-wood-border bg-wood-bg/50 hover:border-wood-accent/50"
               }`}
             >
-              <p className="text-xs font-bold text-wood-text">ตามแบบต้นฉบับ</p>
+              <p className="text-xs font-bold text-wood-text">ตามแบบมาตรฐาน</p>
               <p className="mt-0.5 text-[11px] text-wood-muted">
                 ใช้วัสดุและราคาตั้งต้นของแบบ
               </p>

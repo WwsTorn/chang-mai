@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -198,9 +198,22 @@ describe("Furniture customizer", () => {
     );
 
     expect(wb.sheets.map((s) => s.sheet)).toEqual(["BOQ", "Cut List"]);
+    expect(wb.fontFamily).toBe("Cordia New");
+    expect(wb.fontSize).toBe(14);
     expect(wb.fileName).toMatch(/^open-cabinet-40x30x54-400x300x540mm-BOQ\.xlsx$/);
     expect(wb.totalMaxThb).toBeGreaterThanOrEqual(wb.totalMinThb);
     expect(getPartCode(0)).toBe("A");
     expect(getPartCode(3)).toBe("D");
+  });
+
+  it("keeps furniture names free of parentheses across catalog JSON files", () => {
+    const dir = path.resolve(__dirname, "../src/data/furniture");
+    const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+    expect(files.length).toBeGreaterThanOrEqual(5);
+    for (const file of files) {
+      const data = JSON.parse(readFileSync(path.join(dir, file), "utf8")) as FurnitureItem;
+      expect(data.nameTh).not.toMatch(/[()]/);
+      expect(data.nameEn).not.toMatch(/[()]/);
+    }
   });
 });

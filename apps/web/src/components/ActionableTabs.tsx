@@ -139,7 +139,7 @@ export function ActionableTabs({
             }`}
           >
             <Scissors className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-            Cut List ({totalPieces})
+            รายการตัดไม้ ({totalPieces})
           </button>
           <button
             type="button"
@@ -153,7 +153,7 @@ export function ActionableTabs({
             }`}
           >
             <ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-            ซื้อวัสดุ ({tierPlan.shoppingList.length})
+            รายการวัสดุและราคา ({tierPlan.shoppingList.length})
           </button>
           <button
             type="button"
@@ -167,7 +167,7 @@ export function ActionableTabs({
             }`}
           >
             <CheckSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-            ขั้นตอน ({doneCount}/{tierPlan.checklist.length})
+            ขั้นตอนประกอบ ({doneCount}/{tierPlan.checklist.length})
           </button>
         </div>
 
@@ -321,7 +321,7 @@ export function ActionableTabs({
               </p>
             </div>
             <span className="rounded-full border border-wood-border bg-wood-surface px-3 py-1 text-[11px] text-wood-muted">
-              สถานะข้อมูล: {item.reviewMeta.status === "draft" ? "Draft / ประมาณการ" : "Reviewed"}
+              {item.reviewMeta.status === "draft" ? "ราคาประมาณการ" : "ตรวจสอบราคาแล้ว"}
             </span>
           </div>
 
@@ -423,7 +423,7 @@ export function ActionableTabs({
                     </p>
                     {step.tip && (
                       <p className="mt-1.5 rounded-lg bg-wood-surface px-2.5 py-1.5 text-[11px] text-wood-accent-dark">
-                        ทริก: {step.tip}
+                        คำแนะนำ: {step.tip}
                       </p>
                     )}
                   </div>

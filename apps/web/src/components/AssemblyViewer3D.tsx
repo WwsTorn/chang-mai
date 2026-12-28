@@ -663,11 +663,11 @@ export default function AssemblyViewer3D({
         <div className="flex items-center gap-2">
           <Box className="h-4.5 w-4.5 text-wood-accent" aria-hidden="true" />
           <h3 className="text-base font-bold text-wood-text">
-            3D Assembly Preview{" "}
+            มุมมองการประกอบ 3D{" "}
             <span className="text-xs font-normal text-wood-muted">
               {modelAsset && glbLoaded
-                ? "(โมเดลจริงจาก Blender .glb)"
-                : "(สร้างจากสเปกจริง 1:1)"}
+                ? "(โมเดลจาก Blender .glb)"
+                : "(จำลองจากขนาดจริง 1:1)"}
             </span>
           </h3>
         </div>
@@ -699,7 +699,7 @@ export default function AssemblyViewer3D({
             className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1 text-xs font-semibold text-wood-text hover:bg-wood-soft"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            รีเซ็ตมุม
+            รีเซ็ตมุมมอง
           </button>
         </div>
       </div>
@@ -758,7 +758,7 @@ export default function AssemblyViewer3D({
         </div>
 
         <label className="flex items-center gap-2 text-xs font-medium text-wood-muted">
-          <span>แยกชิ้น (Explode):</span>
+          <span>แยกชิ้นส่วน (Explode):</span>
           <input
             type="range"
             min={0}

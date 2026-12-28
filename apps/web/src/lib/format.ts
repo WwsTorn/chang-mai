@@ -171,7 +171,7 @@ export function planToMarkdown(
     "## ขั้นตอนประกอบ (Checklist)",
     ...tierPlan.checklist.map(
       (step, idx) =>
-        `${idx + 1}. [${PHASE_LABELS[step.phase]}] **${step.title}** — ${step.detail}${step.tip ? ` _(ทริก: ${step.tip})_` : ""}`
+        `${idx + 1}. [${PHASE_LABELS[step.phase]}] **${step.title}** — ${step.detail}${step.tip ? ` _(คำแนะนำ: ${step.tip})_` : ""}`
     ),
   ];
 
