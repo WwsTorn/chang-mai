@@ -20,6 +20,7 @@ const KIND_LABELS: Record<AssetKind, string> = {
   blueprint_2d: "แปลน 2D",
   assembly_diagram: "ภาพประกอบ",
   photo: "ภาพถ่ายจริง",
+  model_3d: "โมเดล 3D (.glb)",
 };
 
 function formatFileSize(bytes: number): string {
@@ -31,7 +32,9 @@ function formatFileSize(bytes: number): string {
 export function BlueprintGallery({ assets, itemName }: BlueprintGalleryProps) {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
-  const sorted = [...assets].sort((a, b) => a.sortOrder - b.sortOrder);
+  const sorted = [...assets]
+    .filter((a) => a.kind !== "model_3d")
+    .sort((a, b) => a.sortOrder - b.sortOrder);
   const images = sorted.filter((a) => a.mimeType.startsWith("image/"));
   const pdfs = sorted.filter((a) => a.mimeType === "application/pdf");
 

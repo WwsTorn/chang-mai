@@ -7,6 +7,7 @@ import type {
   SvgColorPalette,
   TierPlan,
 } from "@chang-mai/shared";
+import { isParametricOpenCabinet } from "../lib/customizer";
 import { formatOverallSize, PHASE_LABELS } from "../lib/format";
 
 interface AssemblyDiagramSvgProps {
@@ -52,6 +53,7 @@ export function AssemblyDiagramSvg({
   const highlightedIds = activeStep?.highlightPartIds ?? [];
   const highlightedRoles = getHighlightedRoles(tierPlan.cutList, highlightedIds);
   const hasHighlight = highlightedIds.length > 0;
+  const isOpenBox = isParametricOpenCabinet(tierPlan.cutList);
 
   const topColor = palette?.top ?? "#ebd3b3";
   const frontColor = palette?.front ?? "#dfc097";
@@ -61,6 +63,7 @@ export function AssemblyDiagramSvg({
 
   const isRoleActive = (role: NonNullable<CutListItem["role"]>) =>
     highlightedRoles.has(role);
+  const isIdActive = (id: string) => highlightedIds.includes(id);
 
   const sizeLabel = formatOverallSize(
     item.overallSizeMm.widthMm,
@@ -78,7 +81,7 @@ export function AssemblyDiagramSvg({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-base font-semibold text-wood-text">
           <Layers className="h-4 w-4 text-wood-accent" aria-hidden="true" />
-          <span>ภาพประกอบการติดตั้ง (SVG Schematic)</span>
+          <span>ภาพประกอบ 2D (SVG Schematic)</span>
         </h3>
         <div className="flex flex-wrap items-center gap-1.5">
           {customBadge && (
@@ -94,15 +97,110 @@ export function AssemblyDiagramSvg({
 
       <div className="rounded-xl border border-wood-border bg-wood-bg/60 p-3 sm:p-4">
         <svg
-          viewBox="0 0 420 260"
-          className="mx-auto h-auto w-full max-w-[460px]"
+          viewBox="0 0 420 265"
+          className="mx-auto h-auto w-full max-w-[480px]"
           role="img"
           aria-label={`ภาพประกอบ ${item.nameTh}`}
         >
           {/* Ground shadow */}
-          <ellipse cx="210" cy="222" rx="145" ry="12" fill="#e5d8c6" opacity="0.7" />
+          <ellipse cx="210" cy="230" rx="135" ry="10" fill="#e5d8c6" opacity="0.7" />
 
-          {item.category === "storage" && (
+          {isOpenBox && (
+            <g>
+              {/* Inner recessed back panel (9mm, inset 1 cm from rear edge) */}
+              <rect
+                x="148"
+                y="56"
+                width="124"
+                height="156"
+                rx="1"
+                {...partStyle(isIdActive("part_back"), "#efe3d0", strokeColor)}
+                strokeDasharray={isIdActive("part_back") ? undefined : "4 3"}
+              />
+              {/* Top board (between left & right sides) */}
+              <rect
+                x="142"
+                y="42"
+                width="136"
+                height="14"
+                rx="1"
+                {...partStyle(isIdActive("part_top_bottom"), topColor, strokeColor)}
+              />
+              {/* Bottom board (between left & right sides) */}
+              <rect
+                x="142"
+                y="212"
+                width="136"
+                height="14"
+                rx="1"
+                {...partStyle(isIdActive("part_top_bottom"), frontColor, strokeColor)}
+              />
+              {/* Middle shelf at H/2 */}
+              <rect
+                x="142"
+                y="127"
+                width="136"
+                height="14"
+                rx="1"
+                {...partStyle(isIdActive("part_shelf"), frontColor, strokeColor)}
+              />
+              {/* Left side full-height board (enclosing top & bottom) */}
+              <rect
+                x="128"
+                y="42"
+                width="14"
+                height="184"
+                rx="1"
+                {...partStyle(isIdActive("part_side"), sideColor, strokeColor)}
+              />
+              {/* Right side full-height board (enclosing top & bottom) */}
+              <rect
+                x="278"
+                y="42"
+                width="14"
+                height="184"
+                rx="1"
+                {...partStyle(isIdActive("part_side"), sideColor, strokeColor)}
+              />
+
+              {/* Screw markers on left/right sides (top, mid shelf, bottom) */}
+              {[49, 134, 219].map((sy) => (
+                <g key={sy}>
+                  <circle cx="122" cy={sy} r="3" fill="#d97706" />
+                  <circle cx="298" cy={sy} r="3" fill="#d97706" />
+                </g>
+              ))}
+
+              {/* Mid-height guide line */}
+              <line x1="90" y1="134" x2="115" y2="134" stroke="#6f5e4d" strokeWidth="1" strokeDasharray="3 2" />
+              <text x="86" y="138" textAnchor="end" fontSize="10" fill="#6f5e4d">
+                H/2
+              </text>
+
+              {/* Top width dimension */}
+              <line x1="128" y1="26" x2="292" y2="26" stroke="#6f5e4d" strokeWidth="1.2" />
+              <line x1="128" y1="21" x2="128" y2="31" stroke="#6f5e4d" strokeWidth="1.2" />
+              <line x1="292" y1="21" x2="292" y2="31" stroke="#6f5e4d" strokeWidth="1.2" />
+              <text x="210" y="19" textAnchor="middle" fontSize="11" fontWeight="600" fill="#3b2714">
+                W = {unit === "cm" ? (item.overallSizeMm.widthMm / 10).toFixed(1).replace(/\.0$/, "") : item.overallSizeMm.widthMm} {unit}
+              </text>
+
+              {/* Right height dimension */}
+              <line x1="316" y1="42" x2="316" y2="226" stroke="#6f5e4d" strokeWidth="1.2" />
+              <line x1="311" y1="42" x2="321" y2="42" stroke="#6f5e4d" strokeWidth="1.2" />
+              <line x1="311" y1="226" x2="321" y2="226" stroke="#6f5e4d" strokeWidth="1.2" />
+              <text x="328" y="138" fontSize="11" fontWeight="600" fill="#3b2714">
+                H = {unit === "cm" ? (item.overallSizeMm.heightMm / 10).toFixed(1).replace(/\.0$/, "") : item.overallSizeMm.heightMm} {unit}
+              </text>
+
+              {/* Side profile callout (depth + 1 cm recess) */}
+              <text x="210" y="250" textAnchor="middle" fontSize="11" fill="#6f5e4d">
+                ตู้โล่ง 5 ด้าน (ด้านหน้า) — ซ้าย–ขวาครอบบน–ล่าง · ชั้นกลาง H/2 · หลัง 9mm เว้นถอย 1 cm
+              </text>
+            </g>
+          )}
+
+          {!isOpenBox && item.category === "storage" && (
             <g>
               <rect x="65" y="34" width="290" height="165" rx="8" fill="#efe5d8" opacity="0.55" />
               <polygon
@@ -133,13 +231,13 @@ export function AssemblyDiagramSvg({
                 rx="2"
                 {...partStyle(isRoleActive("frame"), sideColor, strokeColor)}
               />
-              <text x="210" y="212" textAnchor="middle" fontSize="11" fill="#6f5e4d">
+              <text x="210" y="218" textAnchor="middle" fontSize="11" fill="#6f5e4d">
                 ชั้นวางติดผนัง — ด้านหน้า/มุมเฉียง
               </text>
             </g>
           )}
 
-          {item.category === "seating" && (
+          {!isOpenBox && item.category === "seating" && (
             <g>
               <rect x="92" y="138" width="16" height="72" rx="2" {...partStyle(isRoleActive("leg"), accentColor, strokeColor)} />
               <rect x="312" y="138" width="16" height="72" rx="2" {...partStyle(isRoleActive("leg"), accentColor, strokeColor)} />
@@ -159,13 +257,13 @@ export function AssemblyDiagramSvg({
                 rx="2"
                 {...partStyle(isRoleActive("panel") || isRoleActive("shelf"), frontColor, strokeColor)}
               />
-              <text x="210" y="238" textAnchor="middle" fontSize="11" fill="#6f5e4d">
+              <text x="210" y="242" textAnchor="middle" fontSize="11" fill="#6f5e4d">
                 ม้านั่งไม้ — โครงขา + คานรับน้ำหนัก + หน้าไม้
               </text>
             </g>
           )}
 
-          {item.category === "desk" && (
+          {!isOpenBox && item.category === "desk" && (
             <g>
               <rect x="86" y="96" width="14" height="114" rx="2" {...partStyle(isRoleActive("leg"), accentColor, strokeColor)} />
               <rect x="320" y="96" width="14" height="114" rx="2" {...partStyle(isRoleActive("leg"), accentColor, strokeColor)} />
@@ -187,13 +285,13 @@ export function AssemblyDiagramSvg({
                 rx="2"
                 {...partStyle(isRoleActive("panel"), frontColor, strokeColor)}
               />
-              <text x="210" y="242" textAnchor="middle" fontSize="11" fill="#6f5e4d">
+              <text x="210" y="244" textAnchor="middle" fontSize="11" fill="#6f5e4d">
                 โต๊ะทำงานพร้อมลิ้นชัก — หน้าโต๊ะ + โครงขา + กล่องลิ้นชัก
               </text>
             </g>
           )}
 
-          {item.category === "cabinet" && (
+          {!isOpenBox && item.category === "cabinet" && (
             <g>
               <rect x="120" y="54" width="180" height="156" rx="3" {...partStyle(isRoleActive("panel"), sideColor, strokeColor)} />
               <polygon
@@ -207,8 +305,8 @@ export function AssemblyDiagramSvg({
               <rect x="220" y="120" width="4" height="22" rx="2" fill={strokeColor} />
               <rect x="128" y="210" width="18" height="10" rx="2" {...partStyle(isRoleActive("leg"), accentColor, strokeColor)} />
               <rect x="274" y="210" width="18" height="10" rx="2" {...partStyle(isRoleActive("leg"), accentColor, strokeColor)} />
-              <text x="210" y="242" textAnchor="middle" fontSize="11" fill="#6f5e4d">
-                ตู้เก็บของ — โครงกล่อง + ชั้นใน + บานคู่
+              <text x="210" y="244" textAnchor="middle" fontSize="11" fill="#6f5e4d">
+                ตู้เก็บของบานคู่ — โครงกล่อง + ชั้นใน + บานคู่
               </text>
             </g>
           )}

@@ -76,6 +76,21 @@ export const DEFAULT_MATERIALS: MaterialOption[] = [
     isActive: true,
     sortOrder: 4,
   },
+  {
+    id: "mat-laminate-board-18",
+    code: "laminate_board_18",
+    nameTh: "ไม้ประสาน/ไม้อัดปิดลามิเนต (กาวยาง)",
+    nameEn: "Laminate Wrapped Board (Contact Cement)",
+    thicknessMm: 18,
+    sheetWidthMm: 1220,
+    sheetHeightMm: 2440,
+    priceMinThb: 1200,
+    priceMaxThb: 1750,
+    priceMultiplier: 1.35,
+    supplierNote: "ปิดลามิเนตครบทุกด้านด้วยกาวยางก่อนเริ่มประกอบ",
+    isActive: true,
+    sortOrder: 5,
+  },
 ];
 
 export const DEFAULT_FINISHES: ColorFinishOption[] = [
@@ -192,5 +207,24 @@ export const DEFAULT_FINISHES: ColorFinishOption[] = [
     extraCostMaxThb: 420,
     isActive: true,
     sortOrder: 5,
+  },
+  {
+    id: "fin-laminate-oak",
+    code: "laminate_oak",
+    nameTh: "ปิดลามิเนตลายไม้ (กาวยางก่อนประกอบ)",
+    nameEn: "Woodgrain Laminate (Contact Cement)",
+    finishType: "laminate",
+    swatchHex: "#d3b289",
+    svgPalette: {
+      top: "#e3c7a2",
+      front: "#d3b289",
+      side: "#be9b70",
+      accent: "#a68359",
+      stroke: "#5c4226",
+    },
+    extraCostMinThb: 350,
+    extraCostMaxThb: 650,
+    isActive: true,
+    sortOrder: 6,
   },
 ];

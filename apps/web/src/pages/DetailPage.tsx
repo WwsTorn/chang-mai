@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, Clock, Info, ShieldAlert } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Box, CheckCircle2, Clock, Info, Layers, ShieldAlert } from "lucide-react";
 import type {
   ChecklistStep,
-  ColorFinishOption,
   DisplayUnit,
   FurnitureItem,
   MaterialOption,
@@ -22,12 +21,14 @@ import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/fo
 interface DetailPageProps {
   item: FurnitureItem;
   materials: MaterialOption[];
-  finishes: ColorFinishOption[];
   workshop: WorkshopLevel;
   onWorkshopChange: (next: WorkshopLevel) => void;
   onBack: () => void;
 }
 
+const AssemblyViewer3D = lazy(() => import("../components/AssemblyViewer3D"));
+
+const SHOW_ADVANCED_TIERS = false;
 const TIER_ORDER: SkillTier[] = ["beginner", "intermediate", "pro"];
 
 function makeInitialCustomization(item: FurnitureItem): CustomizationState {
@@ -43,13 +44,13 @@ function makeInitialCustomization(item: FurnitureItem): CustomizationState {
 export function DetailPage({
   item,
   materials,
-  finishes,
   workshop,
   onWorkshopChange,
   onBack,
 }: DetailPageProps) {
   const [activeTier, setActiveTier] = useState<SkillTier>("beginner");
   const [unit, setUnit] = useState<DisplayUnit>(item.defaultUnit);
+  const [diagramMode, setDiagramMode] = useState<"3d" | "2d">("3d");
   const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
   const [activeStepId, setActiveStepId] = useState<string | null>(
     item.tiers.beginner.checklist[0]?.id ?? null
@@ -70,8 +71,8 @@ export function DetailPage({
   const baseTierPlan = item.tiers[activeTier];
   const customized = useMemo(
     () =>
-      applyCustomization(item, baseTierPlan, customization, materials, finishes),
-    [item, baseTierPlan, customization, materials, finishes]
+      applyCustomization(item, baseTierPlan, customization, materials, []),
+    [item, baseTierPlan, customization, materials]
   );
 
   const displayItem = customized.item;
@@ -84,6 +85,11 @@ export function DetailPage({
   const compatibility = useMemo(
     () => evaluateWorkshopCompatibility(tierPlan, workshop),
     [tierPlan, workshop]
+  );
+
+  const model3dAsset = useMemo(
+    () => item.assets?.find((a) => a.kind === "model_3d"),
+    [item.assets]
   );
 
   const activeStep: ChecklistStep | undefined =
@@ -168,65 +174,68 @@ export function DetailPage({
         bounds={customized.bounds}
         unit={unit}
         materials={materials}
-        finishes={finishes}
         isCustomized={customized.isCustomized}
         onChange={setCustomization}
         onReset={() => setCustomization(makeInitialCustomization(item))}
       />
 
-      {/* Skill Tier Tabs (3 levels) */}
+      {/* Skill Tier Section (Beginner-only mode for now) */}
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-wood-text">
-            เลือกระดับงาน / ความประณีต (Skill Tier)
+            {SHOW_ADVANCED_TIERS
+              ? "เลือกระดับงาน / ความประณีต (Skill Tier)"
+              : "ระดับงาน: เริ่มต้น (Beginner)"}
           </h2>
           <span className="text-xs text-wood-muted">
             แยกอิสระจากเครื่องมือที่มี
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {TIER_ORDER.map((tier) => {
-            const meta = SKILL_TIER_LABELS[tier];
-            const active = activeTier === tier;
-            const plan = item.tiers[tier];
-            return (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => handleTierChange(tier)}
-                aria-pressed={active}
-                className={`rounded-xl border px-3.5 py-3 text-left transition ${
-                  active
-                    ? "border-wood-accent bg-wood-accent text-white shadow-xs"
-                    : "border-wood-border bg-wood-bg/60 text-wood-text hover:border-wood-accent/50 hover:bg-wood-soft/40"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold">{meta.label}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-wood-soft text-wood-accent-dark"
-                    }`}
-                  >
-                    {plan.estimatedHours} ชม.
-                  </span>
-                </div>
-                <p
-                  className={`mt-1 text-xs ${
-                    active ? "text-white/90" : "text-wood-muted"
+        {SHOW_ADVANCED_TIERS && (
+          <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {TIER_ORDER.map((tier) => {
+              const meta = SKILL_TIER_LABELS[tier];
+              const active = activeTier === tier;
+              const plan = item.tiers[tier];
+              return (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => handleTierChange(tier)}
+                  aria-pressed={active}
+                  className={`rounded-xl border px-3.5 py-3 text-left transition ${
+                    active
+                      ? "border-wood-accent bg-wood-accent text-white shadow-xs"
+                      : "border-wood-border bg-wood-bg/60 text-wood-text hover:border-wood-accent/50 hover:bg-wood-soft/40"
                   }`}
                 >
-                  {meta.badge}
-                </p>
-              </button>
-            );
-          })}
-        </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold">{meta.label}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-wood-soft text-wood-accent-dark"
+                      }`}
+                    >
+                      {plan.estimatedHours} ชม.
+                    </span>
+                  </div>
+                  <p
+                    className={`mt-1 text-xs ${
+                      active ? "text-white/90" : "text-wood-muted"
+                    }`}
+                  >
+                    {meta.badge}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-wood-border bg-wood-bg/60 p-3.5 text-xs sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-wood-border bg-wood-bg/60 p-3.5 text-xs sm:grid-cols-3">
           <div>
             <p className="text-wood-muted">วิธีเข้าไม้</p>
             <p className="mt-0.5 font-semibold text-wood-text">{tierPlan.joineryMethod}</p>
@@ -284,16 +293,68 @@ export function DetailPage({
         <BlueprintGallery assets={item.assets} itemName={item.nameTh} />
       )}
 
-      {/* Visual Diagrams */}
-      <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
-        <AssemblyDiagramSvg
-          item={displayItem}
-          tierPlan={tierPlan}
-          activeStep={activeStep}
-          unit={unit}
-          palette={customized.palette}
-          customBadge={customBadge || undefined}
-        />
+      {/* Visual Diagrams (3D Interactive / 2D SVG) */}
+      <section className="space-y-4 rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDiagramMode("3d")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+              diagramMode === "3d"
+                ? "bg-wood-accent text-white"
+                : "border border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
+            }`}
+          >
+            <Box className="h-3.5 w-3.5" aria-hidden="true" />
+            3D แบบโต้ตอบ
+          </button>
+          <button
+            type="button"
+            onClick={() => setDiagramMode("2d")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+              diagramMode === "2d"
+                ? "bg-wood-accent text-white"
+                : "border border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            2D SVG
+          </button>
+        </div>
+
+        {diagramMode === "3d" && (
+          <div className="no-print">
+            <Suspense
+              fallback={
+                <div className="flex h-[340px] items-center justify-center rounded-xl border border-wood-border bg-wood-bg text-xs text-wood-muted">
+                  กำลังโหลดมุมมอง 3D...
+                </div>
+              }
+            >
+              <AssemblyViewer3D
+                item={displayItem}
+                tierPlan={tierPlan}
+                checklist={tierPlan.checklist}
+                activeStep={activeStep}
+                onSelectStep={(step) => setActiveStepId(step.id)}
+                palette={customized.palette}
+                modelAsset={model3dAsset}
+                screwsPerEdge={customized.screwsPerEdge}
+              />
+            </Suspense>
+          </div>
+        )}
+
+        <div className={diagramMode === "2d" ? "block" : "hidden print:block"}>
+          <AssemblyDiagramSvg
+            item={displayItem}
+            tierPlan={tierPlan}
+            activeStep={activeStep}
+            unit={unit}
+            palette={customized.palette}
+            customBadge={customBadge || undefined}
+          />
+        </div>
       </section>
 
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">

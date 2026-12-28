@@ -379,6 +379,7 @@ export function FinishesAdminTab({
               <option value="wood_stain">ย้อมสีไม้</option>
               <option value="opaque_paint">สีทึบด้าน</option>
               <option value="melamine">เมลามีน</option>
+              <option value="laminate">ปิดลามิเนต (กาวยางก่อนประกอบ)</option>
             </select>
           </label>
           <label className="text-xs">

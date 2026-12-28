@@ -5,7 +5,7 @@ import {
   ClipboardCheck,
   Copy,
   Download,
-  Printer,
+  FileSpreadsheet,
   Scissors,
   ShoppingCart,
 } from "lucide-react";
@@ -26,6 +26,8 @@ import {
   planToMarkdown,
   SHOPPING_CATEGORY_LABELS,
 } from "../lib/format";
+import { getPartCode } from "../lib/customizer";
+import { exportBoqExcel } from "../lib/exportBoqExcel";
 import { getWorkshopRank } from "../lib/workshop";
 
 interface ActionableTabsProps {
@@ -69,6 +71,7 @@ export function ActionableTabs({
 }: ActionableTabsProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("cutlist");
   const [copied, setCopied] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
 
   const budget = useMemo(() => calculateBudget(tierPlan.shoppingList), [tierPlan.shoppingList]);
@@ -104,6 +107,15 @@ export function ActionableTabs({
       `${item.slug}-${tierPlan.tier}-plan.txt`,
       "text/plain;charset=utf-8"
     );
+  }
+
+  async function handleExportBoqExcel() {
+    setExportingExcel(true);
+    try {
+      await exportBoqExcel(item, tierPlan, unit);
+    } finally {
+      setExportingExcel(false);
+    }
   }
 
   function toggleStep(stepId: string) {
@@ -218,11 +230,12 @@ export function ActionableTabs({
           )}
           <button
             type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text hover:bg-wood-soft"
+            disabled={exportingExcel}
+            onClick={() => void handleExportBoqExcel()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
           >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            พิมพ์
+            <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+            {exportingExcel ? "กำลังสร้าง Excel..." : "ส่งออก BOQ (.xlsx)"}
           </button>
         </div>
       </div>
@@ -247,6 +260,7 @@ export function ActionableTabs({
             <table className="w-full min-w-[540px] border-collapse text-left text-sm print:min-w-0">
               <thead>
                 <tr className="border-b border-wood-border text-xs text-wood-muted">
+                  <th className="py-2 pr-2 font-semibold">รหัส</th>
                   <th className="py-2 pr-3 font-semibold">ชิ้นส่วน</th>
                   <th className="px-3 py-2 font-semibold">วัสดุ</th>
                   <th className="px-3 py-2 font-semibold">ขนาด (ก × ย × หนา)</th>
@@ -255,8 +269,9 @@ export function ActionableTabs({
                 </tr>
               </thead>
               <tbody className="divide-y divide-wood-border/60">
-                {tierPlan.cutList.map((part) => {
+                {tierPlan.cutList.map((part, idx) => {
                   const active = selectedPartId === part.id;
+                  const code = getPartCode(idx);
                   return (
                     <tr
                       key={part.id}
@@ -265,6 +280,11 @@ export function ActionableTabs({
                         active ? "bg-wood-soft/80" : "hover:bg-wood-bg/70"
                       }`}
                     >
+                      <td className="py-2.5 pr-2">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-wood-soft text-[11px] font-bold text-wood-accent-dark">
+                          {code}
+                        </span>
+                      </td>
                       <td className="py-2.5 pr-3 font-medium text-wood-text">
                         {part.partName}
                       </td>

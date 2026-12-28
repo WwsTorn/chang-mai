@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Hammer, Home, ShieldCheck } from "lucide-react";
 import {
-  DEFAULT_FINISHES,
   DEFAULT_MATERIALS,
-  type ColorFinishOption,
   type FurnitureItem,
   type MaterialOption,
   type WorkshopLevel,
@@ -15,7 +13,6 @@ import {
 } from "./data";
 import {
   getFurnitureBySlug,
-  listFinishes,
   listFurniture,
   listMaterials,
 } from "./api/client";
@@ -68,7 +65,6 @@ export function App() {
   const [workshop, setWorkshop] = useState<WorkshopLevel>(() => loadStoredWorkshop());
   const [catalogItems, setCatalogItems] = useState<FurnitureItem[]>(CATALOG_ITEMS);
   const [materials, setMaterials] = useState<MaterialOption[]>(DEFAULT_MATERIALS);
-  const [finishes, setFinishes] = useState<ColorFinishOption[]>(DEFAULT_FINISHES);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [offlineFallback, setOfflineFallback] = useState(false);
   const [remoteDetailItem, setRemoteDetailItem] = useState<FurnitureItem | null>(null);
@@ -76,19 +72,16 @@ export function App() {
   const refreshAll = useCallback(async () => {
     setCatalogLoading(true);
     try {
-      const [items, mats, fins] = await Promise.all([
+      const [items, mats] = await Promise.all([
         listFurniture({ status: "published" }),
         listMaterials(true),
-        listFinishes(true),
       ]);
       setCatalogItems(items);
       setMaterials(mats.length > 0 ? mats : DEFAULT_MATERIALS);
-      setFinishes(fins.length > 0 ? fins : DEFAULT_FINISHES);
       setOfflineFallback(false);
     } catch {
       setCatalogItems(CATALOG_ITEMS);
       setMaterials(DEFAULT_MATERIALS);
-      setFinishes(DEFAULT_FINISHES);
       setOfflineFallback(true);
     } finally {
       setCatalogLoading(false);
@@ -222,7 +215,6 @@ export function App() {
           <DetailPage
             item={activeItem}
             materials={materials}
-            finishes={finishes}
             workshop={workshop}
             onWorkshopChange={setWorkshop}
             onBack={() => navigate("/")}

@@ -7,14 +7,20 @@ import {
   DEFAULT_MATERIALS,
   type FurnitureItem,
 } from "@chang-mai/shared";
-import { applyCustomization, getEffectiveSizeBounds } from "../src/lib/customizer";
+import { applyCustomization, getEffectiveSizeBounds, getPartCode } from "../src/lib/customizer";
+import { buildBoqWorkbookData } from "../src/lib/exportBoqExcel";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WALL_SHELF_PATH = path.resolve(
   __dirname,
   "../src/data/furniture/wall-shelf.json"
 );
+const OPEN_CABINET_PATH = path.resolve(
+  __dirname,
+  "../src/data/furniture/open-cabinet-40x30x54.json"
+);
 const baseItem = JSON.parse(readFileSync(WALL_SHELF_PATH, "utf8")) as FurnitureItem;
+const openCabinetItem = JSON.parse(readFileSync(OPEN_CABINET_PATH, "utf8")) as FurnitureItem;
 
 describe("Furniture customizer", () => {
   it("returns base values unchanged when customization matches defaults", () => {
@@ -107,5 +113,94 @@ describe("Furniture customizer", () => {
     expect(
       result.tierPlan.shoppingList.some((s) => s.id === `custom-finish-${walnut.code}`)
     ).toBe(true);
+  });
+
+  it("computes exact parametric cuts and screw rule for 5-sided open cabinet", () => {
+    const resized = applyCustomization(
+      openCabinetItem,
+      openCabinetItem.tiers.beginner,
+      {
+        widthMm: 600,
+        depthMm: 550,
+        heightMm: 800,
+        materialId: null,
+        finishId: null,
+      },
+      DEFAULT_MATERIALS,
+      DEFAULT_FINISHES
+    );
+
+    expect(resized.screwsPerEdge).toBe(3); // depth > 500mm
+    const side = resized.tierPlan.cutList.find((c) => c.id === "part_side")!;
+    const tb = resized.tierPlan.cutList.find((c) => c.id === "part_top_bottom")!;
+    const shelf = resized.tierPlan.cutList.find((c) => c.id === "part_shelf")!;
+    const back = resized.tierPlan.cutList.find((c) => c.id === "part_back")!;
+
+    expect(side.widthMm).toBe(550);
+    expect(side.lengthMm).toBe(800);
+    expect(tb.lengthMm).toBe(564); // 600 - 36
+    expect(shelf.widthMm).toBe(531); // 550 - 9 - 10
+    expect(back.widthMm).toBe(564); // 600 - 36
+    expect(back.lengthMm).toBe(764); // 800 - 36
+    expect(back.thicknessMm).toBe(9);
+  });
+
+  it("prepends laminate pre-assembly step when woodgrain laminate finish is selected", () => {
+    const lam = DEFAULT_FINISHES.find((f) => f.code === "laminate_oak")!;
+    const result = applyCustomization(
+      openCabinetItem,
+      openCabinetItem.tiers.beginner,
+      {
+        widthMm: 400,
+        depthMm: 300,
+        heightMm: 540,
+        materialId: null,
+        finishId: lam.id,
+      },
+      DEFAULT_MATERIALS,
+      DEFAULT_FINISHES
+    );
+
+    expect(result.tierPlan.checklist[0].id).toBe("step-laminate-pre");
+    expect(result.tierPlan.checklist[0].assembly3d?.stage).toBe("laminate");
+    expect(
+      result.tierPlan.shoppingList.some((s) => s.id === "custom-laminate-wrap")
+    ).toBe(true);
+  });
+
+  it("prepends laminate step when selecting laminate_board_18 wood material", () => {
+    const lamMat = DEFAULT_MATERIALS.find((m) => m.code === "laminate_board_18")!;
+    const result = applyCustomization(
+      openCabinetItem,
+      openCabinetItem.tiers.beginner,
+      {
+        widthMm: 400,
+        depthMm: 300,
+        heightMm: 540,
+        materialId: lamMat.id,
+        finishId: null,
+      },
+      DEFAULT_MATERIALS,
+      DEFAULT_FINISHES
+    );
+
+    expect(result.tierPlan.checklist[0].id).toBe("step-laminate-pre");
+    expect(
+      result.tierPlan.shoppingList.some((s) => s.id === "custom-laminate-wrap")
+    ).toBe(true);
+  });
+
+  it("builds 2-sheet BOQ Excel workbook data with Part Codes A/B/C/D", () => {
+    const wb = buildBoqWorkbookData(
+      openCabinetItem,
+      openCabinetItem.tiers.beginner,
+      "cm"
+    );
+
+    expect(wb.sheets.map((s) => s.sheet)).toEqual(["BOQ", "Cut List"]);
+    expect(wb.fileName).toMatch(/^open-cabinet-40x30x54-400x300x540mm-BOQ\.xlsx$/);
+    expect(wb.totalMaxThb).toBeGreaterThanOrEqual(wb.totalMinThb);
+    expect(getPartCode(0)).toBe("A");
+    expect(getPartCode(3)).toBe("D");
   });
 });

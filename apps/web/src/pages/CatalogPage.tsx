@@ -7,6 +7,7 @@ import type {
   WorkshopLevel,
 } from "@chang-mai/shared";
 import { WorkshopFilter } from "../components/WorkshopFilter";
+import { isParametricOpenCabinet } from "../lib/customizer";
 import { calculateBudget, formatBudgetRange, formatOverallSize } from "../lib/format";
 import { evaluateWorkshopCompatibility } from "../lib/workshop";
 
@@ -43,7 +44,52 @@ const COMPLEXITY_LABELS: Record<ComplexityLevel, string> = {
   high: "ซับซ้อน",
 };
 
-function CategoryThumb({ category }: { category: FurnitureCategory }) {
+function CategoryIcon({ category }: { category: "all" | FurnitureCategory }) {
+  return (
+    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+      {category === "all" && (
+        <g fill="currentColor">
+          <rect x="2" y="2" width="7" height="7" rx="1.5" />
+          <rect x="11" y="2" width="7" height="7" rx="1.5" />
+          <rect x="2" y="11" width="7" height="7" rx="1.5" />
+          <rect x="11" y="11" width="7" height="7" rx="1.5" />
+        </g>
+      )}
+      {category === "storage" && (
+        <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <line x1="2" y1="8" x2="18" y2="8" />
+          <line x1="5" y1="8" x2="5" y2="15" />
+          <line x1="15" y1="8" x2="15" y2="15" />
+        </g>
+      )}
+      {category === "seating" && (
+        <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <rect x="2" y="7" width="16" height="3" rx="0.5" />
+          <line x1="4" y1="10" x2="4" y2="17" />
+          <line x1="16" y1="10" x2="16" y2="17" />
+        </g>
+      )}
+      {category === "desk" && (
+        <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <line x1="2" y1="6" x2="18" y2="6" />
+          <rect x="11" y="6" width="5" height="4" rx="0.5" />
+          <line x1="4" y1="6" x2="4" y2="17" />
+          <line x1="16" y1="6" x2="16" y2="17" />
+        </g>
+      )}
+      {category === "cabinet" && (
+        <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <rect x="4" y="2" width="12" height="16" rx="1" />
+          <line x1="4" y1="10" x2="16" y2="10" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function FurnitureThumb({ item }: { item: FurnitureItem }) {
+  const isOpenBox = isParametricOpenCabinet(item.tiers.beginner.cutList);
+  const category = item.category;
   return (
     <svg
       viewBox="0 0 180 110"
@@ -77,7 +123,18 @@ function CategoryThumb({ category }: { category: FurnitureCategory }) {
           <rect x="138" y="39" width="8" height="54" rx="1" fill="#c29c70" stroke="#6c431d" strokeWidth="1.2" />
         </g>
       )}
-      {category === "cabinet" && (
+      {category === "cabinet" && isOpenBox && (
+        <g>
+          {/* Open 5-sided box with recessed back & middle shelf */}
+          <rect x="61" y="24" width="58" height="62" fill="#efe3d0" stroke="#9e7f5a" strokeWidth="1" strokeDasharray="3 2" />
+          <rect x="59" y="18" width="62" height="7" fill="#ebd3b3" stroke="#6c431d" strokeWidth="1.3" />
+          <rect x="59" y="85" width="62" height="7" fill="#dfc097" stroke="#6c431d" strokeWidth="1.3" />
+          <rect x="59" y="51.5" width="62" height="7" fill="#dfc097" stroke="#6c431d" strokeWidth="1.3" />
+          <rect x="52" y="18" width="7" height="74" fill="#cfa97e" stroke="#6c431d" strokeWidth="1.3" />
+          <rect x="121" y="18" width="7" height="74" fill="#cfa97e" stroke="#6c431d" strokeWidth="1.3" />
+        </g>
+      )}
+      {category === "cabinet" && !isOpenBox && (
         <g>
           <rect x="52" y="20" width="76" height="68" rx="2" fill="#d7b68d" stroke="#6c431d" strokeWidth="1.5" />
           <rect x="56" y="25" width="32" height="58" rx="1" fill="#efe0cb" stroke="#6c431d" strokeWidth="1.2" />
@@ -141,7 +198,7 @@ export function CatalogPage({
               className="h-28 w-full rounded-xl bg-wood-bg/80 object-cover"
             />
           ) : (
-            <CategoryThumb category={item.category} />
+            <FurnitureThumb item={item} />
           )}
           <span className="absolute top-2 left-2 rounded-full border border-wood-border bg-wood-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-wood-text">
             {COMPLEXITY_LABELS[item.complexity]}
@@ -271,13 +328,14 @@ export function CatalogPage({
               key={opt.value}
               type="button"
               onClick={() => setCategory(opt.value)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 category === opt.value
                   ? "bg-wood-accent text-white"
                   : "bg-wood-bg text-wood-text hover:bg-wood-soft"
               }`}
             >
-              {opt.label}
+              <CategoryIcon category={opt.value} />
+              <span>{opt.label}</span>
             </button>
           ))}
 
