@@ -296,75 +296,85 @@ export function CatalogPage({
         </div>
       )}
 
-      {/* Search & Filters */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-wood-border bg-wood-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-wood-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาแบบเฟอร์นิเจอร์หรือวัสดุ..."
-            className="w-full rounded-xl border border-wood-border bg-wood-bg py-2 pr-3 pl-9 text-sm text-wood-text placeholder:text-wood-muted/80 focus:border-wood-accent focus:outline-none"
-          />
-        </div>
+      {/* Unified Catalog Container (Search, Filters & Grid) */}
+      <section className="overflow-hidden rounded-2xl border border-wood-border bg-wood-surface shadow-xs">
+        {/* Header & Search/Filter Toolbar */}
+        <div className="space-y-3 border-b border-wood-border bg-wood-surface p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-wood-text">
+                แบบเฟอร์นิเจอร์
+              </h2>
+              <span className="rounded-full bg-wood-soft px-2.5 py-0.5 text-xs font-semibold text-wood-accent-dark">
+                {filteredCatalog.length} แบบ
+              </span>
+              {loading && !offlineFallback && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-wood-border bg-wood-bg px-3 py-1 text-[11px] font-medium text-wood-muted">
+                  กำลังซิงค์ข้อมูลล่าสุดจากเซิร์ฟเวอร์ (หากเซิร์ฟเวอร์เพิ่งตื่นอาจใช้เวลา ~30 วินาที)...
+                </span>
+              )}
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {CATEGORY_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setCategory(opt.value)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                category === opt.value
-                  ? "bg-wood-accent text-white"
-                  : "bg-wood-bg text-wood-text hover:bg-wood-soft"
-              }`}
+            <div className="relative w-full sm:max-w-sm">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-wood-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="ค้นหาแบบเฟอร์นิเจอร์หรือวัสดุ..."
+                className="w-full rounded-xl border border-wood-border bg-wood-bg py-2 pr-3 pl-9 text-sm text-wood-text placeholder:text-wood-muted/80 focus:border-wood-accent focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-wood-border/80 bg-wood-bg/60 p-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {CATEGORY_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setCategory(opt.value)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    category === opt.value
+                      ? "bg-wood-accent text-white shadow-xs"
+                      : "bg-wood-surface text-wood-text hover:bg-wood-soft"
+                  }`}
+                >
+                  <CategoryIcon category={opt.value} />
+                  <span>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <select
+              aria-label="กรองตามความซับซ้อน"
+              value={complexity}
+              onChange={(e) => setComplexity(e.target.value as "all" | ComplexityLevel)}
+              className="rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-medium text-wood-text focus:border-wood-accent focus:outline-none"
             >
-              <CategoryIcon category={opt.value} />
-              <span>{opt.label}</span>
-            </button>
-          ))}
-
-          <select
-            aria-label="กรองตามความซับซ้อน"
-            value={complexity}
-            onChange={(e) => setComplexity(e.target.value as "all" | ComplexityLevel)}
-            className="rounded-lg border border-wood-border bg-wood-bg px-2.5 py-1.5 text-xs font-medium text-wood-text focus:border-wood-accent focus:outline-none"
-          >
-            <option value="all">ทุกระดับความยาก</option>
-            <option value="low">ง่าย</option>
-            <option value="medium">ปานกลาง</option>
-            <option value="high">ซับซ้อน</option>
-          </select>
+              <option value="all">ทุกระดับความยาก</option>
+              <option value="low">ง่าย</option>
+              <option value="medium">ปานกลาง</option>
+              <option value="high">ซับซ้อน</option>
+            </select>
+          </div>
         </div>
-      </section>
 
-      {/* Catalog Grid */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-wood-text">
-            แบบเฟอร์นิเจอร์ ({filteredCatalog.length})
-          </h2>
-          {loading && !offlineFallback && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-wood-border bg-wood-bg px-3 py-1 text-[11px] font-medium text-wood-muted">
-              กำลังซิงค์ข้อมูลล่าสุดจากเซิร์ฟเวอร์ (หากเซิร์ฟเวอร์เพิ่งตื่นอาจใช้เวลา ~30 วินาที)...
-            </span>
+        {/* Product Grid Body */}
+        <div className="bg-wood-bg/35 p-4 sm:p-5">
+          {filteredCatalog.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-wood-border bg-wood-surface p-8 text-center text-sm text-wood-muted">
+              ไม่พบแบบเฟอร์นิเจอร์ที่ตรงกับเงื่อนไข ลองเปลี่ยนคำค้นหรือหมวดหมู่
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredCatalog.map((item) => renderCard(item))}
+            </div>
           )}
         </div>
-
-        {filteredCatalog.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-wood-border bg-wood-surface p-8 text-center text-sm text-wood-muted">
-            ไม่พบแบบเฟอร์นิเจอร์ที่ตรงกับเงื่อนไข ลองเปลี่ยนคำค้นหรือหมวดหมู่
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCatalog.map((item) => renderCard(item))}
-          </div>
-        )}
       </section>
     </div>
   );
