@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import {
@@ -28,10 +29,15 @@ import {
   buildWallShelf3D,
   buildWoodBench3D,
   resolveStepVisualStage,
+  type AnimatedCallout3D,
   type AnimatedFastener3D,
   type AnimatedGlue3D,
   type AnimatedPart3D,
 } from "../lib/sceneBuilders3d";
+import {
+  createWoodTextures,
+  resolveWoodVisualStyle,
+} from "../lib/textures3d";
 
 interface AssemblyViewer3DProps {
   item: FurnitureItem;
@@ -42,6 +48,7 @@ interface AssemblyViewer3DProps {
   palette?: SvgColorPalette;
   modelAsset?: FurnitureAsset;
   screwsPerEdge: number;
+  materialCode?: string | null;
   hideStepControls?: boolean;
 }
 
@@ -54,6 +61,7 @@ export default function AssemblyViewer3D({
   palette,
   modelAsset,
   screwsPerEdge,
+  materialCode,
   hideStepControls = false,
 }: AssemblyViewer3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -113,23 +121,32 @@ export default function AssemblyViewer3D({
     const H = item.overallSizeMm.heightMm / 1000;
     const maxDim = Math.max(W, D, H, 0.4);
 
-    const defaultCamPos = new THREE.Vector3(maxDim * 1.45, maxDim * 1.15, maxDim * 1.65);
+    const defaultCamPos = new THREE.Vector3(maxDim * 1.48, maxDim * 1.12, maxDim * 1.68);
     const defaultTarget = new THREE.Vector3(0, H / 2, 0);
     camera.position.copy(defaultCamPos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
+    // Studio environment lighting (PMREM RoomEnvironment)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.52;
+
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.target.copy(defaultTarget);
-    controls.minDistance = 0.25;
+    controls.minDistance = 0.22;
     controls.maxDistance = maxDim * 5;
     controls.update();
 
@@ -139,48 +156,86 @@ export default function AssemblyViewer3D({
       controls.update();
     };
 
-    // Lights & floor grid
-    scene.add(new THREE.HemisphereLight(0xfffaf2, 0xb8a38d, 1.0));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-    keyLight.position.set(1.6, 2.4, 2.0);
+    // Lights with fitted shadow frustum
+    scene.add(new THREE.HemisphereLight(0xfffaf2, 0xb8a38d, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.2);
+    keyLight.position.set(maxDim * 2.2, maxDim * 3.1, maxDim * 2.6);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(2048, 2048);
+    const shadowBound = maxDim * 1.45;
+    keyLight.shadow.camera.left = -shadowBound;
+    keyLight.shadow.camera.right = shadowBound;
+    keyLight.shadow.camera.top = shadowBound;
+    keyLight.shadow.camera.bottom = -shadowBound;
+    keyLight.shadow.camera.near = 0.1;
+    keyLight.shadow.camera.far = maxDim * 9;
+    keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xfff0d8, 0.55);
-    rimLight.position.set(-1.5, 1.0, -1.6);
+
+    const rimLight = new THREE.DirectionalLight(0xfff0d8, 0.5);
+    rimLight.position.set(-maxDim * 2.0, maxDim * 1.4, -maxDim * 2.0);
     scene.add(rimLight);
 
+    // Subtle floor grid + soft shadow catcher
     const grid = new THREE.GridHelper(Math.max(1.6, maxDim * 3), 16, 0xcabca9, 0xe2d6c6);
     grid.position.y = -0.002;
     scene.add(grid);
 
-    // Shared materials
+    const shadowFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(Math.max(3, maxDim * 5), Math.max(3, maxDim * 5)),
+      new THREE.ShadowMaterial({ opacity: 0.14 })
+    );
+    shadowFloor.rotation.x = -Math.PI / 2;
+    shadowFloor.position.y = -0.001;
+    shadowFloor.receiveShadow = true;
+    scene.add(shadowFloor);
+
+    // Procedural wood textures tuned to selected material
+    const woodSpec = resolveWoodVisualStyle(materialCode, palette?.front, palette?.side);
+    const mainWoodTex = createWoodTextures(woodSpec.baseHex, woodSpec.style);
+    const sideWoodTex = createWoodTextures(woodSpec.sideHex, woodSpec.style);
+    const backWoodTex = createWoodTextures(palette?.accent ?? "#c9b08e", "plywood");
+
     const woodMainMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(palette?.front ?? "#dfc097"),
-      roughness: 0.72,
-      metalness: 0.03,
+      map: mainWoodTex.map,
+      bumpMap: mainWoodTex.bumpMap,
+      bumpScale: woodSpec.bumpScale,
+      roughness: woodSpec.roughness,
+      metalness: 0.02,
     });
     const woodSideMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(palette?.side ?? "#cfa97e"),
-      roughness: 0.74,
-      metalness: 0.03,
+      map: sideWoodTex.map,
+      bumpMap: sideWoodTex.bumpMap,
+      bumpScale: woodSpec.bumpScale,
+      roughness: woodSpec.roughness + 0.03,
+      metalness: 0.02,
     });
     const woodBackMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(palette?.accent ?? "#c4a882"),
-      roughness: 0.8,
-      metalness: 0.02,
+      map: backWoodTex.map,
+      bumpMap: backWoodTex.bumpMap,
+      bumpScale: 0.0012,
+      roughness: 0.78,
+      metalness: 0.01,
     });
     const edgeMat = new THREE.LineBasicMaterial({
       color: palette?.stroke ?? "#5c4226",
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.15,
     });
     const screwMat = new THREE.MeshStandardMaterial({
-      color: 0xe67e22,
-      roughness: 0.35,
-      metalness: 0.55,
-      emissive: 0x7a3300,
-      emissiveIntensity: 0.25,
+      color: 0xd99b52,
+      roughness: 0.28,
+      metalness: 0.82,
+    });
+    const slotMat = new THREE.MeshStandardMaterial({
+      color: 0x261d14,
+      roughness: 0.85,
+      metalness: 0.2,
+    });
+    const holeMat = new THREE.MeshStandardMaterial({
+      color: 0x433223,
+      roughness: 0.92,
+      metalness: 0.05,
     });
     const glueMat = new THREE.MeshStandardMaterial({
       color: 0x06b6d4,
@@ -188,17 +243,18 @@ export default function AssemblyViewer3D({
       emissiveIntensity: 0.6,
       transparent: true,
       opacity: 0.82,
-      roughness: 0.25,
+      roughness: 0.22,
     });
     const metalMat = new THREE.MeshStandardMaterial({
       color: 0x374151,
-      roughness: 0.4,
-      metalness: 0.72,
+      roughness: 0.36,
+      metalness: 0.78,
     });
 
     const animatedParts: AnimatedPart3D[] = [];
     const animatedFasteners: AnimatedFastener3D[] = [];
     const animatedGlue: AnimatedGlue3D[] = [];
+    const animatedCallouts: AnimatedCallout3D[] = [];
     const allWoodMats: THREE.MeshStandardMaterial[] = [woodMainMat, woodSideMat, woodBackMat];
     let disposed = false;
 
@@ -215,7 +271,17 @@ export default function AssemblyViewer3D({
         backThickMm: backThicknessMm,
         screwsPerEdge,
       };
-      const mats = { woodMainMat, woodSideMat, woodBackMat, edgeMat, screwMat, glueMat, metalMat };
+      const mats = {
+        woodMainMat,
+        woodSideMat,
+        woodBackMat,
+        edgeMat,
+        screwMat,
+        slotMat,
+        holeMat,
+        glueMat,
+        metalMat,
+      };
       const built = isOpenCabinet
         ? buildOpenCabinet3D(rootGroup, dims, mats)
         : item.category === "storage"
@@ -228,6 +294,7 @@ export default function AssemblyViewer3D({
       animatedParts.push(...built.parts);
       animatedFasteners.push(...built.fasteners);
       animatedGlue.push(...built.glue);
+      animatedCallouts.push(...built.callouts);
     };
 
     if (modelAsset?.url) {
@@ -268,7 +335,7 @@ export default function AssemblyViewer3D({
 
           rootGroup.add(obj);
           const m = Math.max(size.x, size.y, size.z, 0.4);
-          camera.position.set(m * 1.45, m * 1.15, m * 1.65);
+          camera.position.set(m * 1.48, m * 1.12, m * 1.68);
           controls.target.set(0, size.y / 2, 0);
           controls.update();
           setGlbLoaded(true);
@@ -299,18 +366,23 @@ export default function AssemblyViewer3D({
     const animate = () => {
       rafId = window.requestAnimationFrame(animate);
       const elapsed = (performance.now() - stepStartRef.current) / 1000;
-      const progress = Math.min(1, elapsed / 0.9);
-      const eased = 1 - Math.pow(1 - progress, 3);
       const curStage = stageRef.current;
 
+      // Two-phase animation: parts slide in first (0 -> 0.78s), then fasteners drive + spin (0.58 -> 1.32s)
+      const partProgress = Math.min(1, elapsed / 0.78);
+      const partEased = 1 - Math.pow(1 - partProgress, 3);
+      const fastProgress = Math.max(0, Math.min(1, (elapsed - 0.58) / 0.74));
+      const fastEased = 1 - Math.pow(1 - fastProgress, 3);
+
+      const isXray = xrayRef.current;
+      edgeMat.opacity = isXray ? 0.55 : 0.15;
       for (const m of allWoodMats) {
-        const targetTransparent = xrayRef.current;
-        if (m.transparent !== targetTransparent) {
-          m.transparent = targetTransparent;
-          m.depthWrite = !targetTransparent;
+        if (m.transparent !== isXray) {
+          m.transparent = isXray;
+          m.depthWrite = !isXray;
           m.needsUpdate = true;
         }
-        m.opacity = xrayRef.current ? 0.35 : 1;
+        m.opacity = isXray ? 0.34 : 1;
       }
 
       for (const p of animatedParts) {
@@ -320,24 +392,32 @@ export default function AssemblyViewer3D({
         if (!visible) continue;
 
         const target = p.restPos.clone();
+        const entryStage = p.enterAtStage ?? p.appearAtStage;
         if (curStage === 0) {
           target.addScaledVector(p.laminateOffset, 1);
-        } else if (curStage === p.appearAtStage) {
-          target.addScaledVector(p.entryOffset, 1 - eased);
+        } else if (curStage === entryStage) {
+          target.addScaledVector(p.entryOffset, 1 - partEased);
         }
         p.group.position.copy(target);
       }
 
       for (const f of animatedFasteners) {
-        const shouldShow = curStage >= f.stage && curStage > 0;
+        const isCurrent = curStage === f.stage;
+        const shouldShow =
+          curStage > 0 && (curStage > f.stage || (isCurrent && elapsed >= 0.5));
         f.mesh.visible = shouldShow;
-        if (shouldShow) {
-          const pos = f.restPos.clone();
-          if (curStage === f.stage) {
-            pos.addScaledVector(f.driveOffset, 1 - eased);
+        if (!shouldShow) continue;
+
+        const pos = f.restPos.clone();
+        if (isCurrent) {
+          pos.addScaledVector(f.driveOffset, 1 - fastEased);
+          if (f.spinTarget) {
+            f.spinTarget.rotation.y = fastEased * Math.PI * 4;
           }
-          f.mesh.position.copy(pos);
+        } else if (f.spinTarget) {
+          f.spinTarget.rotation.y = 0;
         }
+        f.mesh.position.copy(pos);
       }
 
       const pulse = 0.5 + 0.4 * Math.sin(performance.now() * 0.006);
@@ -347,6 +427,10 @@ export default function AssemblyViewer3D({
         if (show && g.mesh.material instanceof THREE.MeshStandardMaterial) {
           g.mesh.material.opacity = pulse;
         }
+      }
+
+      for (const c of animatedCallouts) {
+        c.sprite.visible = curStage > 0 && curStage >= c.minStage;
       }
 
       controls.update();
@@ -368,14 +452,24 @@ export default function AssemblyViewer3D({
           } else {
             obj.material.dispose();
           }
+        } else if (obj instanceof THREE.Sprite) {
+          obj.material.map?.dispose();
+          obj.material.dispose();
         }
       });
-      renderer.dispose();
+      mainWoodTex.dispose();
+      sideWoodTex.dispose();
+      backWoodTex.dispose();
+      envRT.dispose();
+      pmremGenerator.dispose();
       edgeMat.dispose();
       screwMat.dispose();
+      slotMat.dispose();
+      holeMat.dispose();
       glueMat.dispose();
       metalMat.dispose();
       allWoodMats.forEach((m) => m.dispose());
+      renderer.dispose();
     };
   }, [
     item.overallSizeMm.widthMm,
@@ -384,6 +478,7 @@ export default function AssemblyViewer3D({
     item.category,
     sideThicknessMm,
     backThicknessMm,
+    materialCode,
     palette?.front,
     palette?.side,
     palette?.accent,
