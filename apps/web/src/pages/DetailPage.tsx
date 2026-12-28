@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Box, CheckCircle2, Clock, Info, Layers, ShieldAlert } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, CheckCircle2, Clock, Info, ShieldAlert } from "lucide-react";
 import type {
   ChecklistStep,
   DisplayUnit,
@@ -26,8 +26,6 @@ interface DetailPageProps {
   onBack: () => void;
 }
 
-const AssemblyViewer3D = lazy(() => import("../components/AssemblyViewer3D"));
-
 const SHOW_ADVANCED_TIERS = false;
 const TIER_ORDER: SkillTier[] = ["beginner", "intermediate", "pro"];
 
@@ -50,7 +48,6 @@ export function DetailPage({
 }: DetailPageProps) {
   const [activeTier, setActiveTier] = useState<SkillTier>("beginner");
   const [unit, setUnit] = useState<DisplayUnit>(item.defaultUnit);
-  const [diagramMode, setDiagramMode] = useState<"3d" | "2d">("3d");
   const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
   const [activeStepId, setActiveStepId] = useState<string | null>(
     item.tiers.beginner.checklist[0]?.id ?? null
@@ -293,68 +290,16 @@ export function DetailPage({
         <BlueprintGallery assets={item.assets} itemName={item.nameTh} />
       )}
 
-      {/* Visual Diagrams (3D Interactive / 2D SVG) */}
-      <section className="space-y-4 rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
-        <div className="no-print flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setDiagramMode("3d")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-              diagramMode === "3d"
-                ? "bg-wood-accent text-white"
-                : "border border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
-            }`}
-          >
-            <Box className="h-3.5 w-3.5" aria-hidden="true" />
-            มุมมอง 3D
-          </button>
-          <button
-            type="button"
-            onClick={() => setDiagramMode("2d")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-              diagramMode === "2d"
-                ? "bg-wood-accent text-white"
-                : "border border-wood-border bg-wood-bg text-wood-text hover:bg-wood-soft"
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            แบบร่าง 2D
-          </button>
-        </div>
-
-        {diagramMode === "3d" && (
-          <div className="no-print">
-            <Suspense
-              fallback={
-                <div className="flex h-[340px] items-center justify-center rounded-xl border border-wood-border bg-wood-bg text-xs text-wood-muted">
-                  กำลังโหลดมุมมอง 3D...
-                </div>
-              }
-            >
-              <AssemblyViewer3D
-                item={displayItem}
-                tierPlan={tierPlan}
-                checklist={tierPlan.checklist}
-                activeStep={activeStep}
-                onSelectStep={(step) => setActiveStepId(step.id)}
-                palette={customized.palette}
-                modelAsset={model3dAsset}
-                screwsPerEdge={customized.screwsPerEdge}
-              />
-            </Suspense>
-          </div>
-        )}
-
-        <div className={diagramMode === "2d" ? "block" : "hidden print:block"}>
-          <AssemblyDiagramSvg
-            item={displayItem}
-            tierPlan={tierPlan}
-            activeStep={activeStep}
-            unit={unit}
-            palette={customized.palette}
-            customBadge={customBadge || undefined}
-          />
-        </div>
+      {/* Primary 2D Schematic Diagram */}
+      <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
+        <AssemblyDiagramSvg
+          item={displayItem}
+          tierPlan={tierPlan}
+          activeStep={activeStep}
+          unit={unit}
+          palette={customized.palette}
+          customBadge={customBadge || undefined}
+        />
       </section>
 
       <section className="rounded-2xl border border-wood-border bg-wood-surface p-4 sm:p-5">
@@ -377,6 +322,9 @@ export function DetailPage({
         onSelectPart={(id) => setSelectedPartId((prev) => (prev === id ? null : id))}
         activeStepId={activeStep?.id ?? null}
         onSelectStep={(step) => setActiveStepId(step.id)}
+        palette={customized.palette}
+        modelAsset={model3dAsset}
+        screwsPerEdge={customized.screwsPerEdge}
       />
     </div>
   );

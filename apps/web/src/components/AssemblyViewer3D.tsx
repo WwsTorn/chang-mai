@@ -32,6 +32,7 @@ interface AssemblyViewer3DProps {
   palette?: SvgColorPalette;
   modelAsset?: FurnitureAsset;
   screwsPerEdge: number;
+  compactStepFooter?: boolean;
 }
 
 interface AnimatedPart {
@@ -119,15 +120,14 @@ export default function AssemblyViewer3D({
   palette,
   modelAsset,
   screwsPerEdge,
+  compactStepFooter = false,
 }: AssemblyViewer3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [explodePct, setExplodePct] = useState(0);
   const [xray, setXray] = useState(false);
   const [animTick, setAnimTick] = useState(0);
   const [glbError, setGlbError] = useState<string | null>(null);
   const [glbLoaded, setGlbLoaded] = useState(false);
 
-  const explodeRef = useRef(explodePct);
   const xrayRef = useRef(xray);
   const stepIndex = useMemo(() => {
     const idx = checklist.findIndex((s) => s.id === activeStep?.id);
@@ -138,10 +138,6 @@ export default function AssemblyViewer3D({
   const stageRef = useRef<Assembly3DStage>(stage);
   const stepStartRef = useRef<number>(performance.now());
   const cameraResetRef = useRef<() => void>(() => {});
-
-  useEffect(() => {
-    explodeRef.current = explodePct;
-  }, [explodePct]);
 
   useEffect(() => {
     xrayRef.current = xray;
@@ -548,7 +544,6 @@ export default function AssemblyViewer3D({
       const elapsed = (performance.now() - stepStartRef.current) / 1000;
       const progress = Math.min(1, elapsed / 0.9);
       const eased = 1 - Math.pow(1 - progress, 3);
-      const exp = explodeRef.current / 100;
       const curStage = stageRef.current;
 
       // Update wood X-Ray opacity
@@ -580,7 +575,7 @@ export default function AssemblyViewer3D({
         else if (p.kind === "back") p.group.visible = showBack;
         else p.group.visible = true;
 
-        const target = p.restPos.clone().addScaledVector(p.explodeOffset, exp);
+        const target = p.restPos.clone();
         if (curStage === "laminate") {
           target.addScaledVector(p.explodeOffset, 0.75);
         } else if (curStage === "assemble_frame" && p.kind === "side") {
@@ -732,49 +727,49 @@ export default function AssemblyViewer3D({
       </div>
 
       {/* Controls Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-wood-border bg-wood-bg/60 p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={!canPrev}
-            onClick={() => onSelectStep(checklist[stepIndex - 1])}
-            className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            ก่อนหน้า
-          </button>
-          <span className="px-2 text-xs font-bold text-wood-text">
-            ขั้นที่ {stepIndex + 1} / {checklist.length}
-          </span>
-          <button
-            type="button"
-            disabled={!canNext}
-            onClick={() => onSelectStep(checklist[stepIndex + 1])}
-            className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
-          >
-            ถัดไป
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <label className="flex items-center gap-2 text-xs font-medium text-wood-muted">
-          <span>แยกชิ้นส่วน (Explode):</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={explodePct}
-            onChange={(e) => setExplodePct(Number(e.target.value))}
-            className="w-28 accent-wood-accent sm:w-36"
-          />
-          <span className="w-9 text-right font-mono text-[11px] text-wood-text">
-            {explodePct}%
-          </span>
-        </label>
+      <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-wood-border bg-wood-bg/60 p-3">
+        <button
+          type="button"
+          disabled={!canPrev}
+          onClick={() => onSelectStep(checklist[stepIndex - 1])}
+          className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          ก่อนหน้า
+        </button>
+        <span className="px-2 text-xs font-bold text-wood-text">
+          ขั้นที่ {stepIndex + 1} / {checklist.length}
+        </span>
+        <button
+          type="button"
+          disabled={!canNext}
+          onClick={() => onSelectStep(checklist[stepIndex + 1])}
+          className="inline-flex items-center gap-1 rounded-lg border border-wood-border bg-wood-surface px-2.5 py-1.5 text-xs font-semibold text-wood-text hover:bg-wood-soft disabled:opacity-40"
+        >
+          ถัดไป
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Active step instructions */}
-      {currentStep && (
+      {currentStep && compactStepFooter && (currentStep.assembly3d?.glueInstruction || currentStep.assembly3d?.fastenerSpec) && (
+        <div className="flex flex-wrap gap-2">
+          {currentStep.assembly3d?.glueInstruction && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 py-1 text-[11px] font-medium text-cyan-900">
+              <Droplets className="h-3 w-3 text-cyan-600" aria-hidden="true" />
+              {currentStep.assembly3d.glueInstruction}
+            </span>
+          )}
+          {currentStep.assembly3d?.fastenerSpec && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900">
+              <Wrench className="h-3 w-3 text-amber-600" aria-hidden="true" />
+              {currentStep.assembly3d.fastenerSpec}
+            </span>
+          )}
+        </div>
+      )}
+
+      {currentStep && !compactStepFooter && (
         <div className="rounded-xl border border-wood-accent/35 bg-wood-surface p-3.5 text-xs">
           <p className="font-bold text-wood-text">
             #{stepIndex + 1} {currentStep.title}

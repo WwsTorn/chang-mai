@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import {
   Check,
   CheckSquare,
@@ -12,7 +12,9 @@ import {
 import type {
   ChecklistStep,
   DisplayUnit,
+  FurnitureAsset,
   FurnitureItem,
+  SvgColorPalette,
   TierPlan,
   WorkshopLevel,
 } from "@chang-mai/shared";
@@ -40,7 +42,12 @@ interface ActionableTabsProps {
   onSelectPart?: (partId: string) => void;
   activeStepId?: string | null;
   onSelectStep?: (step: ChecklistStep) => void;
+  palette?: SvgColorPalette;
+  modelAsset?: FurnitureAsset;
+  screwsPerEdge?: number;
 }
+
+const AssemblyViewer3D = lazy(() => import("./AssemblyViewer3D"));
 
 type TabKey = "cutlist" | "shopping" | "checklist";
 
@@ -68,6 +75,9 @@ export function ActionableTabs({
   onSelectPart,
   activeStepId,
   onSelectStep,
+  palette,
+  modelAsset,
+  screwsPerEdge,
 }: ActionableTabsProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("cutlist");
   const [copied, setCopied] = useState(false);
@@ -79,6 +89,8 @@ export function ActionableTabs({
   const needsCutService = getWorkshopRank(workshop) < 2;
 
   const doneCount = tierPlan.checklist.filter((s) => checkedSteps[s.id]).length;
+  const activeStep =
+    tierPlan.checklist.find((s) => s.id === activeStepId) ?? tierPlan.checklist[0];
 
   async function handleCopyMarkdown() {
     const md = planToMarkdown(item, tierPlan, unit);
@@ -366,71 +378,95 @@ export function ActionableTabs({
 
       {/* Checklist Tab */}
       {activeTab === "checklist" && (
-        <div className="space-y-2.5">
-          {tierPlan.checklist.map((step, idx) => {
-            const done = Boolean(checkedSteps[step.id]);
-            const selected = activeStepId === step.id;
-            return (
-              <div
-                key={step.id}
-                onClick={() => onSelectStep?.(step)}
-                className={`cursor-pointer rounded-xl border p-3.5 transition ${
-                  selected
-                    ? "border-wood-accent bg-wood-soft/60 ring-1 ring-wood-accent/30"
-                    : "border-wood-border bg-wood-bg/40 hover:border-wood-accent/40"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <button
-                    type="button"
-                    aria-label={done ? "ยกเลิกทำแล้ว" : "ทำเสร็จแล้ว"}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleStep(step.id);
-                    }}
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
-                      done
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : "border-wood-muted/60 bg-wood-surface hover:border-wood-accent"
-                    }`}
-                  >
-                    {done && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                  </button>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+          <div className="no-print lg:sticky lg:top-20">
+            <Suspense
+              fallback={
+                <div className="flex h-[340px] items-center justify-center rounded-xl border border-wood-border bg-wood-bg text-xs text-wood-muted">
+                  กำลังโหลดมุมมอง 3D...
+                </div>
+              }
+            >
+              <AssemblyViewer3D
+                item={item}
+                tierPlan={tierPlan}
+                checklist={tierPlan.checklist}
+                activeStep={activeStep}
+                onSelectStep={(step) => onSelectStep?.(step)}
+                palette={palette}
+                modelAsset={modelAsset}
+                screwsPerEdge={screwsPerEdge ?? 2}
+                compactStepFooter
+              />
+            </Suspense>
+          </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-wood-muted">
-                        #{idx + 1}
-                      </span>
-                      <span className="rounded-full bg-wood-soft px-2 py-0.5 text-[10px] font-semibold text-wood-accent-dark">
-                        {PHASE_LABELS[step.phase]}
-                      </span>
-                      {step.requiresCutTool && needsCutService && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                          แนะนำสั่งตัดร้านไม้
+          <div className="space-y-2.5">
+            {tierPlan.checklist.map((step, idx) => {
+              const done = Boolean(checkedSteps[step.id]);
+              const selected = activeStep?.id === step.id;
+              return (
+                <div
+                  key={step.id}
+                  onClick={() => onSelectStep?.(step)}
+                  className={`cursor-pointer rounded-xl border p-3.5 transition ${
+                    selected
+                      ? "border-wood-accent bg-wood-soft/60 ring-1 ring-wood-accent/30"
+                      : "border-wood-border bg-wood-bg/40 hover:border-wood-accent/40"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <button
+                      type="button"
+                      aria-label={done ? "ยกเลิกทำแล้ว" : "ทำเสร็จแล้ว"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleStep(step.id);
+                      }}
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
+                        done
+                          ? "border-emerald-600 bg-emerald-600 text-white"
+                          : "border-wood-muted/60 bg-wood-surface hover:border-wood-accent"
+                      }`}
+                    >
+                      {done && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                    </button>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-wood-muted">
+                          #{idx + 1}
                         </span>
-                      )}
-                      <span
-                        className={`text-sm font-semibold ${
-                          done ? "text-wood-muted line-through" : "text-wood-text"
-                        }`}
-                      >
-                        {step.title}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-wood-muted">
-                      {step.detail}
-                    </p>
-                    {step.tip && (
-                      <p className="mt-1.5 rounded-lg bg-wood-surface px-2.5 py-1.5 text-[11px] text-wood-accent-dark">
-                        คำแนะนำ: {step.tip}
+                        <span className="rounded-full bg-wood-soft px-2 py-0.5 text-[10px] font-semibold text-wood-accent-dark">
+                          {PHASE_LABELS[step.phase]}
+                        </span>
+                        {step.requiresCutTool && needsCutService && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                            แนะนำสั่งตัดร้านไม้
+                          </span>
+                        )}
+                        <span
+                          className={`text-sm font-semibold ${
+                            done ? "text-wood-muted line-through" : "text-wood-text"
+                          }`}
+                        >
+                          {step.title}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-wood-muted">
+                        {step.detail}
                       </p>
-                    )}
+                      {step.tip && (
+                        <p className="mt-1.5 rounded-lg bg-wood-surface px-2.5 py-1.5 text-[11px] text-wood-accent-dark">
+                          คำแนะนำ: {step.tip}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
     </section>
