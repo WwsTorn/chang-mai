@@ -1,18 +1,37 @@
-# Thai Woodwork Catalog & SketchUp Prep Guide (MVP)
+# Chang Mai — Agent Entry Rules (Hybrid Boris × 9arm)
 
-## 1. Overview & Rules
-- เป้าหมาย MVP: Catalog + หน้าวางไฟล์ SketchUp (`.skp` demo / `.csv` / `.json`) -> Cut List, แผนตัดแผ่นไม้ SVG (`1220×2440mm`), และคู่มือประกอบ SVG
-- Stack: Vite + React 19 + TypeScript + Tailwind CSS v4 + Static JSON (Node.js LTS, รองรับ Windows/Mac/Linux)
-- บริบทไทย: หน่วย `mm`/`cm`, วัสดุไทย, ราคาประมาณการ `THB` (`reviewMeta.status: "draft"`)
-- กติกา: ไม่มี `.agents/rules/*.md` หรือ MCP; หลังจบ Milestone ให้ prune ไฟล์นี้และเตือน `/compact` + `/usage`
-- คำสั่ง: `npm run dev` | `npm run verify` | `npm run verify:data`
+เว็บแอปคลังแบบเฟอร์นิเจอร์ไม้ไทย ปรับขนาด/วัสดุ คำนวณแผนตัดแผ่น (`122×244 cm`), BOQ Excel, คู่มือประกอบ 3D และ Popup คำนวณฟิสิกส์โครงสร้าง (Static Frontend-Only Monorepo: `packages/shared`, `apps/web` — deploy บน GitHub Pages).
 
-## 2. Current State
-- Done: MVP ครบ Phase 1–4 (Foundation, Data/Logic, UI/SVG Manuals, Mobile 390px & Print A4 Polish)
-- Open: พิจารณาเพิ่ม `.agents/hooks.json` สำหรับรัน `verify:data` อัตโนมัติหลังแก้ไฟล์ข้อมูล, และข้อมูลราคา/สเปกจริงหลังรีวิวจากช่าง
+## Hybrid Workflow Rules
 
-## 3. Architecture & Constraints
-- Schema เดียวสำหรับ Catalog และ Import (`src/types/furniture.ts`)
-- แยก `WorkshopLevel` (4 กลุ่ม) อิสระจาก `SkillTier` (3 ระดับ)
-- ข้อมูลต้นแบบ: `wall-shelf`, `wood-bench`, `desk-with-drawer` + `sample-cabinet`
-- ไม่ parse `.skp` binary ตรงๆ ใน browser (ใช้ `.csv`/`.json` export หรือ demo analysis)
+1. **Single-File Memory (`WIKI.md`)**
+   - อ่าน `WIKI.md` ก่อนเริ่มงานที่ไม่ใช่แก้จุดเล็กน้อย (สถาปัตยกรรม, สเปกเฟอร์นิเจอร์, กติกา, pitfalls)
+   - อัปเดต **Decisions & Pitfalls** และ **Active Status** ใน `WIKI.md` ก่อนเปิด PR และคอย prune บรรทัดที่ล้าสมัยออก
+   - **ห้าม** เพิ่ม Indexing MCP หรือสร้างไฟล์ memory/rules ซ้อนหลายชั้น
+
+2. **Daily Loop (Explore → Plan → Approve → Verify)**
+   - ไล่อ่านโค้ดจริงและ `git log` เองโดยตรงก่อนตัดสินใจ
+   - ใช้ `/plan` และขออนุมัติแผนก่อนแก้ไขฟีเจอร์ใหม่หรือจุด Core
+   - รัน **`npm.cmd run verify`** วนแก้จนผ่านทั้งหมดก่อนส่งงาน (ตรวจเฉพาะข้อมูลเร็วๆ ใช้ `npm.cmd run verify:data`)
+
+3. **Git Flow A & Parallel Worktrees**
+   - ห้าม commit/push ตรงเข้า `main` (มี `.agents/hooks.json` + `scripts/safety-guard.mjs` กันไว้)
+   - แตก branch `feat/` / `fix/` / `chore/` แล้วเปิด PR (squash merge)
+   - ถ้าต้องการทดลองหลายไอเดียพร้อมกันให้ใช้ `git worktree add ../chang-mai-<topic> -b feat/<topic>`
+
+4. **Context & Token Hygiene**
+   - ใช้ `/compact` เมื่อบทสนทนายาว แล้วกลับมาอ่าน `WIKI.md` ต่อ
+   - เลือกโมเดลตามความยากของงาน: ใช้ `Orchestrator (Neon)` (Neon วางแผน + Helium แก้โค้ด) และโยนงาน mechanical/search ซ้ำๆ ให้ `qwen-agent`
+
+5. **Tiered Review**
+   - รีวิว diff + unit test เข้มข้น 100% เฉพาะส่วน **Core**: `packages/shared`, `apps/web/src/lib/customizer.ts`, `loadCapacity.ts`, `structuralPhysics.ts`, `sceneBuilders3d.ts`
+   - แก้โค้ดแบบ surgical ไม่เขียนดักเคสเกินจำเป็น
+
+## Quick Project Guardrails
+
+- **Windows PowerShell 5.1:** ใช้ `;` (ห้ามใช้ `&&`) และเรียก `npm.cmd` / `npx.cmd` เสมอ
+- **Units:** ข้อความผู้ใช้และป้าย 3D ใช้ `cm` — ใช้ `mm` เฉพาะความหนาไม้, ค่าแอ่นตัว/ช่องไฟเล็ก (`2/4 mm`), kerf (`3 mm`), และสเปกฮาร์ดแวร์/ดอกสว่าน (`M4×40mm`, `Ø6mm`, `Ø35mm`)
+- **Naming & Branding:** ห้ามใส่วงเล็บใน `nameTh`/`nameEn` และห้ามเอ่ยชื่อแบรนด์ภายนอก (`IKEA`, `Shopee` ฯลฯ)
+- **Catalog Sync:** `apps/web/src/data/index.ts` (`CATALOG_ITEMS`) ต้องมี JSON เฟอร์นิเจอร์ครบทุกไฟล์เสมอ
+- **Lazy 3D:** import `textures3d.ts` และ `sceneBuilders3d.ts` เฉพาะใน `AssemblyViewer3D.tsx`
+- **Physics Separation:** คงตัวเลขประมาณการหน้าหลักใน `loadCapacity.ts` ไว้ — การคำนวณฟิสิกส์จริงอยู่ใน `structuralPhysics.ts` + `PhysicsCalculatorModal.tsx` (เปิดเมื่อกดปุ่ม)
