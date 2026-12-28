@@ -819,7 +819,7 @@ export function buildWallShelf3D(
     addScrew(fasteners, rootGroup, 0.026, new THREE.Vector3(bx, shelfY - t / 2 - 0.006, -D / 2 + arm * 0.65), new THREE.Vector3(0, 1, 0), 0.07, 3, mats.screwMat, mats.slotMat);
   }
 
-  const drillCallout = createCalloutSprite("เจาะ Ø6mm ลึก 40mm · ตอกพุก");
+  const drillCallout = createCalloutSprite("เจาะ Ø6mm ลึก 4 cm · ตอกพุก");
   drillCallout.position.set(0, shelfY + 0.08, wallZ + 0.02);
   rootGroup.add(drillCallout);
   callouts.push({ sprite: drillCallout, minStage: 2, maxStage: 2 });
@@ -1268,7 +1268,7 @@ export function buildDesk3D(
   rootGroup.add(c3);
   callouts.push({ sprite: c3, minStage: 3, maxStage: 3 });
 
-  const c4 = createCalloutSprite("รางลูกปืน 3 ตอน (ส่วนล่าง สูง 2.8 cm) · เว้นข้างละ 12.7 mm");
+  const c4 = createCalloutSprite("รางลูกปืน 3 ตอน (ส่วนล่าง สูง 2.8 cm) · เว้นข้างละ 1.27 cm");
   c4.position.set(0, apronMidY + 0.15, D / 2 + 0.04);
   rootGroup.add(c4);
   callouts.push({ sprite: c4, minStage: 4, maxStage: 4 });
@@ -1364,14 +1364,37 @@ export function buildDoubleDoorCabinet3D(
     }
   }
 
-  // Stage 3: 6mm back panel (inset 2 mm around outer edges) + perimeter screws
+  // Stage 3: 6mm back panel (inset 2 mm around outer edges) + 12 perimeter screws aligned with top/bottom/side boards
   const backPanel = makeBoard(W - 0.004, H - 0.004, tBack, mats.woodBackMat, mats.edgeMat);
   backPanel.position.set(0, H / 2, backZ);
+
+  const backScrewXs = [-W * 0.34, 0, W * 0.34];
+  const backScrewYs = [H * 0.25, H * 0.5, H * 0.75];
+  for (const bx of backScrewXs) {
+    for (const ly of [-H / 2 + t / 2, H / 2 - t / 2]) {
+      const hole = makeCountersinkHole(new THREE.Vector3(0, 0, -1), mats.holeMat);
+      hole.position.set(bx, ly, -tBack / 2 - 0.0004);
+      backPanel.add(hole);
+    }
+  }
+  for (const by of backScrewYs) {
+    for (const lx of [-W / 2 + t / 2, W / 2 - t / 2]) {
+      const hole = makeCountersinkHole(new THREE.Vector3(0, 0, -1), mats.holeMat);
+      hole.position.set(lx, by - H / 2, -tBack / 2 - 0.0004);
+      backPanel.add(hole);
+    }
+  }
   addPart(parts, backPanel, rootGroup, new THREE.Vector3(0, 0, -0.34), new THREE.Vector3(0, 0, -0.22), 3, [1, 2], 3);
 
-  for (const bx of [-W * 0.34, 0, W * 0.34]) {
-    addScrew(fasteners, rootGroup, 0.024, new THREE.Vector3(bx, H * 0.08, backZ - 0.006), new THREE.Vector3(0, 0, 1), 0.065, 3, mats.screwMat, mats.slotMat);
-    addScrew(fasteners, rootGroup, 0.024, new THREE.Vector3(bx, H * 0.92, backZ - 0.006), new THREE.Vector3(0, 0, 1), 0.065, 3, mats.screwMat, mats.slotMat);
+  const backScrewLen = 0.022;
+  const backScrewZ = backZ - tBack / 2 + backScrewLen / 2;
+  for (const bx of backScrewXs) {
+    addScrew(fasteners, rootGroup, backScrewLen, new THREE.Vector3(bx, t / 2, backScrewZ), new THREE.Vector3(0, 0, 1), 0.065, 3, mats.screwMat, mats.slotMat);
+    addScrew(fasteners, rootGroup, backScrewLen, new THREE.Vector3(bx, H - t / 2, backScrewZ), new THREE.Vector3(0, 0, 1), 0.065, 3, mats.screwMat, mats.slotMat);
+  }
+  for (const by of backScrewYs) {
+    addScrew(fasteners, rootGroup, backScrewLen, new THREE.Vector3(-W / 2 + t / 2, by, backScrewZ), new THREE.Vector3(0, 0, 1), 0.065, 3, mats.screwMat, mats.slotMat);
+    addScrew(fasteners, rootGroup, backScrewLen, new THREE.Vector3(W / 2 - t / 2, by, backScrewZ), new THREE.Vector3(0, 0, 1), 0.065, 3, mats.screwMat, mats.slotMat);
   }
 
   // Stage 4: 4 metallic shelf pins at H/2 + internal middle shelf (hinge clearance)
@@ -1451,7 +1474,7 @@ export function buildDoubleDoorCabinet3D(
   rootGroup.add(shelfCallout);
   callouts.push({ sprite: shelfCallout, minStage: 4, maxStage: 4 });
 
-  const hingeCallout = createCalloutSprite("บานพับถ้วย Ø35mm · ฐานลึก 37 mm");
+  const hingeCallout = createCalloutSprite("บานพับถ้วย Ø35mm · ฐานลึก 3.7 cm");
   hingeCallout.position.set(W / 2 + 0.08, H * 0.88, doorZ + 0.04);
   rootGroup.add(hingeCallout);
   callouts.push({ sprite: hingeCallout, minStage: 5, maxStage: 5 });

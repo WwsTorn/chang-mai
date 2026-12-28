@@ -87,7 +87,7 @@ function buildStarterTiers(): Record<SkillTier, TierPlan> {
     shoppingList: [
       {
         id: "s-wood",
-        name: "แผ่นไม้มาตรฐาน 1220×2440 mm",
+        name: "แผ่นไม้มาตรฐาน 122×244 cm",
         category: "wood",
         spec: "หนา 18 mm",
         qty: 1,

@@ -231,7 +231,7 @@ export function applyCustomization(
           widthMm: shelfDepth,
           lengthMm: innerWidth,
           thicknessMm: carcassThickness,
-          notes: `D - ${backThickness}mm(แผ่นหลัง) - ${backRecess}mm(เว้นถอย) = ${shelfDCm} cm`,
+          notes: `D - ${backThickness} mm (แผ่นหลัง) - ${(backRecess / 10).toFixed(1).replace(/\.0$/, "")} cm (เว้นถอย) = ${shelfDCm} cm`,
         };
       }
       if (part.id === "part_back") {

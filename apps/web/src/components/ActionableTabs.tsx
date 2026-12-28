@@ -234,7 +234,7 @@ export function ActionableTabs({
             </table>
           </div>
           <p className="no-print text-[11px] text-wood-muted">
-            * คลิกแถวใดก็ได้เพื่อไฮไลต์ชิ้นนั้นบนแผนผังตัดไม้ 1220×2440 mm ด้านบน
+            * คลิกแถวใดก็ได้เพื่อไฮไลต์ชิ้นนั้นบนแผนผังตัดไม้ 122×244 cm ด้านบน
           </p>
         </div>
       )}

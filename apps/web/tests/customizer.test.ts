@@ -343,4 +343,20 @@ describe("Furniture customizer", () => {
     expect(fullShop.adaptationNote).toBeUndefined();
     expect(fullShop.alternative).toBeUndefined();
   });
+
+  it("aligns double-door cabinet step 1 parts and uses cm units in descriptions", () => {
+    const cabPath = path.resolve(__dirname, "../src/data/furniture/sample-cabinet.json");
+    const cab = JSON.parse(readFileSync(cabPath, "utf8")) as FurnitureItem;
+    const beginner = cab.tiers.beginner;
+    const step1 = beginner.checklist.find((s) => s.id === "sc-b-s1");
+
+    expect(step1?.highlightPartIds).toEqual(["sc-b-top"]);
+    const beginnerText = JSON.stringify({
+      notes: beginner.cutList.map((c) => c.notes),
+      checklist: beginner.checklist,
+    });
+    for (const staleMm of ["770 mm", "900 mm", "450 mm", "100 mm", "37 mm", "60 mm"]) {
+      expect(beginnerText).not.toContain(staleMm);
+    }
+  });
 });
