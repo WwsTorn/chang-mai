@@ -6,17 +6,25 @@ import { pathToFileURL } from "node:url";
 
 const ROOT = process.cwd();
 const WEB_DIR = path.join(ROOT, "apps", "web");
+const API_DIR = path.join(ROOT, "apps", "api");
 const SHARED_DIR = path.join(ROOT, "packages", "shared");
 const DATA_DIR = path.join(WEB_DIR, "src", "data", "furniture");
 const DATA_ONLY = process.argv.includes("--data-only");
 
 const TSC_BIN = path.join(ROOT, "node_modules", "typescript", "bin", "tsc");
 const VITE_BIN = path.join(ROOT, "node_modules", "vite", "bin", "vite.js");
+const PRISMA_BIN = path.join(ROOT, "node_modules", "prisma", "build", "index.js");
+const VITEST_BIN = path.join(ROOT, "node_modules", "vitest", "vitest.mjs");
 
-function runNodeScript(entryPath, args, cwd = ROOT) {
+const FALLBACK_DB_URL =
+  process.env.DATABASE_URL ??
+  "postgresql://chang_mai:chang_mai_dev@localhost:5432/chang_mai?schema=public";
+
+function runNodeScript(entryPath, args, cwd = ROOT, extraEnv = {}) {
   const result = spawnSync(process.execPath, [entryPath, ...args], {
     cwd,
     stdio: "inherit",
+    env: { ...process.env, ...extraEnv },
   });
   if (result.error) {
     throw result.error;
@@ -104,6 +112,25 @@ if (!DATA_ONLY) {
   console.log("Running vite build for @chang-mai/web...");
   if (runNodeScript(VITE_BIN, ["build"], WEB_DIR) !== 0) {
     process.exit(1);
+  }
+
+  if (existsSync(path.join(API_DIR, "package.json"))) {
+    console.log("Validating Prisma schema for @chang-mai/api...");
+    if (runNodeScript(PRISMA_BIN, ["validate"], API_DIR, { DATABASE_URL: FALLBACK_DB_URL }) !== 0) {
+      process.exit(1);
+    }
+    console.log("Generating Prisma client for @chang-mai/api...");
+    if (runNodeScript(PRISMA_BIN, ["generate"], API_DIR, { DATABASE_URL: FALLBACK_DB_URL }) !== 0) {
+      process.exit(1);
+    }
+    console.log("Running typecheck for @chang-mai/api...");
+    if (runNodeScript(TSC_BIN, ["-p", path.join(API_DIR, "tsconfig.json"), "--noEmit"]) !== 0) {
+      process.exit(1);
+    }
+    console.log("Running tests for @chang-mai/api...");
+    if (runNodeScript(VITEST_BIN, ["run"], API_DIR) !== 0) {
+      process.exit(1);
+    }
   }
 }
 
